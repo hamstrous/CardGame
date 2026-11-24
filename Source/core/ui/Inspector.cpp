@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Inspector.h"
 
 #include "core/singleton/InputManager.h"
@@ -13,18 +14,18 @@ USING_NS_AX_EXT;
 using namespace std;
 using namespace ax;
 
-Inspector* Inspector::_instance = nullptr;
+editor::Inspector* editor::Inspector::_instance = nullptr;
 
-Inspector* Inspector::getInstance()
+editor::Inspector* editor::Inspector::getInstance()
 {
     if (_instance == nullptr)
     {
-        _instance = new Inspector();
+        _instance = new editor::Inspector();
     }
     return _instance;
 }
 
-void Inspector::destroyInstance()
+void editor::Inspector::destroyInstance()
 {
     if (_instance)
     {
@@ -33,7 +34,7 @@ void Inspector::destroyInstance()
     }
 }
 
-void Inspector::pushStyleSelectedButton()
+void editor::Inspector::pushStyleSelectedButton()
 {
     ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.f, 0.f, 0.4f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)ImColor::HSV(0.f, 0.f, 0.4f));
@@ -41,7 +42,7 @@ void Inspector::pushStyleSelectedButton()
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 }
 
-void Inspector::pushStyleNonSelectedButton()
+void editor::Inspector::pushStyleNonSelectedButton()
 {
     ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.f, 0.f, 1.f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)ImColor::HSV(0.f, 0.f, 0.7f));
@@ -49,7 +50,7 @@ void Inspector::pushStyleNonSelectedButton()
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 }
 
-void Inspector::pushStyleUndeterminedButton()
+void editor::Inspector::pushStyleUndeterminedButton()
 {
     ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(1.f, 0.5f, 1.f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)ImColor::HSV(1.f, 0.5f, 0.5f));
@@ -57,12 +58,12 @@ void Inspector::pushStyleUndeterminedButton()
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 }
 
-void Inspector::popStyleButton()
+void editor::Inspector::popStyleButton()
 {
     ImGui::PopStyleColor(4);
 }
 
-void Inspector::drawFloatPointer(const std::vector<float*>& floatPointers, const char* label, float speed) {
+void editor::Inspector::drawFloatPointer(const std::vector<float*>& floatPointers, const char* label, float speed) {
     float* value;
     bool sameValue = InspectorData::sameFloatPointers(floatPointers, value);
     if (sameValue)
@@ -102,7 +103,7 @@ void Inspector::drawFloatPointer(const std::vector<float*>& floatPointers, const
     }
 }
 
-void Inspector::drawBoolPointer(const std::vector<bool*>& boolPointers, const char* labelTrue, const char* labelFalse)
+void editor::Inspector::drawBoolPointer(const std::vector<bool*>& boolPointers, const char* labelTrue, const char* labelFalse)
 {
     bool* value;
     bool sameValue = InspectorData::sameBoolPointers(boolPointers, value);
@@ -164,7 +165,7 @@ void Inspector::drawBoolPointer(const std::vector<bool*>& boolPointers, const ch
 
 }
 
-void Inspector::drawAllowedRotation(const std::vector<std::set<int>*>& allowedRotationLists,
+void editor::Inspector::drawAllowedRotation(const std::vector<std::set<int>*>& allowedRotationLists,
                                     const std::vector<std::function<void(int)>>& allowRotationCallbackList,
                                     const std::vector<std::function<void(int)>>& notAllowRotationCallbackList)
 {
@@ -242,11 +243,11 @@ void Inspector::drawAllowedRotation(const std::vector<std::set<int>*>& allowedRo
     }
 }
 
-void Inspector::drawMultipleIntValueButton(const std::vector<int*>& intPointers,
+void editor::Inspector::drawMultipleIntValueButton(const std::vector<int*>& intPointers,
                                            const std::vector<int> allowedValues,
                                            const std::vector<std::string> labels)
 {
-    AXASSERT(allowedValues.size() == labels.size(), "Inspector draw multiple int button: values and labels must have equal size");
+    AXASSERT(allowedValues.size() == labels.size(), "editor::Inspector draw multiple int button: values and labels must have equal size");
     auto buttonSize = ImVec2(60, 40);
     int* value;
     bool sameInt = InspectorData::sameIntPointers(intPointers, value);
@@ -296,7 +297,7 @@ void Inspector::drawMultipleIntValueButton(const std::vector<int*>& intPointers,
     }
 }
 
-void Inspector::drawBasic(const vector<InspectorData>& inspectorDataList)
+void editor::Inspector::drawBasic(const vector<InspectorData>& inspectorDataList)
 {
     bool gatheredBasicData = InspectorData::allHaveBasicData(inspectorDataList);
     if (!gatheredBasicData)
@@ -408,7 +409,7 @@ void Inspector::drawBasic(const vector<InspectorData>& inspectorDataList)
 
 }
 
-void Inspector::drawHolder(const std::vector<InspectorData>& inspectorDataList)
+void editor::Inspector::drawHolder(const std::vector<InspectorData>& inspectorDataList)
 {
     bool gatheredHolderData = InspectorData::allHaveHolderData(inspectorDataList);
     if (!gatheredHolderData)
@@ -431,14 +432,14 @@ void Inspector::drawHolder(const std::vector<InspectorData>& inspectorDataList)
     ImGui::PopFont();
     ImGui::Text("Where the widget is located");
 
-    vector<Vec2> allowedSpreadDirection = {Vec2(-1, 0), Vec2(1, 0), Vec2(0, 1), Vec2(0, -1)};
-    vector<string> spreadLabel     = {"Left", "Right", "Top", "Down"};
+    vector<Vec2> allowedSpreadDirection = {Vec2(-1, 0), Vec2(1, 0), Vec2(0, 1), Vec2(0, -1), Vec2(0, 0)};
+    vector<string> spreadLabel     = {"Left", "Right", "Top", "Down", "Pile"};
     drawMultipleValueButton<Vec2>(spreadDirectionList, allowedSpreadDirection, spreadLabel);
 }
 
-void Inspector::drawGui() {
+void editor::Inspector::drawGui() {
     ImGui::SetNextWindowSize(ImVec2(520, 600), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Inspector", NULL, ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::Begin("editor::Inspector", NULL, ImGuiWindowFlags_AlwaysAutoResize);
 
     InputManager* InputManager = InputManager::getInstance();
     if (InputManager)
@@ -451,7 +452,7 @@ void Inspector::drawGui() {
             auto data = widget->getInspectorData();
             inspectorDataList.push_back(data);
         }
-        ImGui::PushID("Inspector");
+        ImGui::PushID("editor::Inspector");
 
         drawBasic(inspectorDataList);
         drawHolder(inspectorDataList);

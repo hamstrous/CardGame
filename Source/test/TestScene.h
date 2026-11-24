@@ -1,9 +1,8 @@
 #pragma once
 
-#include "axmol.h"
+#include "pch.h"
 
 #include "core/event/EventMode.h"
-#include "ImGui/ImGuiPresenter.h"
 
 class LayerManager;
 class GuiManager;
@@ -49,10 +48,10 @@ private:
     ax::EventListenerMouse* _mouseListener       = nullptr;
     int _sceneID                                 = 0;
 
-    ax::Vec2 visibleSize = _director->getVisibleSize();
-    ax::Vec2 origin      = _director->getVisibleOrigin();
-    ax::Rect safeArea    = _director->getSafeAreaRect();
-    ax::Vec2 safeOrigin  = safeArea.origin;
+    ax::Vec2 visibleSize;
+    ax::Vec2 origin;
+    ax::Rect safeArea;
+    ax::Vec2 safeOrigin;
 
     GuiManager* _guiManager      = nullptr;
     InputManager* _inputManager = nullptr;
@@ -60,5 +59,5 @@ private:
 
     ax::extension::ImGuiPresenter* _imGui = nullptr;
 
-    Mode _mode = Mode::EDIT; // Reason that force inclusion of EventMode.h
+    Mode _mode = Mode::EDIT;  // Reason that force inclusion of EventMode.h
 };

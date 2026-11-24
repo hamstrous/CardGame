@@ -1,4 +1,6 @@
+#include "pch.h"
 #include "InspectorData.h"
+
 
 #include "core/singleton/InputManager.h"
 

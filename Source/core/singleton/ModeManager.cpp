@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "ModeManager.h"
 
 using namespace ax;

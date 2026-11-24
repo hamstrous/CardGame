@@ -1,6 +1,6 @@
 #pragma once
 
-#include "axmol.h"
+#include "pch.h"
 
 class EventMode;
 class EventListenerMode;
@@ -115,6 +115,7 @@ private:
     ax::Vec2 _normalizedBorderPoint;  // Normalized point on the widget border where scaling started
     ax::Vec2 _previousAnchorPoint;   
 
+    // Start with edit mode
     bool _canClick               = true;
     bool _canDrag                = true;
     bool _canScale               = true;
@@ -122,7 +123,7 @@ private:
     bool _canRubberband          = true;
     bool _canEnlarge             = false;
     bool _toggleSelection        = false;  // Click on widget to toggle select
-    bool _dragMoveWidgetsToFront = true;
-    bool _dragEmphasisEffect     = true;
+    bool _dragMoveWidgetsToFront = false;
+    bool _dragEmphasisEffect     = false;
 
 };

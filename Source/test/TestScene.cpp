@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "TestScene.h"
 
 #include "rapidjson/document.h"
@@ -10,7 +11,7 @@
 #include "utils/ScreenHelper.h"
 
 #include "core/file/RapidJsonHelper.h"
-#include "ImGui/ImGuiPresenter.h"
+#include "ImGui/ImGuiPresenter.h" 
 
 #include "core/ui/GuiManager.h"
 #include "core/singleton/InputManager.h"
@@ -154,12 +155,15 @@ void TestScene::onEnter() {
     ImGuiPresenter::getInstance()->enableDPIScale();  // enable dpi scale for 4K display support, depends at least
                                                         // one valid ttf/ttc font was added.
     ImGuiPresenter::getInstance()->addRenderLoop("#im01", AX_CALLBACK_0(TestScene::onImGuiDraw, this), this);
+
+    ax::extension::Inspector::getInstance()->openForScene(this);
 }
 
 void TestScene::onExit()
 {
     Scene::onExit();
     ImGuiPresenter::getInstance()->removeRenderLoop("#im01");
+    ax::extension::Inspector::getInstance()->close();
 }
 
 void TestScene::onImGuiDraw()

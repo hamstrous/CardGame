@@ -1,11 +1,10 @@
+#include "pch.h"
 #include "GuiManager.h"
 
 #include "core/singleton/InputManager.h"
 #include "core/singleton/ModeManager.h"
 #include "Inspector.h"
 #include "ContextMenu.h"
-
-#include "ImGui/ImGuiPresenter.h"
 
 GuiManager* GuiManager::_instance = nullptr;
 
@@ -66,7 +65,7 @@ void GuiManager::drawGui() {
 
     ContextMenu* contextMenu = ContextMenu::getInstance();
     contextMenu->drawGui();
-    Inspector* inspector = Inspector::getInstance();
+    editor::Inspector* inspector = editor::Inspector::getInstance();
     inspector->drawGui();
 
     for (auto& callback : _imGuiDrawCallbackList)

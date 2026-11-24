@@ -1,13 +1,11 @@
 #pragma once
 
-#include "axmol.h"
-
-#include <vector>
-#include <string>
-
-#include "ImGui/ImGuiPresenter.h"
+#include "pch.h"
 
 #include "data/InspectorData.h"
+
+namespace editor
+{
 
 class Inspector : public ax::Node
 {
@@ -30,7 +28,9 @@ public:
                              const std::vector<std::function<void(int)>>& allowRotationCallbackList,
                              const std::vector<std::function<void(int)>>& notAllowRotationCallbackList);
 
-    void drawMultipleIntValueButton(const std::vector<int*>& intPointers, const std::vector<int> allowedValues, const std::vector<std::string> labels);
+    void drawMultipleIntValueButton(const std::vector<int*>& intPointers,
+                                    const std::vector<int> allowedValues,
+                                    const std::vector<std::string> labels);
 
     void drawGui();
 
@@ -41,13 +41,12 @@ public:
 private:
     static Inspector* _instance;
 
-
 public:
     // Template
     template <typename T>
     void drawMultipleValueButton(const std::vector<T*>& valuePointers,
-                                            const std::vector<T> allowedValues,
-                                            const std::vector<std::string> labels)
+                                 const std::vector<T> allowedValues,
+                                 const std::vector<std::string> labels)
     {
         AXASSERT(allowedValues.size() == labels.size(),
                  "Inspector draw multiple value button: values and labels must have equal size");
@@ -100,5 +99,5 @@ public:
     }
 };
 
-
+} // namespace editor
 

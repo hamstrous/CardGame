@@ -1,15 +1,17 @@
+#include "pch.h"
 #include "Widget.h"
-#include "utils/helper.h"
+
+#include "utils/helper.h"  
 #include "utils/ScreenHelper.h"
 #include "utils/Collision.h"
 
-#include "core/const/GameConstants.h"
-#include "core/object/Holder.h"
+#include "core/const/GameConstants.h" 
+#include "core/object/Holder.h" 
 
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
-
+ 
 #include "ImGui/ImGuiPresenter.h"
 USING_NS_AX_EXT;
 using namespace helper;
@@ -26,7 +28,7 @@ Widget* Widget::create()
         widget->autorelease();
         return widget;
     }
-    AX_SAFE_DELETE(widget);
+    AX_SAFE_DELETE(widget); 
     return nullptr;
 }
 

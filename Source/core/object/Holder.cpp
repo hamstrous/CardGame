@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Holder.h"
 
 #include "ImGui/ImGuiPresenter.h"
@@ -15,7 +16,6 @@
 #include "core/singleton/ModeManager.h"
 #include "core/ui/GuiManager.h"
 
-#include "ImGui/ImGuiPresenter.h"
 USING_NS_AX_EXT;
 using namespace helper;
 using namespace ax;
@@ -76,11 +76,6 @@ void Holder::drawGui()
 
 void Holder::update(float delta) {
     Widget::update(delta);
-
-    if (_previouslyHoveredOn)
-    {
-
-    }
 }
 
 //void Holder::setContentSize(const ax::Size& contentSize) {
