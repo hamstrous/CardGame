@@ -49,10 +49,10 @@ LayerManager::LayerManager()
     this->addChild(_interactiveLayer, 1);
     this->addChild(_nonInteractiveLayer, 0);
 
-    _layerList.push_back(_objectLayer);
-    _layerList.push_back(_collectionLayer);
-    _layerList.push_back(_interactiveLayer);
-    _layerList.push_back(_nonInteractiveLayer);
+    _layerList.pushBack(_objectLayer);
+    _layerList.pushBack(_collectionLayer);
+    _layerList.pushBack(_interactiveLayer);
+    _layerList.pushBack(_nonInteractiveLayer);
 
     _enlargeSprite = Sprite::create();
     _enlargeSprite->setGlobalZOrder(helper::enumToNum(constant::ZOrder::TOP_MOST));
@@ -266,25 +266,25 @@ void LayerManager::moveWidgetToSpecificOrder(Widget* widget, int order) {
 
 }
 
-void LayerManager::moveWidgetsToFront(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsToFront(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 0);
 }
 
-void LayerManager::moveWidgetsToBack(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsToBack(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 2);
 }
 
-void LayerManager::moveWidgetsForward(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsForward(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 1);
 }
 
-void LayerManager::moveWidgetsBackward(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsBackward(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 3);
 }
 
-void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, int type) {
+void LayerManager::moveWidgetsByOffsetPreparation(Vector<Widget*>& widgets, int type) {
     // If widgets is in holder then the holder manage their order
-    //set<Widget*> heldWidgets;
+    //Vector<Widget*> heldWidgets;
     //for (auto& widget : widgets)
     //{
     //    if (widget->isHeld())
@@ -293,7 +293,7 @@ void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, in
     //}
 
     sortAllLayersChildren();
-    map<Node*, vector<Widget*>> needMovingWidgets;
+    map<Node*, Vector<Widget*>> needMovingWidgets;
     map<Node*, Vector<Node*>> layerChildren;
 
     for (auto& layer : _layerList)
@@ -303,12 +303,12 @@ void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, in
 
     for (auto& [layer, children] : layerChildren)
     {
-        needMovingWidgets[layer] = vector<Widget*>();
+        needMovingWidgets[layer] = Vector<Widget*>();
         for (auto& child : children)
         {
             if (widgets.contains(static_cast<Widget*>(child)))// && !heldWidgets.contains(static_cast<Widget*>(child)))
             {
-                needMovingWidgets[layer].push_back(static_cast<Widget*>(child));
+                needMovingWidgets[layer].pushBack(static_cast<Widget*>(child));
             }
         }
 
@@ -342,7 +342,7 @@ void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, in
 }
 
 void LayerManager::moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren,
-                                                      std::vector<Widget*>& needMovingWidgets,
+                                                      ax::Vector<Widget*>& needMovingWidgets,
                                                       long long offset)
 {
     int increment  = (offset > 0) ? 1 : -1;
@@ -384,7 +384,7 @@ void LayerManager::showWidget(Widget* widget)
     widget->setVisible(true);
 }
 
-void LayerManager::deleteWidgets(set<Widget*>& widgets) {
+void LayerManager::deleteWidgets(Vector<Widget*>& widgets) {
     auto inputManager = InputManager::getInstance();
     AXASSERT(inputManager != nullptr, "InputManager instance is null");
     for (auto widget : widgets)
@@ -393,10 +393,6 @@ void LayerManager::deleteWidgets(set<Widget*>& widgets) {
     }
     // Dont use the clearSelectedWidgets() function here,
     // because it will clear the visuals of the widgets, which are already deleted
-    if (inputManager->isWidgetSelected(inputManager->getSelectedAloneWidget()))
-    {
-        inputManager->setSelectedAloneWidget(nullptr);
-    }
     if (inputManager->isWidgetSelected(inputManager->getHoveringWidget()))
     {
         inputManager->setHoveringWidget(nullptr);
@@ -404,10 +400,10 @@ void LayerManager::deleteWidgets(set<Widget*>& widgets) {
     widgets.clear();
 }
 
-void LayerManager::duplicateWidgets(set<Widget*>& widgets) {
+void LayerManager::duplicateWidgets(Vector<Widget*>& widgets) {
     // Sort the widgets by their z-order to maintain the order when duplicating
-    std::vector<Widget*> sortedWidgets(widgets.begin(), widgets.end());
-    vector<Widget*> newWidgets;
+    ax::Vector<Widget*> sortedWidgets = widgets;
+    Vector<Widget*> newWidgets;
     std::sort(sortedWidgets.begin(), sortedWidgets.end(),
               [](Widget* a, Widget* b) { return a->getLocalZOrder() < b->getLocalZOrder(); }
     );
@@ -415,7 +411,7 @@ void LayerManager::duplicateWidgets(set<Widget*>& widgets) {
     {
         Widget* newWidget = widget->clone();
         newWidget->addToLayer();
-        newWidgets.push_back(newWidget);
+        newWidgets.pushBack(newWidget);
     }
     // The newly duplicated widgets should be selected
     // And the previous selection should be cleared

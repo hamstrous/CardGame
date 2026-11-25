@@ -158,7 +158,7 @@ bool InputManager::onMouseMoveAfter(Event* event) {
     // Not swallowed, mean hovering over nothing
     if (_hoveringWidget != nullptr)
     {
-        if (_selectedWidgets.find(_hoveringWidget) == _selectedWidgets.end())
+        if (!_selectedWidgets.contains(_hoveringWidget))
             _hoveringWidget->clearHoverEffect();
         _eventDispatcher->dispatchCustomEvent("on_widget_stop_hover", static_cast<void*>(_hoveringWidget));
         _hoveringWidget = nullptr;
@@ -335,8 +335,10 @@ void InputManager::endDragging() {
     if (!_dragging)
         return;
     _dragging = false;
-    if (_selectedAloneWidget)
-        _selectedAloneWidget->droppedAlone();
+
+    auto selectedAloneWidget = getSelectedAloneWidget();
+    if (selectedAloneWidget)
+        selectedAloneWidget->droppedAlone();
 }
 
 void InputManager::updateDragging(const Vec2& mousePosition) {
@@ -359,7 +361,7 @@ void InputManager::updateDragging(const Vec2& mousePosition) {
                     undraggedWidgetChildren.push(child);
             draggedWidgets.insert(widget);
 
-            if (_selectedAloneWidget == widget)
+            if (getSelectedAloneWidget() == widget)
             {
                 // This widget is being drag alone (not counting non selected children)
                 widget->draggingAlone();
@@ -387,13 +389,15 @@ void InputManager::startScaling(const Vec2& normalizedBorderPoint) {
     if (!_canScale)
         return;
 
-    AXASSERT(_selectedAloneWidget != nullptr, "Scaling widget is null");
+    auto selectedAloneWidget = getSelectedAloneWidget();
+
+    AXASSERT(selectedAloneWidget != nullptr, "Scaling widget is null");
     _scaling = true;
     _normalizedBorderPoint = normalizedBorderPoint;
-    _previousAnchorPoint   = _selectedAloneWidget->getAnchorPoint();
+    _previousAnchorPoint   = selectedAloneWidget->getAnchorPoint();
     //_scalingWidget->setAnchorPoint(Vec2(1, 1) - _normalizedBorderPoint); // Set anchor point to the opposite of the border point
 
-    setNodeAnchorPointPreservePosition(_selectedAloneWidget, Vec2(1, 1) - _normalizedBorderPoint);
+    setNodeAnchorPointPreservePosition(selectedAloneWidget, Vec2(1, 1) - _normalizedBorderPoint);
 
     // Because setting anchor point will change the position of the widget (visually), we need to adjust
     //_scalingWidget->setPosition(_scalingWidget->getPosition() - (_normalizedBorderPoint - _previousAnchorPoint) * _scalingWidget->getContentSize());
@@ -403,27 +407,29 @@ void InputManager::endScaling() {
     if (!_scaling)
         return;
     _scaling = false;
-    setNodeAnchorPointPreservePosition(_selectedAloneWidget, _previousAnchorPoint);
+    setNodeAnchorPointPreservePosition(getSelectedAloneWidget(), _previousAnchorPoint);
     //_selectedAloneWidget = nullptr;
 }
 
 void InputManager::updateScaling(const Vec2& mousePosition) {
     if (!_canScale || !_scaling)
         return;
+    auto selectedAloneWidget           = getSelectedAloneWidget();
 
-    Size size = _selectedAloneWidget->getContentSize();
-    float width = _selectedAloneWidget->getContentSize().width;
-    float height = _selectedAloneWidget->getContentSize().height;
-    Vec2 anchorPoint  = _selectedAloneWidget->getAnchorPoint();
-    Vec2 anchorPointInPoints = _selectedAloneWidget->getAnchorPointInPoints();
-    Vec2 worldAnchorPoint    = _selectedAloneWidget->convertToWorldSpace(anchorPointInPoints);
+    Size size                          = selectedAloneWidget->getContentSize();
+    float width                        = selectedAloneWidget->getContentSize().width;
+    float height                       = selectedAloneWidget->getContentSize().height;
+    Vec2 anchorPoint                   = selectedAloneWidget->getAnchorPoint();
+    Vec2 anchorPointInPoints           = selectedAloneWidget->getAnchorPointInPoints();
+    Vec2 worldAnchorPoint              = selectedAloneWidget->convertToWorldSpace(anchorPointInPoints);
+
     Vec2 opositeAnchorPoint = Vec2(1, 1) - _normalizedBorderPoint;
     Vec2 normalizedBorderPointInPoints = _normalizedBorderPoint * size;
 
     // Get the line passing through the diagonal
     // Scaling with ratio means the mouse position projected perpendicular to the diagonal line
-    Vec2 pointA   = _selectedAloneWidget->convertToWorldSpace(opositeAnchorPoint * size);
-    Vec2 pointB   = _selectedAloneWidget->convertToWorldSpace(_normalizedBorderPoint * size);
+    Vec2 pointA   = selectedAloneWidget->convertToWorldSpace(opositeAnchorPoint * size);
+    Vec2 pointB   = selectedAloneWidget->convertToWorldSpace(_normalizedBorderPoint * size);
     Vec2 vectorAB = pointB - pointA;
     Vec3 line   = getLineEquationFromTwoPoints(pointA, pointB);
 
@@ -431,10 +437,10 @@ void InputManager::updateScaling(const Vec2& mousePosition) {
         line, Vec3(vectorAB.x, vectorAB.y, -(vectorAB.x * mousePosition.x + vectorAB.y * mousePosition.y))
     );
     Vec2 perpendicularIntersectedPointInNodeSpace =
-        _selectedAloneWidget->convertToNodeSpace(perpendicularIntersectedPoint);
+        selectedAloneWidget->convertToNodeSpace(perpendicularIntersectedPoint);
 
     Vec2 delta = perpendicularIntersectedPointInNodeSpace - normalizedBorderPointInPoints;
-    _selectedAloneWidget->convertToNodeSpace(delta);
+    selectedAloneWidget->convertToNodeSpace(delta);
 
     delta = Vec2(delta.x, delta.y);
 
@@ -446,37 +452,40 @@ void InputManager::updateScaling(const Vec2& mousePosition) {
     {
         delta.y = -delta.y;
     }
-    _selectedAloneWidget->setContentSize(Size(width, height) + delta);
+    selectedAloneWidget->setContentSize(Size(width, height) + delta);
     
 }
 
 void InputManager::startRotating() {
     if (!_canRotate)
         return;
-    _selectedAloneWidget->stopAllActions();
+    auto selectedAloneWidget = getSelectedAloneWidget();
+
+    selectedAloneWidget->stopAllActions();
     _rotating = true;
-    _previousAnchorPoint = _selectedAloneWidget->getAnchorPoint();
-    setNodeAnchorPointPreservePosition(_selectedAloneWidget, Vec2(0.5f, 0.5f));
+    _previousAnchorPoint = selectedAloneWidget->getAnchorPoint();
+    setNodeAnchorPointPreservePosition(selectedAloneWidget, Vec2(0.5f, 0.5f));
 }
 
 void InputManager::endRotating() {
     if (!_rotating)
         return;
     _rotating = false;
-    setNodeAnchorPointPreservePosition(_selectedAloneWidget, _previousAnchorPoint);
-    _selectedAloneWidget->rotateToNeareastAllowedRotation();
-    //_selectedAloneWidget = nullptr;
+    auto selectedAloneWidget = getSelectedAloneWidget();
+    setNodeAnchorPointPreservePosition(selectedAloneWidget, _previousAnchorPoint);
+    selectedAloneWidget->rotateToNeareastAllowedRotation();
 
 }
 
 void InputManager::updateRotating(const Vec2& mousePosition) {
     if (!_canRotate || !_rotating)
         return;
+    auto selectedAloneWidget = getSelectedAloneWidget();
 
     // anchor should be in the center
-    Vec2 widgetCenter = _selectedAloneWidget->getAnchorPointInPoints();
-    Vec2 mousePositionInNodeSpace = _selectedAloneWidget->convertToNodeSpace(mousePosition);
-    Vec2 previousMousePositionInNodeSpace = _selectedAloneWidget->convertToNodeSpace(_mousePreviousPosition);
+    Vec2 widgetCenter                     = selectedAloneWidget->getAnchorPointInPoints();
+    Vec2 mousePositionInNodeSpace         = selectedAloneWidget->convertToNodeSpace(mousePosition);
+    Vec2 previousMousePositionInNodeSpace = selectedAloneWidget->convertToNodeSpace(_mousePreviousPosition);
 
     Vec2 vectorA = mousePositionInNodeSpace - widgetCenter;
     Vec2 vectorB = previousMousePositionInNodeSpace - widgetCenter;
@@ -484,7 +493,7 @@ void InputManager::updateRotating(const Vec2& mousePosition) {
     float offsetAngleinRad = vectorA.getAngle(vectorB);
     float offsetAngleinDeg = AX_RADIANS_TO_DEGREES(offsetAngleinRad);
 
-    _selectedAloneWidget->setRotation(_selectedAloneWidget->getRotation() + offsetAngleinDeg);
+    selectedAloneWidget->setRotation(selectedAloneWidget->getRotation() + offsetAngleinDeg);
 }
 
 void InputManager::startClickEffect() {
@@ -537,7 +546,7 @@ bool InputManager::isWidgetSelected(Widget* widget)
 
 void InputManager::addSelectedWidget(Widget* widget)
 {
-    _selectedWidgets.insert(widget);
+    _selectedWidgets.pushBack(widget);
     widget->drawSelectedEffect();
     checkAloneWidget();
 }
@@ -546,16 +555,17 @@ void InputManager::removeSelectedWidget(Widget* widget)
 {
     // This is the only place where we clear the visuals of a widget when it is deselected
     widget->clearEffect();
-    _selectedWidgets.erase(widget);
+    _selectedWidgets.eraseObject(widget);
     checkAloneWidget();
 }
 
 void InputManager::checkAloneWidget()
 {
-    if (_selectedWidgets.size() == 1)
+    auto selectedAloneWidget = getSelectedAloneWidget();
+
+    if (selectedAloneWidget)
     {
-        _selectedAloneWidget = *_selectedWidgets.begin();
-        _selectedAloneWidget->drawModifyTransformEffect();
+        selectedAloneWidget->drawModifyTransformEffect();
     }
     else
     {
@@ -629,7 +639,7 @@ void InputManager::justDraggedWidget(Widget* widget) {}
 
 bool InputManager::justClickedOnWidgetBorder(Widget* widget, Vec2 normalizedBorderPoint) {
     // Widget must be selected to scale it
-    if (_selectedWidgets.find(widget) == _selectedWidgets.end())
+    if (!_selectedWidgets.contains(widget))
         return false;
     // Currently we only support scaling one widget at a time
     if (_selectedWidgets.size() != 1)
@@ -672,4 +682,11 @@ void InputManager::hoveringInsideWidget(Widget* widget)
 
 void InputManager::justRightClicked() {
     ContextMenu::getInstance()->justRightClicked();
+}
+
+Widget* InputManager::getSelectedAloneWidget() const
+{
+    if (_selectedWidgets.size() != 1)
+        return nullptr;
+    return _selectedWidgets.at(0);
 }

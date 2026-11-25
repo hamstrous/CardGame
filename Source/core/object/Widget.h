@@ -121,9 +121,9 @@ public:
     void setEnlargeRatio(float ratio) { _enlargeRatio = ratio; }
     float getEnlargeRatio() { return _enlargeRatio; }
 
-    std::set<Widget*>& getWidgetChildren() { return _children; }
-    void addWidgetChildren(Widget* widget) { _children.insert(widget); }
-    void removeWidgetChildren(Widget* widget) { _children.erase(widget); }
+    ax::Vector<Widget*>& getWidgetChildren() { return _children; }
+    void addWidgetChildren(Widget* widget) { _children.pushBack(widget); }
+    void removeWidgetChildren(Widget* widget) { _children.eraseObject(widget); }
 
 
     // For holder interaction
@@ -204,7 +204,7 @@ protected:
     // Draw Node Visual
     ax::DrawNode* _drawNodeVisual;
 
-    std::set<Widget*> _children;
+    ax::Vector<Widget*> _children;
 
     Widget* _hoverTarget = nullptr;
     Widget* _hoverParent = nullptr;

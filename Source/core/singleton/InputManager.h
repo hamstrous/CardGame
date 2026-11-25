@@ -57,7 +57,7 @@ public:
 
     void clearSelectedWidgets();
     
-    std::set<Widget*>& getSelectedWidgets() { return _selectedWidgets; }
+    ax::Vector<Widget*>& getSelectedWidgets() { return _selectedWidgets; }
     std::vector<Widget*> getSortedSelectedWidgets();
 
     ax::Vec2 getMousePosition() const { return _mousePreviousPosition; }
@@ -79,8 +79,7 @@ public:
 
     //void changeMode(const Mode& mode);
 
-    Widget* getSelectedAloneWidget() const { return _selectedAloneWidget; }
-    void setSelectedAloneWidget(Widget* widget) { _selectedAloneWidget = widget; }
+    Widget* getSelectedAloneWidget() const;
     Widget* getHoveringWidget() const { return _hoveringWidget; }
     void setHoveringWidget(Widget* widget) { _hoveringWidget = widget; }
 
@@ -95,9 +94,8 @@ private:
     EventListenerMode* _modeListener;
 
     ax::DrawNode* _drawNode;  // For drawing rubber band selection
-    std::set<Widget*> _selectedWidgets;  // Store selected widgets
+    ax::Vector<Widget*> _selectedWidgets;  // Store selected widgets
     Widget* _hoveringWidget = nullptr;
-    Widget* _selectedAloneWidget  = nullptr;
 
     std::set<ax::EventKeyboard::KeyCode> _pressingKeys;
 

@@ -52,19 +52,19 @@ public:
     void moveWidgetBackward(Widget* widget);
     void moveWidgetToSpecificOrder(Widget* widget, int order);
 
-    void moveWidgetsToFront(std::set<Widget*>& widgets);
-    void moveWidgetsToBack(std::set<Widget*>& widgets);
-    void moveWidgetsForward(std::set<Widget*>& widgets);
-    void moveWidgetsBackward(std::set<Widget*>& widgets);
+    void moveWidgetsToFront(ax::Vector<Widget*>& widgets);
+    void moveWidgetsToBack(ax::Vector<Widget*>& widgets);
+    void moveWidgetsForward(ax::Vector<Widget*>& widgets);
+    void moveWidgetsBackward(ax::Vector<Widget*>& widgets);
 
-    void moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, int type); //0 : front, 1: forward, 2: back, 3: backward
-    void moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren, std::vector<Widget*>& needMovingWidgets, long long offset);
+    void moveWidgetsByOffsetPreparation(ax::Vector<Widget*>& widgets, int type); //0 : front, 1: forward, 2: back, 3: backward
+    void moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren, ax::Vector<Widget*>& needMovingWidgets, long long offset);
 
     void hideWidget(Widget* widget);
     void showWidget(Widget* widget);
 
-    void deleteWidgets(std::set<Widget*>& widgets);
-    void duplicateWidgets(std::set<Widget*>& widgets);
+    void deleteWidgets(ax::Vector<Widget*>& widgets);
+    void duplicateWidgets(ax::Vector<Widget*>& widgets);
 
     void sortAllLayersChildren();
 
@@ -82,7 +82,7 @@ private:
     ax::Sprite* _enlargeSprite = nullptr;
     Widget* _hoverWidget       = nullptr;
 
-    std::vector<ax::Node*> _layerList;
+    ax::Vector<ax::Node*> _layerList;
 
     // Event
     ax::EventListenerCustom* _customListener = nullptr;
