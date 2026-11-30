@@ -62,5 +62,8 @@ constexpr auto enumToNum(T e) noexcept
     return static_cast<std::underlying_type_t<T>>(e);
 }
 
-void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 anchorPoint = ax::Vec2(0.f, 0.f));
+void spriteSetUpWithFileName(ax::Sprite* sprite,
+                             std::string filename,
+                             ax::Vec2 anchorPoint = ax::Vec2(0.f, 0.f),
+                             ax::Vec2 size        = ax::Vec2(0.f, 0.f));
 }  // namespace helper

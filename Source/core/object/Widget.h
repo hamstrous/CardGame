@@ -109,6 +109,9 @@ public:
     bool isDraggable() const { return _draggable; }
     void setDraggable(bool draggable) { _draggable = draggable; }
 
+    bool isDragging() const { return _dragging; }
+    void setDragging(bool dragging) { _dragging = dragging; }
+
     void addFace(const std::string& faceImageLink);
     void updateFaceImage(int index, const std::string& faceImageLink);
     void removeFace(int index);
@@ -131,9 +134,13 @@ public:
     void droppedAlone();
 
     virtual void otherHoveringOnAbove(Widget* widget) {};
+    virtual void otherHoveringOnAbove(ax::Vector<Widget*> widget) {};
     virtual void otherStopHoveringOnAbove(Widget* widget) { setHoverTarget(nullptr); }
+    virtual void otherStopHoveringOnAbove(ax::Vector<Widget*> widget) {}
     virtual void otherHoveringDownBelow(Widget* widget);
+    virtual void otherHoveringDownBelow(ax::Vector<Widget*> widget) {};
     virtual void otherStopHoveringDownBelow(Widget* widget) { setHoverParent(nullptr); }
+    virtual void otherStopHoveringDownBelow(ax::Vector<Widget*> widget) {}
 
     void setHoverTarget(Widget* widget) { _hoverTarget = widget; }
     void setHoverParent(Widget* widget) { _hoverParent = widget; }
@@ -145,7 +152,10 @@ public:
     // Simulate setting position with different anchor 
     ax::Vec2 getPositionOffsetByDirection(ax::Vec2 postion, ax::Vec2 offsetDirection);
 
-    Holder* getParentHolder() { return _holderParent; }
+    Holder* getHolderParent() { return _holderParent; }
+    void setHolderParent(Holder* holder) { _holderParent = holder; }
+
+    ax::Sprite* getShadow() { return _shadow; }
 
 protected:
     
@@ -189,6 +199,8 @@ protected:
     InspectorData _inspectorData;
     ContextMenuData _contextMenuData;
 
+    ax::Sprite* _shadow;
+
     //Enlarge
     int _enlargeRatio = 1; 
 
@@ -200,6 +212,8 @@ protected:
     // Click & Drag
     bool _clickable = true;
     bool _draggable = true;
+
+    bool _dragging = false;
 
     // Draw Node Visual
     ax::DrawNode* _drawNodeVisual;

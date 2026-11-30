@@ -127,7 +127,7 @@ void LayerManager::enlargeWidget(Widget* widget)
     }
 
     // Only for play mode
-    if (widget->getEnlargeRatio() == 0 || ModeManager::getInstance()->getCurrentMode() != Mode::PLAY || !widget->haveActiveFace())
+    if (widget->getEnlargeRatio() == 0 || ModeManager::currentMode != Mode::PLAY || !widget->haveActiveFace())
         return;
 
     helper::spriteSetUpWithFileName(_enlargeSprite, widget->getActiveFaceFileLink(), Vec2(0.5, 0.5f));
@@ -150,6 +150,11 @@ void LayerManager::disruptEnlargeWidget()
         stopEnlargeWidget();
         _enlarging = true;
     }
+}
+
+ax::Vector<Node*>& LayerManager::getObjectLayerNode() const
+{
+    return _objectLayer->getChildren();
 }
 
 void LayerManager::addNodeToObjectLayer(Node* widget)

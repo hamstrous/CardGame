@@ -66,6 +66,16 @@ bool Widget::init()
     addAllowedRotation(270);
 
     _faceCycle = 1;
+    helper::spriteSetUpWithFileName(_shadow, this->getActiveFaceFileLink(), Vec2(0.5f, 0.5f));
+    _shadow->setVisible(false);
+    _shadow->setContentSize(this->getContentSize());
+    // Turn dark
+    _shadow->setColor(Color3B::GRAY);
+    _shadow->setOpacity(128);
+
+    // Shadow is behind widget but in front of every previous widget
+    _shadow->setLocalZOrder(-1);
+    this->addChild(_shadow);
 
     return true;
 }
@@ -82,7 +92,9 @@ Widget* Widget::clone() const
 
 void Widget::update(float delta) {
     InputManager* inputManager = InputManager::getInstance();
+    LayerManager* layerManager = LayerManager::getInstance();
     inputManager->isWidgetIntersectingRubberBand(this);
+    _holderParent = layerManager->findHoveredOnHolder(this);
 }
 
 void Widget::setContentSize(const ax::Size& contentSize) {
@@ -111,6 +123,7 @@ void Widget::setUpInteractEffect() {
     _rotatableCircleVisual->properties.setDrawOrder(true);
     this->addChild(_rotatableCircleVisual);
 
+    // Allow changing opacity and will affect children
     setCascadeOpacityEnabled(true);
 }
 
@@ -286,7 +299,7 @@ void Widget::drawScalableBorder() {
     if (_scalableBorderVisual == nullptr)
         return;
 
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::EDIT)
+    if (ModeManager::currentMode != Mode::EDIT)
         return;
 
     _scalableBorderVisualActive = true;
@@ -497,16 +510,14 @@ void Widget::removeFace(int index)
 
 void Widget::setActiveFace(int index)
 {
-    _image->setTexture(_faceImageLinkList[index]);
-    _image->setStretchEnabled(true);
-    _image->getTexture()->setAliasTexParameters();
-    _image->setAnchorPoint(Vec2(0.f, 0.f));
-    _image->setContentSize(this->getContentSize());
+    helper::spriteSetUpWithFileName(_shadow, this->getActiveFaceFileLink(), Vec2(0.5f, 0.5f), getContentSize());
+
+    helper::spriteSetUpWithFileName(_image, this->getActiveFaceFileLink(), Vec2(0.f, 0.f), getContentSize());
 }
 
 void Widget::draggingAlone()
 {
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::PLAY)
+    if (ModeManager::currentMode != Mode::PLAY)
         return;
 
     if (_holderParent != nullptr)
@@ -563,7 +574,7 @@ ax::Vec2 Widget::getPositionOffsetByDirection(Vec2 position, Vec2 offsetDirectio
 
 Widget::BorderPosition Widget::isPointOnBorder(const Vec2& point, float threshold) const
 {
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::EDIT)
+    if (ModeManager::currentMode != Mode::EDIT)
         return BorderPosition::NONE;
 
     float width = this->getContentSize().width;

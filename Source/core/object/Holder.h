@@ -38,12 +38,22 @@ public:
     //Even if this function return true is it not certain that it is hovering on this holder
     bool isWidgetHoveringOn(Widget* widget, ax::Vec2& mtv);
 
+
+    void widgetInteraction();
+    void reorderChildren(); // Reorder shadow and widget
+    void moveChildrenToCorrectPosition();
+
     //Widget is hovering on this holder 
     void otherHoveringOnAbove(Widget* widget) override;
+    void otherHoveringOnAbove(ax::Vector<Widget*> widget) override {};
+
     void otherStopHoveringOnAbove(Widget* widget) override;
+    void otherStopHoveringOnAbove(ax::Vector<Widget*> widget) override {};
 
     void onWidgetEnter(Widget* widget);
+    void onWidgetEnter(ax::Vector<Widget*> widget);
     void onWidgetLeave(Widget* widget);
+    void onWidgetLeave(ax::Vector<Widget*> widget);
 
     void moveWidgetBackToPosition();
     void moveOtherWidgetsAside(int snapIndex);
@@ -63,7 +73,7 @@ protected:
     int _id;
 
     float _roundedCorner = 0.5;
-    bool _alignChilren   = true;
+    bool _alignChilren   = true; // False mean free form
     ax::Vec2 _spreadDirection = ax::Vec2::UNIT_X;
     int _dropLimit       = -1;
     bool _showLimit      = false;
@@ -73,9 +83,11 @@ protected:
     ax::Vec2 _targetDropPosition;
     bool _previouslyHoveredOn = false;
     ax::Sprite* _shadow       = nullptr;
+    std::map<Widget*, ax::Sprite*> _shadowList; //These widget are currently hovering on this holder
     ax::Vec2 _stackOffset, _dropOffset;
+    int _rotateWidget = 0; //0: rotate to fit, -1: keep as it, other: set to other
 
-    std::vector<ax::Vec2> _snapPositionList; // In node space
+    std::vector<ax::Vec2> _snapPositionList; //In node space
     std::vector<Widget*> _childrenWithOrder; //Index of children
 
     int _currentHoveringIndex = -1; //Where is the widget hover on

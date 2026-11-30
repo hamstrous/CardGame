@@ -28,10 +28,6 @@ InputManager* InputManager::_instance = nullptr;
 
 InputManager::InputManager()
 {
-    _drawNode = ax::DrawNode::create();
-    _drawNode->setVisible(false);
-    this->addChild(_drawNode);
-
     _startPoint = Vec2::ZERO;
 
     _mouseAfterListener = ax::EventListenerMouse::create();
@@ -329,6 +325,41 @@ void InputManager::startDragging() {
     }
     
     _dragging = true;
+
+    Vector<Widget*> willAddToDraggingList;
+    for (auto widget : _selectedWidgets)
+    {
+        // If selected is not draggable then dont
+        if (widget->isDraggable())
+        {
+            willAddToDraggingList.pushBack(widget);
+        }
+    }
+
+    // Propagate to undragged children so all will be dragged
+    while (!willAddToDraggingList.empty())
+    {
+        Vector<Widget*> tempList;
+        for (auto widget : willAddToDraggingList)
+        {
+            _draggingWidgets.pushBack(widget);
+            tempList.pushBack(widget);
+        }
+        willAddToDraggingList.clear();
+
+        for (auto widget : tempList)
+        {
+            auto& widgetChildren = widget->getWidgetChildren();
+            for (auto& child : widgetChildren)
+                if (!_draggingWidgets.contains(child))
+                    willAddToDraggingList.pushBack(child);
+        }
+    }
+
+    for (auto widget : _draggingWidgets)
+    {
+        widget->setDragging(true);
+    }
 }
 
 void InputManager::endDragging() {
@@ -336,52 +367,26 @@ void InputManager::endDragging() {
         return;
     _dragging = false;
 
-    auto selectedAloneWidget = getSelectedAloneWidget();
-    if (selectedAloneWidget)
-        selectedAloneWidget->droppedAlone();
+    for (auto widget : _draggingWidgets)
+    {
+        widget->setDragging(false);
+    }
 }
 
 void InputManager::updateDragging(const Vec2& mousePosition) {
     if (!_canDrag || !_dragging)
         return;
     queue<Widget*> undraggedWidgetChildren;
-    set<Widget*> draggedWidgets;
+    Vector<Widget*> draggedWidgets;
     // Move every selected widget by the delta of the mouse movement
     Vec2 delta = mousePosition - _mousePreviousPosition;
-    for (auto widget : _selectedWidgets)
+    for (auto widget : _draggingWidgets)
     {
         // If selected is not draggable then dont
         if (widget->isDraggable())
         {
             widget->drag(delta);
-            auto& widgetChildren = widget->getWidgetChildren();
-            for (auto& child : widgetChildren)
-                // A selected child but not draggable then parent will force it
-                if (!_selectedWidgets.contains(child) || !widget->isDraggable())
-                    undraggedWidgetChildren.push(child);
-            draggedWidgets.insert(widget);
-
-            if (getSelectedAloneWidget() == widget)
-            {
-                // This widget is being drag alone (not counting non selected children)
-                widget->draggingAlone();
-            }
         }
-    }
-
-    while (!undraggedWidgetChildren.empty())
-    {
-        auto widget = undraggedWidgetChildren.front();
-        undraggedWidgetChildren.pop();
-
-        widget->drag(delta);
-        draggedWidgets.insert(widget);
-
-        auto& widgetChildren = widget->getWidgetChildren();
-
-        for (auto& child : widgetChildren)
-            if (!draggedWidgets.contains(child))
-                undraggedWidgetChildren.push(child);
     }
 }
 

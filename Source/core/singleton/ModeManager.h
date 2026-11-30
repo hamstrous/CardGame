@@ -17,9 +17,11 @@ public:
 
     void onKeyPressed(ax::EventKeyboard::KeyCode code, ax::Event* event);
 
+public:
+    static Mode currentMode;
+
 private:
     static ModeManager* _instance;
-    Mode currentMode = Mode::EDIT;
 
     ax::EventListenerKeyboard* _keyboardListener = nullptr;
 };

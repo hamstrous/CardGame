@@ -35,6 +35,7 @@ public:
     void startDragging();
     void endDragging();
     void updateDragging(const ax::Vec2& mousePosition);
+    void draggingInteraction(const ax::Vector<Widget*> widgets);
 
     void startScaling(const ax::Vec2& normalizedBorderPoint);
     void endScaling();
@@ -43,7 +44,7 @@ public:
     void startRotating();
     void endRotating();
     void updateRotating(const ax::Vec2& mousePosition);
-
+    ;
     void startClickEffect();
     void endClickEffect();
 
@@ -95,6 +96,7 @@ private:
 
     ax::DrawNode* _drawNode;  // For drawing rubber band selection
     ax::Vector<Widget*> _selectedWidgets;  // Store selected widgets
+    ax::Vector<Widget*> _draggingWidgets;  // Use in update dragging
     Widget* _hoveringWidget = nullptr;
 
     std::set<ax::EventKeyboard::KeyCode> _pressingKeys;

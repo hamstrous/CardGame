@@ -266,13 +266,16 @@ ax::Vec2 getSolutionForLineIntersection(const ax::Vec3& line1, const ax::Vec3& l
     return ax::Vec2(x, y);
 }
 
-void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 anchorPoint)
+void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 anchorPoint, ax::Vec2 size)
 {
     AXASSERT(sprite != nullptr, "Sprite is null");
     sprite->setTexture(filename);
     sprite->setStretchEnabled(true);
     sprite->getTexture()->setAliasTexParameters();
     sprite->setAnchorPoint(anchorPoint);
+    sprite->setCascadeOpacityEnabled(true);
+    if (size != ax::Vec2::ZERO)
+        sprite->setContentSize(size));
 }
 
 }  // namespace helper

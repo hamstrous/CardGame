@@ -60,7 +60,7 @@ void GuiManager::drawGui() {
     }
     ImGui::End();
 
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::EDIT)
+    if (ModeManager::currentMode != Mode::EDIT)
         return;
 
     ContextMenu* contextMenu = ContextMenu::getInstance();

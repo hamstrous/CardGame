@@ -55,6 +55,7 @@ bool Holder::init()
     //updateSnapPositionList();
 
     _widgetHolderActionTag = helper::enumToNum(constant::ActionTag::WIDGET_IN_HOLDER);
+    scheduleUpdateWithPriority(1);
 
     return true;
 }
@@ -75,15 +76,11 @@ void Holder::drawGui()
 }
 
 void Holder::update(float delta) {
-    Widget::update(delta);
-}
+    InputManager::getInstance()->isWidgetIntersectingRubberBand(this);
 
-//void Holder::setContentSize(const ax::Size& contentSize) {
-//    Node::setContentSize(contentSize);
-//    if (_image) {
-//        _image->setContentSize(contentSize);
-//    }
-//}
+    widgetInteraction();
+
+}
 
 void Holder::setContentSize(const ax::Size& size)
 {
@@ -143,6 +140,61 @@ bool Holder::isWidgetHoveringOn(Widget* widget, Vec2& mtv)
     }
     return true;
 }
+
+void Holder::widgetInteraction() {
+    Vector<Widget*> hoverOnWidgets;
+    Vector<Widget*> layingOnWidgets;
+    auto& objectLayerNodes = LayerManager::getInstance()->getObjectLayerNode();
+    for (auto node : objectLayerNodes)
+    {
+        auto widget = static_cast<Widget*>(node);
+        if (widget->getHolderParent() == this)
+        {
+            widget->isDragging() ? hoverOnWidgets.pushBack(widget) : layingOnWidgets.pushBack(widget);
+        }
+    }
+
+    // Preparation for holder logic
+    // FOR HOVER
+
+    for (auto& [widget, shadow] : _shadowList)
+    {
+        // Widget previously hover on holder now is not
+        if (!hoverOnWidgets.contains(widget))
+        {
+            _shadowList.erase(widget);
+        }
+    }
+
+    for (auto widget : hoverOnWidgets)
+    {
+        if (!_shadowList.contains(widget))
+        {
+            // Get shadow for newly hover on widget
+            _shadowList[widget] = widget->getShadow();
+        }
+    }
+
+    // FOR ENTERING & LEAVING
+    for (auto widget : _children)
+    {
+        // If holder child but not laying mean leaving
+        if (!layingOnWidgets.contains(widget))
+        {
+            _children.eraseObject(widget);
+        }
+    }
+    for (auto widget : layingOnWidgets)
+    {
+        // If laying but not children then entering
+        if (!_children.contains(widget))
+        {
+            _children.pushBack(widget);
+        }
+    }
+
+}
+
 
 void Holder::otherHoveringOnAbove(Widget* widget)
 {
