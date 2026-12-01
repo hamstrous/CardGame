@@ -38,7 +38,7 @@ Holder* Holder::create()
 // The layer that holder get added to is deterministic
 void Holder::addToLayer()
 {
-    LayerManager::getInstance()->addNodeToNonInteractiveLayer(this);
+    layerManager->addNodeToNonInteractiveLayer(this);
 }
 
 bool Holder::init()
@@ -47,10 +47,6 @@ bool Holder::init()
     {
         return false;
     }  
-
-    _shadow = Sprite::create();
-    LayerManager::getInstance()->addNodeToObjectLayer(_shadow);
-    _shadow->setVisible(false);
 
     //updateSnapPositionList();
 
@@ -85,7 +81,6 @@ void Holder::update(float delta) {
 void Holder::setContentSize(const ax::Size& size)
 {
     Node::setContentSize(size);
-    this->updateSnapPositionList();
 }
 
 void Holder::setUpMainVisual()
@@ -129,22 +124,23 @@ bool Holder::isWidgetHoveringOn(Widget* widget, Vec2& mtv)
 
     if (_dropLimit != -1 && _dropLimit <= _children.size())
     {
-        setHoverTarget(nullptr);
         return false;
     }
 
     if (!box.intersectsRect(widgetBox) || !Collision::overlap(this, widget, mtv))
     {
-        setHoverTarget(nullptr); 
         return false;
     }
     return true;
 }
 
 void Holder::widgetInteraction() {
-    Vector<Widget*> hoverOnWidgets;
-    Vector<Widget*> layingOnWidgets;
-    auto& objectLayerNodes = LayerManager::getInstance()->getObjectLayerNode();
+    Vector<Widget*> previouslyHoverOnWidgets = hoverOnWidgets;
+    hoverOnWidgets.clear();
+    layingOnWidgets.clear();
+    leavingWidgets.clear();
+
+    auto& objectLayerNodes = layerManager->getObjectLayerNode();
     for (auto node : objectLayerNodes)
     {
         auto widget = static_cast<Widget*>(node);
@@ -162,6 +158,7 @@ void Holder::widgetInteraction() {
         // Widget previously hover on holder now is not
         if (!hoverOnWidgets.contains(widget))
         {
+            _shadowList[widget]->setVisible(false);
             _shadowList.erase(widget);
         }
     }
@@ -172,6 +169,7 @@ void Holder::widgetInteraction() {
         {
             // Get shadow for newly hover on widget
             _shadowList[widget] = widget->getShadow();
+            _shadowList[widget]->setVisible(true);
         }
     }
 
@@ -182,116 +180,121 @@ void Holder::widgetInteraction() {
         if (!layingOnWidgets.contains(widget))
         {
             _children.eraseObject(widget);
+            leavingWidgets.pushBack(widget);
         }
     }
     for (auto widget : layingOnWidgets)
     {
-        // If laying but not children then entering
-        if (!_children.contains(widget))
+        // If laying but not children but also previously hover on then entering
+        if (!_children.contains(widget) && previouslyHoverOnWidgets.contains(widget))
         {
             _children.pushBack(widget);
         }
     }
 
+    if (!hoverOnWidgets.empty() || !_alignChildren)
+    {
+        reorderChildren();
+    }
+       
+    moveChildrenToCorrectPosition();
 }
 
-
-void Holder::otherHoveringOnAbove(Widget* widget)
+void Holder::reorderChildren()
 {
-    setHoverTarget(widget);
-    helper::spriteSetUpWithFileName(_shadow, widget->getActiveFaceFileLink(), Vec2(0.5f, 0.5f));
-    _shadow->setVisible(true);
-    _shadow->setContentSize(widget->getContentSize());
-    // Turn dark
-    _shadow->setColor(Color3B::GRAY);
+    int maxOrder = layerManager->getObjectLayerCount();
+    int minOrder = maxOrder - _children.size() - hoverOnWidgets.size();
+    Vec2 absoluteSpreadDirection = getAbsoluteSpreadDirection();
+    layerManager->moveWidgetsToFront(_children);
+    layerManager->moveWidgetsToFront(hoverOnWidgets);
 
-    int snapIndex     = getIndexOfClosestSnapPoint(widget);
-    auto layerManager = LayerManager::getInstance();
-    if (snapIndex != _currentHoveringIndex)
+    sort(_children.begin(), _children.end(),
+         [](Widget* a, Widget* b) { return a->getLocalZOrder() < b->getLocalZOrder(); });
+
+    sort(hoverOnWidgets.begin(), hoverOnWidgets.end(),
+         [this](Widget* a, Widget* b) {
+        // Projecting the position of widget to the holder spread direction axis and sort by dot product
+        // Help to compare to the new position 
+        Vec2 aLocalPos        = convertToNodeSpace(a->getPosition());
+        Vec2 bLocalPos        = convertToNodeSpace(b->getPosition());
+        bool dotProductLesser = _spreadDirection.dot(aLocalPos - bLocalPos) < 0;
+        // If dot product is equal then it is on the same projection
+        // Compare distance to the center to see which one is closer
+        bool distanceToOriginLesser = aLocalPos.lengthSquared() < bLocalPos.lengthSquared();
+        // The z order is for case of Pile
+        return dotProductLesser ? true : distanceToOriginLesser ? true : a->getLocalZOrder() < b->getLocalZOrder();
+        });
+
+    vector<int> hoverWidgetOrder;
+    int currentIndex = -1;
+    int maxIndex     = _children.size() + 1;  // +1 for the extra space behind last widget
+
+    // Find the index for each hover widget
+    for (auto widget : hoverOnWidgets)
     {
-        if (_currentHoveringIndex == -1)
+        float currentDistance;
+        float nextDistance;
+
+        do
         {
-            //Just hovered recently
-            // Move all children widget to front
-            layerManager->moveWidgetsToFront(_children);
-            layerManager->moveWidgetToFront(widget);
-            // Temporary move widget layer order to last for easy layer handle
-            _currentHoveringIndex = _snapPositionList.size() - 1;
-            
-        }
-        this->stopAllActionsByTag(_widgetHolderActionTag);
-        moveOtherWidgetsAside(snapIndex);
-        // Move widget order one by one
-        while (_currentHoveringIndex != snapIndex)
-        {
-            if (_currentHoveringIndex < snapIndex)
-            {
-                layerManager->moveWidgetForward(widget);
-                _currentHoveringIndex++;
-            }
-            else
-            {
-                layerManager->moveWidgetBackward(widget);
-                _currentHoveringIndex--;
-            }
-        }
+            currentIndex++;
+            currentDistance = convertIndexToSnapPosition(currentIndex).distanceSquared(convertToNodeSpace(widget->getPosition()));
+            nextDistance = currentIndex < maxIndex - 1 ? convertIndexToSnapPosition(currentIndex + 1).distanceSquared(convertToNodeSpace(widget->getPosition()))
+                                                       : std::numeric_limits<float>::max();
+        } while (currentDistance > nextDistance);
+        hoverWidgetOrder.push_back(currentIndex);
+        widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
+        maxIndex++;
+        currentIndex++;
     }
 
-    // Move shadow to the snap
-    _shadow->setWorldPosition(getClosestWorldSnapPointWithWidgetOffset(widget));
+
+    int hoverWidgetIndex = 0;
+    int childrenIndex    = 0;
+    int currentOrder = minOrder;
+    // Update new z order for children 
+    while (currentOrder < maxOrder && childrenIndex < _children.size())
+    {
+        auto currentChildren = _children[childrenIndex];
+        int nextHoverWidgetOrder = hoverWidgetIndex < hoverWidgetOrder.size() ? hoverWidgetOrder[hoverWidgetIndex] : -1;
+        if (nextHoverWidgetOrder == -1 || currentOrder < nextHoverWidgetOrder)
+        {
+            currentChildren->setLocalZOrder(currentOrder);
+            childrenIndex++;
+        }
+        else
+        {
+            hoverWidgetIndex++;
+        }
+        currentOrder++;
+    }
+
+    // Set shadow position
+    for (auto& [widget, shadow] : _shadowList)
+    {
+        int snapIndex = widget->getLocalZOrder() - minOrder;
+        Vec2 shadowPosition = getShadowSnapPositionFromIndex(widget, snapIndex);
+        widget->setShadowTransform(shadowPosition, childrenRotation(widget));
+    }
 
 }
 
-void Holder::otherStopHoveringOnAbove(Widget* widget)
+void Holder::moveChildrenToCorrectPosition()
 {
-    setHoverTarget(nullptr);
-    moveWidgetBackToPosition();
-    _currentHoveringIndex = -1;
-    _shadow->setVisible(false);
-}
-
-void Holder::onWidgetEnter(Widget* widget)
-{
-    int index = getIndexOfClosestSnapPoint(widget);
-    this->stopActionByTag(_widgetHolderActionTag);
-    moveOtherWidgetsAside(index);
-
-    addWidgetChildren(widget);
-    _childrenWithOrder.insert(_childrenWithOrder.begin() + index, widget);
-    
-    // Move widget to
-    _shadow->setVisible(false);
-    MoveTo* widgetMoveToAction = MoveTo::create(
-        0.2f, helper::convertWorldPositionToParentSpace(widget, getClosestWorldSnapPointWithWidgetOffset(widget)));
-    TargetedAction* targertedAction = TargetedAction::create(widget, widgetMoveToAction);
-    targertedAction->setFlags(_widgetHolderActionTag);
-    this->runAction(targertedAction);
-
-    updateSnapPositionList();
-}
-
-void Holder::onWidgetLeave(Widget* widget)
-{
-    std::erase(_childrenWithOrder, widget);
-    removeWidgetChildren(widget);
-    updateSnapPositionList();
-    moveWidgetBackToPosition();
-}
-
-void Holder::moveWidgetBackToPosition()
-{
+    if (_children.empty())
+        return;
+    // Children local z have to be set correctly before this function is called
     this->stopAllActionsByTag(_widgetHolderActionTag);
     Vector<FiniteTimeAction*> targetedActionList;
-    if (_childrenWithOrder.empty())
+    int minOrder = layerManager->getObjectLayerCount() - _children.size() - hoverOnWidgets.size();
+    for (auto widget : _children)
     {
-        return;
-    }
-    for (int i = 0; i < _childrenWithOrder.size(); i++)
-    {
-        auto widget         = _childrenWithOrder[i];
-        auto newPosition    = getSnapPositionInNodeParentSpaceAtIndex(widget, i);
+        int snapIndex       = widget->getLocalZOrder() - minOrder;
+        auto newPosition    = getWorldSnapPositionWithOffsetFromIndex(widget, snapIndex);
         auto moveToAction   = MoveTo::create(0.2f, newPosition);
-        auto targetedAction = TargetedAction::create(widget, moveToAction);
+        auto rotateToAction = RotateTo::create(0.2f, childrenRotation(widget));
+        auto spawnAction    = Spawn::create(moveToAction, rotateToAction, nullptr);
+        auto targetedAction = TargetedAction::create(widget, spawnAction);
         targetedActionList.pushBack(targetedAction);
     }
 
@@ -301,48 +304,27 @@ void Holder::moveWidgetBackToPosition()
     this->runAction(moveWidgetsAsideAction);
 }
 
-void Holder::moveOtherWidgetsAside(int snapIndex)
+ax::Vec2 Holder::getShadowSnapPositionFromIndex(Widget* widget, int index)
 {
-    AXASSERT(_snapPositionList.size() == _childrenWithOrder.size() + 1, "Snap position list not correct to move widgets aside");
-
-    if (_childrenWithOrder.empty())
-    {
-        return;
-    }
-
-    // Get list of target action on each widget
-    Vector<FiniteTimeAction*> targetedActionList;
-    for (int i = snapIndex; i < _childrenWithOrder.size(); i++)
-    {
-        auto widget = _childrenWithOrder[i];
-        auto newPosition = getSnapPositionInNodeParentSpaceAtIndex(widget, i + 1);
-        auto moveToAction = MoveTo::create(0.2f, newPosition);
-        auto targetedAction = TargetedAction::create(widget, moveToAction);
-        targetedActionList.pushBack(targetedAction);
-    }
-    for (int i = 0; i <= snapIndex - 1; i++)
-    {
-        auto widget         = _childrenWithOrder[i];
-        auto newPosition    = getSnapPositionInNodeParentSpaceAtIndex(widget, i);
-        auto moveToAction   = MoveTo::create(0.2f, newPosition);
-        auto targetedAction = TargetedAction::create(widget, moveToAction);
-        targetedActionList.pushBack(targetedAction);
-    }
-
-    // Combine it to one and run it with holder
-    auto moveWidgetsAsideAction = Spawn::create(targetedActionList);
-    moveWidgetsAsideAction->setTag(_widgetHolderActionTag);
-    this->runAction(moveWidgetsAsideAction);
+    auto position = getWorldSnapPositionWithOffsetFromIndex(widget, index);
+    return widget->convertToNodeSpace(position);
 }
 
-void Holder::updateSnapPositionList()
+ax::Vec2 Holder::getWorldSnapPositionWithOffsetFromIndex(Widget* widget, int index)
 {
-    // Recreate the snap list with the current state;
+    auto snapPosition             = convertIndexToSnapPosition(index);
+    auto snapPositionWithOffset   = widget->getPositionOffsetByDirection(snapPosition, _spreadDirection);
+    auto snapPositionInWorldSpace = this->convertToWorldSpace(snapPositionWithOffset);
+    return snapPositionInWorldSpace;
+}
 
+Vec2 Holder::convertIndexToSnapPosition(int index, bool worldSpace)
+{
     auto size = this->getContentSize();
 
     // Set up the offset
-    if (_spreadDirection == Vec2::UNIT_X) {
+    if (_spreadDirection == Vec2::UNIT_X)
+    {
         // Spread to right
         _dropOffset = Vec2(0, size.height / 2);
     }
@@ -350,7 +332,6 @@ void Holder::updateSnapPositionList()
     {
         // Spread to left
         _dropOffset = Vec2(size.width, size.height / 2);
-
     }
     else if (_spreadDirection == Vec2::UNIT_Y)
     {
@@ -368,66 +349,26 @@ void Holder::updateSnapPositionList()
     }
 
     const float offset = 50.f;
-    _stackOffset = _spreadDirection * offset;
-    _snapPositionList.clear();
-    for (int i = 0; i <= _children.size(); i++) // One extra point for future drop in widget
+    _stackOffset       = _spreadDirection * offset;
+    auto nodeSnapPoint = _dropOffset + _stackOffset * index;
+    return worldSpace ? this->convertToWorldSpace(nodeSnapPoint) : nodeSnapPoint;
+       
+}
+
+float Holder::childrenRotation(Widget* widget)
+{
+    if (_rotateToFit < 0)
     {
-        auto nodeSnapPoint = _dropOffset + _stackOffset * i;
-        _snapPositionList.push_back(nodeSnapPoint);
+        return this->getRotation();
     }
-}
-
-std::vector<ax::Vec2> Holder::getAvailableWorldSnapPosition()
-{
-    vector<Vec2> worldSnapPositions;
-    for (auto nodeSnapPosition : _snapPositionList)
+    else if (_rotateToFit > 360)
     {
-        worldSnapPositions.push_back(this->convertToWorldSpace(nodeSnapPosition));
+        return widget->getRotation();
     }
-
-    return worldSnapPositions;
-}
-
-ax::Vec2 Holder::getWorldSnapPositionAtIndex(int index)
-{
-    AXASSERT(index < _snapPositionList.size(), "Index greater than snap position list size");
-    return this->convertToWorldSpace(_snapPositionList[index]);
-}
-
-int Holder::getIndexOfClosestSnapPoint(Widget* widget)
-{
-    if (_spreadDirection == Vec2(0, 0))
-        return _snapPositionList.size() - 1;
-
-    auto worldPosition = helper::getNodePositionInWorldSpace(widget);
-    auto worldSnapPosition = getAvailableWorldSnapPosition();
-
-    float minDistance = std::numeric_limits<float>::max();
-    int minIndex      = -1;
-
-    for (int i = 0; auto& snapPosition : worldSnapPosition)
+    else
     {
-        float distance = snapPosition.distanceSquared(worldPosition);
-        if (distance < minDistance)
-        {
-            minDistance = distance;
-            minIndex    = i;
-        }
-        ++i;
+        return _rotateToFit;
     }
 
-    return minIndex;
-}
-
-ax::Vec2 Holder::getClosestWorldSnapPointWithWidgetOffset(Widget* widget)
-{
-    return widget->getPositionOffsetByDirection(this->getWorldSnapPositionAtIndex(this->getIndexOfClosestSnapPoint(widget)), _spreadDirection);
-}
-
-ax::Vec2 Holder::getSnapPositionInNodeParentSpaceAtIndex(Widget* widget, int index)
-{
-    auto worldSnapPosition = widget->getPositionOffsetByDirection(this->getWorldSnapPositionAtIndex(index), _spreadDirection);
-    auto ret               = helper::convertWorldPositionToParentSpace(widget, worldSnapPosition);
-
-    return ret;
+    return 0.0f;
 }

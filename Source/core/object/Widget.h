@@ -6,6 +6,8 @@
 #include "core/ui/data/ContextMenuData.h"
  
 class Holder;
+class InputManager;
+class LayerManager;
 
 class Widget : public ax::Node
 {
@@ -128,22 +130,7 @@ public:
     void addWidgetChildren(Widget* widget) { _children.pushBack(widget); }
     void removeWidgetChildren(Widget* widget) { _children.eraseObject(widget); }
 
-
     // For holder interaction
-    void draggingAlone();
-    void droppedAlone();
-
-    virtual void otherHoveringOnAbove(Widget* widget) {};
-    virtual void otherHoveringOnAbove(ax::Vector<Widget*> widget) {};
-    virtual void otherStopHoveringOnAbove(Widget* widget) { setHoverTarget(nullptr); }
-    virtual void otherStopHoveringOnAbove(ax::Vector<Widget*> widget) {}
-    virtual void otherHoveringDownBelow(Widget* widget);
-    virtual void otherHoveringDownBelow(ax::Vector<Widget*> widget) {};
-    virtual void otherStopHoveringDownBelow(Widget* widget) { setHoverParent(nullptr); }
-    virtual void otherStopHoveringDownBelow(ax::Vector<Widget*> widget) {}
-
-    void setHoverTarget(Widget* widget) { _hoverTarget = widget; }
-    void setHoverParent(Widget* widget) { _hoverParent = widget; }
 
     // A holder is holding it
     bool isHeld() { return _holderParent != nullptr; }
@@ -156,8 +143,15 @@ public:
     void setHolderParent(Holder* holder) { _holderParent = holder; }
 
     ax::Sprite* getShadow() { return _shadow; }
+    void setShadowTransform(const ax::Vec2& position, float rotation = 0)
+    {
+        _shadow->setPosition(position);
+        _shadow->setRotation(rotation);
+    }
 
 protected:
+    InputManager* inputManager;
+    LayerManager* layerManager;
     
     BorderPosition isPointOnBorder(const ax::Vec2& point, float threshold = 10.f) const;
     bool isPointOnRotatableCircle(const ax::Vec2& point, float threshold = 10.f) const;
@@ -219,9 +213,6 @@ protected:
     ax::DrawNode* _drawNodeVisual;
 
     ax::Vector<Widget*> _children;
-
-    Widget* _hoverTarget = nullptr;
-    Widget* _hoverParent = nullptr;
 
     Holder* _holderParent = nullptr;
 };

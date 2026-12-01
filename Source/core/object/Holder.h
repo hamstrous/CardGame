@@ -43,37 +43,25 @@ public:
     void reorderChildren(); // Reorder shadow and widget
     void moveChildrenToCorrectPosition();
 
-    //Widget is hovering on this holder 
-    void otherHoveringOnAbove(Widget* widget) override;
-    void otherHoveringOnAbove(ax::Vector<Widget*> widget) override {};
 
-    void otherStopHoveringOnAbove(Widget* widget) override;
-    void otherStopHoveringOnAbove(ax::Vector<Widget*> widget) override {};
+    ax::Vec2 getShadowSnapPositionFromIndex(Widget* widget, int index);
+    ax::Vec2 getWorldSnapPositionWithOffsetFromIndex(Widget* widget, int index);
 
-    void onWidgetEnter(Widget* widget);
-    void onWidgetEnter(ax::Vector<Widget*> widget);
-    void onWidgetLeave(Widget* widget);
-    void onWidgetLeave(ax::Vector<Widget*> widget);
+    ax::Vec2 convertIndexToSnapPosition(int index, bool worldSpace = false);
 
-    void moveWidgetBackToPosition();
-    void moveOtherWidgetsAside(int snapIndex);
+    ax::Vec2 getAbsoluteSpreadDirection() { return _spreadDirection.rotateByAngle(ax::Vec2::ZERO, this->getRotation()); }
 
-    void updateSnapPositionList();
-
-    std::vector<ax::Vec2> getAvailableSnapPosition() { return _snapPositionList; }
-    std::vector<ax::Vec2> getAvailableWorldSnapPosition();
-    ax::Vec2 getWorldSnapPositionAtIndex(int index);
-    int getIndexOfClosestSnapPoint(Widget* widget);
-    ax::Vec2 getClosestWorldSnapPointWithWidgetOffset(Widget* widget);
-    ax::Vec2 getSnapPositionInNodeParentSpaceAtIndex(Widget* widget, int index);
+    float childrenRotation(Widget* widget);
 
 protected:
+
+
     int _widgetHolderActionTag; 
     static int _count;
     int _id;
 
     float _roundedCorner = 0.5;
-    bool _alignChilren   = true; // False mean free form
+    bool _alignChildren   = true; // False mean free form
     ax::Vec2 _spreadDirection = ax::Vec2::UNIT_X;
     int _dropLimit       = -1;
     bool _showLimit      = false;
@@ -82,13 +70,15 @@ protected:
     std::vector<std::string> _dropTarget;
     ax::Vec2 _targetDropPosition;
     bool _previouslyHoveredOn = false;
-    ax::Sprite* _shadow       = nullptr;
     std::map<Widget*, ax::Sprite*> _shadowList; //These widget are currently hovering on this holder
     ax::Vec2 _stackOffset, _dropOffset;
-    int _rotateWidget = 0; //0: rotate to fit, -1: keep as it, other: set to other
+    int _rotateToFit = -1; //Less than 0: rotate to fit, greater than 360: keep as it, other: set to other
 
     std::vector<ax::Vec2> _snapPositionList; //In node space
     std::vector<Widget*> _childrenWithOrder; //Index of children
+    ax::Vector<Widget*> hoverOnWidgets;
+    ax::Vector<Widget*> layingOnWidgets;
+    ax::Vector<Widget*> leavingWidgets;
 
     int _currentHoveringIndex = -1; //Where is the widget hover on
 

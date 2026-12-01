@@ -54,6 +54,10 @@ InputManager::InputManager()
 
     _layerManager = LayerManager::getInstance();
 
+    _drawNode = ax::DrawNode::create();
+    _drawNode->setVisible(false);
+    this->addChild(_drawNode);
+
 }
 
 InputManager* InputManager::getInstance()

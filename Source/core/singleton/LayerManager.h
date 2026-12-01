@@ -32,6 +32,7 @@ public:
     void disruptEnlargeWidget();
 
     ax::Vector<Node*>& getObjectLayerNode() const;
+    int getObjectLayerCount() const;
 
     void addNodeToObjectLayer(Node* widget);
     void addNodeToCollectionLayer(Node* widget);

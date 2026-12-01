@@ -157,6 +157,11 @@ ax::Vector<Node*>& LayerManager::getObjectLayerNode() const
     return _objectLayer->getChildren();
 }
 
+int LayerManager::getObjectLayerCount() const
+{
+    return _objectLayer->getChildrenCount();
+}
+
 void LayerManager::addNodeToObjectLayer(Node* widget)
 {
     _objectLayer->addChild(widget, _objectLayer->getChildrenCount());

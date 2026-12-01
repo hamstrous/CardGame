@@ -34,7 +34,7 @@ Widget* Widget::create()
 // The layer that widget get added to is deterministic
 void Widget::addToLayer()
 {
-    LayerManager::getInstance()->addNodeToObjectLayer(this);
+    layerManager->addNodeToObjectLayer(this);
 }
 
 bool Widget::init()
@@ -49,6 +49,13 @@ bool Widget::init()
     _mouseListener->onMouseMove = AX_CALLBACK_1(Widget::onMouseMove, this);
     _mouseListener->setSwallowMouse(true);
     _eventDispatcher->addEventListenerWithSceneGraphPriority(_mouseListener, this);
+
+    // Set up shadow for holder
+    _shadow = Sprite::create();
+    _shadow->setVisible(false);
+    // Turn dark
+    _shadow->setColor(Color3B::GRAY);
+    _shadow->setOpacity(128);
 
     setUpMainVisual();  //Before effect
     setUpInteractEffect();
@@ -66,16 +73,13 @@ bool Widget::init()
     addAllowedRotation(270);
 
     _faceCycle = 1;
-    helper::spriteSetUpWithFileName(_shadow, this->getActiveFaceFileLink(), Vec2(0.5f, 0.5f));
-    _shadow->setVisible(false);
-    _shadow->setContentSize(this->getContentSize());
-    // Turn dark
-    _shadow->setColor(Color3B::GRAY);
-    _shadow->setOpacity(128);
 
     // Shadow is behind widget but in front of every previous widget
     _shadow->setLocalZOrder(-1);
     this->addChild(_shadow);
+
+    inputManager = InputManager::getInstance();
+    layerManager = LayerManager::getInstance();
 
     return true;
 }
@@ -91,8 +95,6 @@ Widget* Widget::clone() const
 }
 
 void Widget::update(float delta) {
-    InputManager* inputManager = InputManager::getInstance();
-    LayerManager* layerManager = LayerManager::getInstance();
     inputManager->isWidgetIntersectingRubberBand(this);
     _holderParent = layerManager->findHoveredOnHolder(this);
 }
@@ -157,14 +159,14 @@ bool Widget::onMouseDown(ax::Event* event)
     auto borderPos = isPointOnBorder(mousePos, 10);
     if (!isRightMouseButton && borderPos != BorderPosition::NONE)
     {
-        if(InputManager::getInstance()->justClickedOnWidgetBorder(this, _borderPointsNormalized[borderPos]))
+        if(inputManager->justClickedOnWidgetBorder(this, _borderPointsNormalized[borderPos]))
             return true;
     }
 
     // If click on rotatable circle and in select mode alone then rotate
     if (!isRightMouseButton && isPointOnRotatableCircle(mousePos, 10))
     {
-        if (InputManager::getInstance()->justClickedOnWidgetCircle(this))
+        if (inputManager->justClickedOnWidgetCircle(this))
             return true;
     }
 
@@ -173,7 +175,7 @@ bool Widget::onMouseDown(ax::Event* event)
     if (this->hitTest(mousePos))
     {
         //AXLOGD("Widget clicked");
-        InputManager::getInstance()->justMouseDownInsideWidget(this);
+        inputManager->justMouseDownInsideWidget(this);
         return true;  // Event swallowed
     }
     return false;  // Propagate to other listeners
@@ -185,7 +187,7 @@ bool Widget::onMouseMove(ax::Event* event)
     auto mousePos     = ScreenHelper::convertScreenPositionToWorld(ax::Vec2(e->getCursorX(), e->getCursorY()));
     if (Collision::overlap(this, mousePos))  // containPoint(this,mousePos))
     {
-        InputManager::getInstance()->hoveringInsideWidget(this);
+        inputManager->hoveringInsideWidget(this);
         return true;  // Event swallowed
     }
     return false;  // Propagate to other listeners
@@ -510,58 +512,10 @@ void Widget::removeFace(int index)
 
 void Widget::setActiveFace(int index)
 {
-    helper::spriteSetUpWithFileName(_shadow, this->getActiveFaceFileLink(), Vec2(0.5f, 0.5f), getContentSize());
 
     helper::spriteSetUpWithFileName(_image, this->getActiveFaceFileLink(), Vec2(0.f, 0.f), getContentSize());
-}
-
-void Widget::draggingAlone()
-{
-    if (ModeManager::currentMode != Mode::PLAY)
-        return;
-
-    if (_holderParent != nullptr)
-    {
-        _holderParent->onWidgetLeave(this);
-        _holderParent = nullptr;
-        // If leave then stop cant also hover on the same frame
-        return;
-    }
-
-    auto hoveredOnHolder = LayerManager::getInstance()->findHoveredOnHolder(this);
-
-    // If the currently hover on different from before mean we left it
-    if (_hoverParent != hoveredOnHolder && _hoverParent != nullptr)
-    {
-        _hoverParent->otherStopHoveringOnAbove(this);
-        this->otherStopHoveringDownBelow(_hoverParent);
-
-    }
-    // If hovering on something constantly call it
-    if (hoveredOnHolder != nullptr)
-    {
-        hoveredOnHolder->otherHoveringOnAbove(this);
-        this->otherHoveringDownBelow(hoveredOnHolder);
-
-    }
-}
-
-void Widget::droppedAlone()
-{
-    if (_hoverParent == nullptr)
-        return;
-
-    auto holder = dynamic_cast<Holder*>(_hoverParent);
-    this->setHoverParent(nullptr);
-    if (holder == nullptr)
-        return;
-    holder->onWidgetEnter(this);
-    _holderParent = holder;
-}
-
-void Widget::otherHoveringDownBelow(Widget* widget)
-{
-    this->setHoverParent(widget);
+    helper::spriteSetUpWithFileName(_shadow, this->getActiveFaceFileLink(), Vec2(0.5f, 0.5f), getContentSize());
+    _shadow->setVisible(false);
 }
 
 // assume that we want to set the anchor in the oposite direction

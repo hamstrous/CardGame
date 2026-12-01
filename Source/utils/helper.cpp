@@ -275,7 +275,7 @@ void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 
     sprite->setAnchorPoint(anchorPoint);
     sprite->setCascadeOpacityEnabled(true);
     if (size != ax::Vec2::ZERO)
-        sprite->setContentSize(size));
+        sprite->setContentSize(size);
 }
 
 }  // namespace helper
