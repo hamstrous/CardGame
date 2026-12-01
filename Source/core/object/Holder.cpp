@@ -205,12 +205,17 @@ void Holder::widgetInteraction() {
         // If laying but not children but also previously hover on then entering
         if (!_children.contains(widget) && previouslyHoverOnWidgets.contains(widget))
         {
-            _previousChildrenIndex[widget] = -1;
+            _currentChildrenIndex[widget] = -1;
             _children.pushBack(widget);
         }
     }
 
     if (!_hoverOnWidgets.empty() || !_alignChildren)
+    {
+        reorderChildren();
+    }
+
+    if (!previouslyHoverOnWidgets.empty() && _hoverOnWidgets.empty())
     {
         reorderChildren();
     }
