@@ -375,6 +375,7 @@ void InputManager::endDragging() {
     {
         widget->setDragging(false);
     }
+    _draggingWidgets.clear();
 }
 
 void InputManager::updateDragging(const Vec2& mousePosition) {

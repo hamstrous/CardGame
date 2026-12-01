@@ -53,6 +53,8 @@ public:
 
     float childrenRotation(Widget* widget);
 
+    int getMinOrder();
+
 protected:
 
 
@@ -76,9 +78,11 @@ protected:
 
     std::vector<ax::Vec2> _snapPositionList; //In node space
     std::vector<Widget*> _childrenWithOrder; //Index of children
-    ax::Vector<Widget*> hoverOnWidgets;
-    ax::Vector<Widget*> layingOnWidgets;
-    ax::Vector<Widget*> leavingWidgets;
+    ax::Vector<Widget*> _hoverOnWidgets;
+    ax::Vector<Widget*> _layingOnWidgets;
+    ax::Vector<Widget*> _leavingWidgets;
+    std::map<Widget*, int> _previousChildrenIndex; // For checking if z order change for action
+    std::map<Widget*, int> _currentChildrenIndex; // For checking if z order change for action
 
     int _currentHoveringIndex = -1; //Where is the widget hover on
 
