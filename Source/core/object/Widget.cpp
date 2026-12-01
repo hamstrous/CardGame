@@ -103,6 +103,7 @@ void Widget::setContentSize(const ax::Size& contentSize) {
     Node::setContentSize(contentSize);
     if (_image) {
         _image->setContentSize(contentSize);
+        _shadow->setContentSize(contentSize);
     }
 }
 

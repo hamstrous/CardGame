@@ -153,14 +153,20 @@ void Holder::widgetInteraction() {
     // Preparation for holder logic
     // FOR HOVER
 
-    for (auto& [widget, shadow] : _shadowList)
+    Vector<Widget*> toRemoveFromShadowList;
+    for (auto [widget, shadow] : _shadowList)
     {
         // Widget previously hover on holder now is not
         if (!hoverOnWidgets.contains(widget))
         {
             _shadowList[widget]->setVisible(false);
-            _shadowList.erase(widget);
+            toRemoveFromShadowList.pushBack(widget);
         }
+    }
+
+    for (auto widget : toRemoveFromShadowList)
+    {
+        _shadowList.erase(widget);
     }
 
     for (auto widget : hoverOnWidgets)
