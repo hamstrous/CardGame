@@ -556,7 +556,8 @@ bool InputManager::isWidgetSelected(Widget* widget)
 
 void InputManager::addSelectedWidget(Widget* widget)
 {
-    _selectedWidgets.pushBack(widget);
+    if (!_selectedWidgets.contains(widget))
+        _selectedWidgets.pushBack(widget);
     widget->drawSelectedEffect();
     checkAloneWidget();
 }
@@ -565,7 +566,7 @@ void InputManager::removeSelectedWidget(Widget* widget)
 {
     // This is the only place where we clear the visuals of a widget when it is deselected
     widget->clearEffect();
-    _selectedWidgets.eraseObject(widget);
+    _selectedWidgets.eraseObject(widget, true);
     checkAloneWidget();
 }
 
