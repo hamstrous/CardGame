@@ -182,15 +182,22 @@ void Holder::widgetInteraction() {
     }
 
     // FOR ENTERING & LEAVING
-    for (auto widget : _children)
+
+    // use iterator to delete from vector while iterating
+    for (auto it = _children.begin(); it != _children.end();)
     {
+        auto widget = *it;
         // If holder child but not laying mean leaving
         if (!_layingOnWidgets.contains(widget))
         {
-            _children.eraseObject(widget);
+            it = _children.erase(it);  // erase return the next iterator
             _currentChildrenIndex.erase(widget);
             _previousChildrenIndex.erase(widget);
             _leavingWidgets.pushBack(widget);
+        }
+        else
+        {
+            ++it;
         }
     }
     for (auto widget : _layingOnWidgets)
