@@ -225,6 +225,8 @@ void Holder::widgetInteraction() {
 
 void Holder::reorderChildren()
 {
+    // Order refer to the actual z on layer, index refer to the snap position index on holder
+
     int maxOrder = layerManager->getObjectLayerCount();
     int minOrder = maxOrder - _children.size() - _hoverOnWidgets.size();
     Vec2 absoluteSpreadDirection = getAbsoluteSpreadDirection();
@@ -265,7 +267,7 @@ void Holder::reorderChildren()
             nextDistance = currentIndex < maxIndex - 1 ? convertIndexToSnapPosition(currentIndex + 1).distanceSquared(convertToNodeSpace(widget->getPosition()))
                                                        : std::numeric_limits<float>::max();
         } while (currentDistance > nextDistance);
-        hoverWidgetOrder.push_back(currentIndex);
+        hoverWidgetOrder.push_back(minOrder + currentIndex);
         _currentChildrenIndex[widget] = currentIndex; // It shadow index also or when it dropped
         widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
         maxIndex++;
