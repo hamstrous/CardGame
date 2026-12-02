@@ -101,6 +101,11 @@ bool TestScene::init()
     holder->setContentSize(Size(200, 100));
     holder->setPosition(visibleSize - Vec2(300, 300));
     _layerManager->addNodeToNonInteractiveLayer(holder);
+
+    Holder* holder2 = Holder::create();
+    holder2->setContentSize(Size(200, 100));
+    holder2->setPosition(visibleSize - Vec2(300, 150));
+    _layerManager->addNodeToNonInteractiveLayer(holder2);
     // Add singleton with no auto release
     // Parent coordinates align with world coordinates
     // Need for layer, event, transform

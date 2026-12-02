@@ -177,8 +177,10 @@ void Holder::widgetInteraction() {
         {
             // Get shadow for newly hover on widget
             _shadowList[widget] = widget->getShadow();
-            _shadowList[widget]->setVisible(true);
         }
+        // Force turn on shadow for hover on widget
+        // Because other holder that update after this might turn this off when it leave that holder
+        _shadowList[widget]->setVisible(true);
     }
 
     // FOR ENTERING & LEAVING
