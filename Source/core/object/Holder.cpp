@@ -285,7 +285,6 @@ void Holder::reorderChildren()
         _currentChildrenIndex[widget] = currentIndex; // It shadow index also or when it dropped
         widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
         maxIndex++;
-        currentIndex++;
     }
 
 
