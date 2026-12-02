@@ -210,7 +210,7 @@ void Holder::widgetInteraction() {
         }
     }
 
-    if (!_hoverOnWidgets.empty() || !_alignChildren)
+    if (!_hoverOnWidgets.empty())
     {
         reorderChildren();
     }
@@ -236,25 +236,39 @@ void Holder::reorderChildren()
     sort(_children.begin(), _children.end(),
          [](Widget* a, Widget* b) { return a->getLocalZOrder() < b->getLocalZOrder(); });
 
-    sort(_hoverOnWidgets.begin(), _hoverOnWidgets.end(),
-         [this](Widget* a, Widget* b) {
+    sort(_hoverOnWidgets.begin(), _hoverOnWidgets.end(), [this](Widget* a, Widget* b) {
         // Projecting the position of widget to the holder spread direction axis and sort by dot product
-        // Help to compare to the new position 
-        Vec2 aLocalPos        = convertToNodeSpace(a->getPosition());
-        Vec2 bLocalPos        = convertToNodeSpace(b->getPosition());
-        bool dotProductLesser = _spreadDirection.dot(aLocalPos - bLocalPos) < 0;
+        // Help to compare to the new position
+        Vec2 aLocalPos          = convertToNodeSpace(a->getPosition());
+        Vec2 bLocalPos          = convertToNodeSpace(b->getPosition());
+
+        // the use of compare float is to simplify the code especially for complex comparision
+        float dotProductCompare = _spreadDirection.dot(aLocalPos - bLocalPos);
         // If dot product is equal then it is on the same projection
         // Compare distance to the center to see which one is closer
-        bool distanceToOriginLesser = aLocalPos.lengthSquared() < bLocalPos.lengthSquared();
-        // The z order is for case of Pile
-        return dotProductLesser ? true : distanceToOriginLesser ? true : a->getLocalZOrder() < b->getLocalZOrder();
-        });
+        float distanceToOriginCompare = aLocalPos.lengthSquared() - bLocalPos.lengthSquared();
+
+        // Make sure it is strict (no case of comp(a,b) == comp(b,a))
+        if (dotProductCompare != 0)
+        {
+            return dotProductCompare < 0;
+        }
+        else if (distanceToOriginCompare != 0)
+        {
+            return distanceToOriginCompare < 0;
+        }
+        else
+        {
+            return a->getLocalZOrder() < b->getLocalZOrder();
+        }
+    });
 
     vector<int> hoverWidgetOrder;
     int currentIndex = -1;
     int maxIndex     = _children.size() + 1;  // +1 for the extra space behind last widget
 
     // Find the index for each hover widget
+
     for (auto widget : _hoverOnWidgets)
     {
         float currentDistance;
