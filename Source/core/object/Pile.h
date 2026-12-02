@@ -23,6 +23,9 @@ public:
     void setContentSize(const ax::Size &size) override;
     void setUpMainVisual() override;
 
+    void drawModifyTransformEffect() override {};  // Not draw for pile
+
+
     InspectorData createInspectorData() override;
 
 
@@ -33,22 +36,16 @@ public:
 
 
 protected:
-    int _widgetHolderActionTag; 
+    int _widgetPileActionTag; 
     static int _count;
     int _id;
 
-    float _roundedCorner = 0.5;
-    bool _alignChilren   = true;
-    ax::Vec2 _spreadDirection = ax::Vec2::UNIT_X;
-    int _dropLimit       = -1;
-    bool _showLimit      = false;
-    bool _dropShadow     = true;
-    bool _preventPile    = false;
-    std::vector<std::string> _dropTarget;
-    ax::Vec2 _targetDropPosition;
-    bool _previouslyHoveredOn = false;
-    ax::Sprite* _shadow       = nullptr;
-    ax::Vec2 _stackOffset, _dropOffset;
+        
+    ax::Label* _countLabel;
+    float _snapDistance = 20.f;  // How far away from the center of pile to snap to
+    int _limit          = -1;    // How many widget can be in the pile, -1 is unlimited
+    bool _showLimit     = false;
+
 
     std::vector<ax::Vec2> _snapPositionList; // In node space
     std::vector<Widget*> _childrenWithOrder; //Index of children

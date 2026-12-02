@@ -43,10 +43,12 @@ LayerManager::LayerManager()
     _collectionLayer = Node::create();
     _interactiveLayer = Node::create();
     _nonInteractiveLayer = Node::create();
+    _pileLayer = Node::create();
 
-    this->addChild(_objectLayer, 3);
-    this->addChild(_collectionLayer, 2);
-    this->addChild(_interactiveLayer, 1);
+    this->addChild(_objectLayer, 4);
+    this->addChild(_pileLayer, 3);  // Render before object
+    this->addChild(_interactiveLayer, 2);
+    this->addChild(_collectionLayer, 1);
     this->addChild(_nonInteractiveLayer, 0);
 
     _layerList.pushBack(_objectLayer);
@@ -160,6 +162,11 @@ ax::Vector<Node*>& LayerManager::getObjectLayerNode() const
 int LayerManager::getObjectLayerCount() const
 {
     return _objectLayer->getChildrenCount();
+}
+
+void LayerManager::addNodeToPileLayer(Node* widget)
+{
+    _pileLayer->addChild(widget, _pileLayer->getChildrenCount());
 }
 
 void LayerManager::addNodeToObjectLayer(Node* widget)

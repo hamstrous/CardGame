@@ -38,7 +38,7 @@ Pile* Pile::create()
 // The layer that pile get added to is deterministic
 void Pile::addToLayer()
 {
-    LayerManager::getInstance()->addNodeToNonInteractiveLayer(this);
+    LayerManager::getInstance()->addNodeToPileLayer(this);
 }
 
 bool Pile::init()
@@ -48,13 +48,15 @@ bool Pile::init()
         return false;
     }  
 
-    _shadow = Sprite::create();
-    LayerManager::getInstance()->addNodeToObjectLayer(_shadow);
-    _shadow->setVisible(false);
+    _widgetPileActionTag = helper::enumToNum(constant::ActionTag::WIDGET_IN_PILE);
+    this->setContentSize(Size(20, 20));
 
-    //updateSnapPositionList();
+    _countLabel = ax::Label::createWithTTF("0", "fonts/arial.ttf", 14, this->getContentSize(), TextHAlignment::CENTER, TextVAlignment::CENTER);
+    _countLabel->setColor(Color3B::BLACK);
+    _countLabel->setPosition(this->getContentSize() / 2);
+    this->addChild(_countLabel);
 
-    _widgetHolderActionTag = helper::enumToNum(constant::ActionTag::WIDGET_IN_HOLDER);
+    scheduleUpdateWithPriority(2); // After holder
 
     return true;
 }
@@ -96,26 +98,22 @@ void Pile::setUpMainVisual()
     _drawNodeVisual->properties.setDrawOrder(true);
     this->addChild(_drawNodeVisual);
 
-    //_image = Sprite::create("virtualtabletop assets/cards-default/1B.svg");
-    _image = Sprite::create();
-    this->addChild(_image);
-
     schedule([this](float delta) {
         float thickness = 2.5f;
         Vec2 size       = this->getContentSize();
         
         _drawNodeVisual->clear();
-        DrawNodeHelper::drawSolidCornerRect(_drawNodeVisual, size, Color4F::WHITE, Color4F::BLACK, thickness, _roundedCorner);
-
+        _drawNodeVisual->drawSolidCircle(size / 2, min(size.x, size.y) / 2, 0.f, 32, ax::Color4F::WHITE);
+        _countLabel->setPosition(size / 2);
+        _countLabel->setDimensions(size.x, size.y);
         //_drawNodeVisual->drawDot(this->getAnchorPointInPoints(), 5.f, ax::Color4F::RED);
-    }, "placeholder_visual");
+    }, getId() + "_visual");
 }
+
 
 InspectorData Pile::createInspectorData()
 {
     auto data = Widget::createInspectorData();
-    data.haveHolderData  = true;
-    data.spreadDirection = &_spreadDirection;
 
     return data;
 }

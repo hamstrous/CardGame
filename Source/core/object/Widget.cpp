@@ -145,7 +145,7 @@ void Widget::setUpMainVisual() {
         _drawNodeVisual->clear();
         _drawNodeVisual->drawRect(ax::Vec2(0, 0), this->getContentSize(), ax::Color4F::BLACK, 1.f);
         _drawNodeVisual->drawDot(this->getAnchorPointInPoints(), 1.f, ax::Color4F::RED);
-    }, "placeholder_visual");
+    }, getId() + "_visual");
 }
 
 bool Widget::onMouseDown(ax::Event* event)

@@ -18,6 +18,7 @@
 #include "core/singleton/LayerManager.h"
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
+#include "core/object/Pile.h"
 
 #include "core/event/EventMode.h"
 
@@ -106,6 +107,11 @@ bool TestScene::init()
     holder2->setContentSize(Size(200, 100));
     holder2->setPosition(visibleSize - Vec2(300, 150));
     _layerManager->addNodeToNonInteractiveLayer(holder2);
+
+    Pile* pile = Pile::create();
+    pile->setPosition(visibleSize - Vec2(50, 50));
+    pile->addToLayer();
+
     // Add singleton with no auto release
     // Parent coordinates align with world coordinates
     // Need for layer, event, transform

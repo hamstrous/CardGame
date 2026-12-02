@@ -34,6 +34,7 @@ public:
     ax::Vector<Node*>& getObjectLayerNode() const;
     int getObjectLayerCount() const;
 
+    void addNodeToPileLayer(Node* widget);
     void addNodeToObjectLayer(Node* widget);
     void addNodeToCollectionLayer(Node* widget);
     void addNodeToInteractiveLayer(Node* widget);
@@ -80,6 +81,7 @@ private:
     ax::Node* _collectionLayer     = nullptr;
     ax::Node* _interactiveLayer    = nullptr;
     ax::Node* _nonInteractiveLayer = nullptr;
+    ax::Node* _pileLayer           = nullptr; // For storing temporary pile
 
     bool _enlarging            = false;
     ax::Sprite* _enlargeSprite = nullptr;

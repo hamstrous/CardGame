@@ -62,6 +62,10 @@ bool AppDelegate::applicationDidFinishLaunching()
     // set the clear color to white
     director->setClearColor(ax::Color4F::GRAY);
 
+    // Make text rendering use SDF (Signed Distance Field) for better quality
+    FontFreeType::setShareDistanceFieldEnabled(true);
+    FontFreeType::setGlobalSDFEnabled(true);
+
     // create a scene. it's an autorelease object
     auto scene = TestScene::create();
 

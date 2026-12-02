@@ -48,8 +48,6 @@ bool Holder::init()
         return false;
     }  
 
-    //updateSnapPositionList();
-
     _widgetHolderActionTag = helper::enumToNum(constant::ActionTag::WIDGET_IN_HOLDER);
     scheduleUpdateWithPriority(1);
 
@@ -101,7 +99,7 @@ void Holder::setUpMainVisual()
         DrawNodeHelper::drawSolidCornerRect(_drawNodeVisual, size, Color4F::WHITE, Color4F::BLACK, thickness, _roundedCorner);
 
         //_drawNodeVisual->drawDot(this->getAnchorPointInPoints(), 5.f, ax::Color4F::RED);
-    }, "placeholder_visual");
+    }, getId() + "_visual");
 }
 
 InspectorData Holder::createInspectorData()

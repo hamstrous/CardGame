@@ -11,7 +11,7 @@ public:
 
     // Factory method
     static Holder* create();
-    void addToLayer();
+    void addToLayer() override;
     bool init();
     Holder* clone() const override;
 
@@ -56,8 +56,6 @@ public:
     int getMinOrder();
 
 protected:
-
-
     int _widgetHolderActionTag; 
     static int _count;
     int _id;
