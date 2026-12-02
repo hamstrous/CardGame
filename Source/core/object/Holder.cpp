@@ -140,6 +140,9 @@ void Holder::widgetInteraction() {
     _layingOnWidgets.clear();
     _leavingWidgets.clear();
 
+    int currentLowestStopHoverZOrder = std::numeric_limits<int>::max();
+    int currentLowestChildrenZOrder = std::numeric_limits<int>::max();
+
     auto& objectLayerNodes = layerManager->getObjectLayerNode();
     for (auto node : objectLayerNodes)
     {
@@ -169,6 +172,7 @@ void Holder::widgetInteraction() {
     for (auto widget : toRemoveFromShadowList)
     {
         _shadowList.erase(widget);
+        currentLowestStopHoverZOrder = std::min(currentLowestStopHoverZOrder, widget->getLocalZOrder());
     }
 
     for (auto widget : _hoverOnWidgets)
@@ -189,6 +193,7 @@ void Holder::widgetInteraction() {
     for (auto it = _children.begin(); it != _children.end();)
     {
         auto widget = *it;
+        currentLowestChildrenZOrder = std::min(currentLowestChildrenZOrder, widget->getLocalZOrder());
         // If holder child but not laying mean leaving
         if (!_layingOnWidgets.contains(widget))
         {
@@ -202,6 +207,12 @@ void Holder::widgetInteraction() {
             ++it;
         }
     }
+
+    // bring all stop hover widget to behind the children
+    layerManager->moveWidgetsByOffset(toRemoveFromShadowList, currentLowestStopHoverZOrder - currentLowestChildrenZOrder);
+
+
+
     for (auto widget : _layingOnWidgets)
     {
         // If laying but not children but also previously hover on then entering

@@ -29,19 +29,8 @@ public:
     Pile() = default;
     ~Pile() = default;    
 
-    //InspectorData createInspectorData() override;
-
     std::string getType() const override { return "Pile"; }
 
-    //Widget is hovering on this holder 
-    //void otherHoveringOnAbove(Widget* widget) override;
-    //void otherStopHoveringOnAbove(Widget* widget) override;
-
-    //void onWidgetEnter(Widget* widget);
-    //void onWidgetLeave(Widget* widget);
-
-    //void moveWidgetBackToPosition();
-    //void moveOtherWidgetsAside(int snapIndex);
 
 protected:
     int _widgetHolderActionTag; 

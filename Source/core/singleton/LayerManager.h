@@ -58,8 +58,9 @@ public:
     void moveWidgetsToBack(ax::Vector<Widget*>& widgets);
     void moveWidgetsForward(ax::Vector<Widget*>& widgets);
     void moveWidgetsBackward(ax::Vector<Widget*>& widgets);
+    void moveWidgetsByOffset(ax::Vector<Widget*>& widgets, int offset);
 
-    void moveWidgetsByOffsetPreparation(ax::Vector<Widget*>& widgets, int type); //0 : front, 1: forward, 2: back, 3: backward
+    void moveWidgetsByOffsetPreparation(ax::Vector<Widget*>& widgets, int type, int offset = 0); //type 0 : front, 1: forward, 2: back, 3: backward
     void moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren, ax::Vector<Widget*>& needMovingWidgets, long long offset);
 
     void hideWidget(Widget* widget);

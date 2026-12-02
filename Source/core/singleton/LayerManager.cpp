@@ -292,15 +292,12 @@ void LayerManager::moveWidgetsBackward(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 3);
 }
 
-void LayerManager::moveWidgetsByOffsetPreparation(Vector<Widget*>& widgets, int type) {
-    // If widgets is in holder then the holder manage their order
-    //Vector<Widget*> heldWidgets;
-    //for (auto& widget : widgets)
-    //{
-    //    if (widget->isHeld())
-    //        heldWidgets.insert(widget);
+void LayerManager::moveWidgetsByOffset(ax::Vector<Widget*>& widgets, int offset)
+{
+    moveWidgetsByOffsetPreparation(widgets, -1, offset);
+}
 
-    //}
+void LayerManager::moveWidgetsByOffsetPreparation(Vector<Widget*>& widgets, int type, int offset) {
 
     sortAllLayersChildren();
     map<Node*, Vector<Widget*>> needMovingWidgets;
@@ -325,24 +322,27 @@ void LayerManager::moveWidgetsByOffsetPreparation(Vector<Widget*>& widgets, int 
         if (needMovingWidgets[layer].empty())
             continue;
 
-        long long minOrder, maxOrder, offset = 0;
+        long long minOrder, maxOrder;
         minOrder = needMovingWidgets[layer].front()->getLocalZOrder();
         maxOrder = needMovingWidgets[layer].back()->getLocalZOrder();
-        if (type == 0)  // move to front
+        if(offset == 0)
         {
-            offset = max(layer->getChildrenCount() - 1 - maxOrder, 1LL);
-        }
-        else if (type == 1)  // move forward
-        {
-            offset = 1;
-        }
-        else if (type == 2)  // move to back
-        {
-            offset = min(-minOrder, -1LL);
-        }
-        else if (type == 3)  // move backward
-        {
-            offset = -1;
+            if (type == 0)  // move to front
+            {
+                offset = max(layer->getChildrenCount() - 1 - maxOrder, 1LL);
+            }
+            else if (type == 1)  // move forward
+            {
+                offset = 1;
+            }
+            else if (type == 2)  // move to back
+            {
+                offset = min(-minOrder, -1LL);
+            }
+            else if (type == 3)  // move backward
+            {
+                offset = -1;
+            }
         }
         moveWidgetsOnSpecificLayerByOffset(layerChildren[layer], needMovingWidgets[layer], offset);
 
