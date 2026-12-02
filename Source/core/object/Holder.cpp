@@ -293,7 +293,7 @@ void Holder::reorderChildren()
             currentDistance = convertIndexToSnapPosition(currentIndex).distanceSquared(convertToNodeSpace(widget->getPosition()));
             nextDistance = currentIndex < maxIndex - 1 ? convertIndexToSnapPosition(currentIndex + 1).distanceSquared(convertToNodeSpace(widget->getPosition()))
                                                        : std::numeric_limits<float>::max();
-        } while (currentDistance > nextDistance);
+        } while (currentDistance >= nextDistance); // equal sign to force final index for pile case so widget on top
         hoverWidgetOrder.push_back(minOrder + currentIndex);
         _currentChildrenIndex[widget] = currentIndex; // It shadow index also or when it dropped
         widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
