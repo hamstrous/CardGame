@@ -138,7 +138,7 @@ void Holder::widgetInteraction() {
     _layingOnWidgets.clear();
     _leavingWidgets.clear();
 
-    int currentLowestStopHoverZOrder = std::numeric_limits<int>::max();
+    int currentLowestStopHoverAndLeaveZOrder = std::numeric_limits<int>::max();
     int currentLowestChildrenZOrder = std::numeric_limits<int>::max();
 
     auto& objectLayerNodes = layerManager->getObjectLayerNode();
@@ -155,6 +155,7 @@ void Holder::widgetInteraction() {
     // FOR HOVER
 
     Vector<Widget*> toRemoveFromShadowList;
+    Vector<Widget*> stopHoverAndLeaveList;
     for (auto [widget, shadow] : _shadowList)
     {
         // Widget previously hover on holder now is not
@@ -164,13 +165,20 @@ void Holder::widgetInteraction() {
             _currentChildrenIndex.erase(widget);
             _shadowList[widget]->setVisible(false);
             toRemoveFromShadowList.pushBack(widget);
+
+            // If use to hover and now is not and also not laying mean leave completely
+            // These widget need to bring back behind all children
+            if (!_layingOnWidgets.contains(widget))
+            {
+                stopHoverAndLeaveList.pushBack(widget);
+                currentLowestStopHoverAndLeaveZOrder = std::min(currentLowestStopHoverAndLeaveZOrder, widget->getLocalZOrder());
+            }
         }
     }
 
     for (auto widget : toRemoveFromShadowList)
     {
         _shadowList.erase(widget);
-        currentLowestStopHoverZOrder = std::min(currentLowestStopHoverZOrder, widget->getLocalZOrder());
     }
 
     for (auto widget : _hoverOnWidgets)
@@ -206,16 +214,16 @@ void Holder::widgetInteraction() {
         }
     }
 
-    // bring all stop hover widget to behind the children
-    layerManager->moveWidgetsByOffset(toRemoveFromShadowList, currentLowestStopHoverZOrder - currentLowestChildrenZOrder);
-
-
+    // bring all stop hover widget that leave holder to behind the children
+    layerManager->moveWidgetsByOffset(stopHoverAndLeaveList, currentLowestStopHoverAndLeaveZOrder - currentLowestChildrenZOrder);
 
     for (auto widget : _layingOnWidgets)
     {
         // If laying but not children but also previously hover on then entering
         if (!_children.contains(widget) && previouslyHoverOnWidgets.contains(widget))
         {
+            // Do this so the next reorder will make the previous become -1, current will be updated again
+            // Then because of it the action can be run
             _currentChildrenIndex[widget] = -1;
             _children.pushBack(widget);
         }
@@ -226,6 +234,7 @@ void Holder::widgetInteraction() {
         reorderChildren();
     }
 
+    // The widget has been drop on holder, now update the order one again because the -1 and action 
     if (!previouslyHoverOnWidgets.empty() && _hoverOnWidgets.empty())
     {
         reorderChildren();
@@ -293,7 +302,7 @@ void Holder::reorderChildren()
                                                        : std::numeric_limits<float>::max();
         } while (currentDistance >= nextDistance); // equal sign to force final index for pile case so widget on top
         hoverWidgetOrder.push_back(minOrder + currentIndex);
-        _currentChildrenIndex[widget] = currentIndex; // It shadow index also or when it dropped
+        _currentChildrenIndex[widget] = currentIndex; // It shadow index also for when it dropped
         widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
         maxIndex++;
     }
