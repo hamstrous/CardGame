@@ -5,6 +5,7 @@
 
 #include "InputManager.h"
 #include "ModeManager.h"
+#include "core/ui/GuiManager.h"
 #include "ImGui/ImGuiPresenter.h"
 
 #include "core/object/Widget.h"
@@ -60,6 +61,56 @@ LayerManager::LayerManager()
     _enlargeSprite->setGlobalZOrder(helper::enumToNum(constant::ZOrder::TOP_MOST));
     _enlargeSprite->setVisible(false);
     this->addChild(_enlargeSprite);
+
+    GuiManager::getInstance()->addCallbackToImGuiDrawLoop(
+        [this](){
+        ImGui::Begin("Layer");
+
+        auto drawHeader = [](const char* text) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+            ImGui::PushFont(NULL, 20.0f);
+            ImGui::Text("%s", text);
+            ImGui::PopFont();
+            ImGui::PopStyleColor();
+        };
+
+        sortAllLayersChildren();
+
+        drawHeader("Object");
+        auto children = _objectLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        drawHeader("Interactive");
+        children = _interactiveLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        drawHeader("Collection");
+        children = _collectionLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        drawHeader("Non Interactive");
+        children = _nonInteractiveLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        ImGui::End();
+        }
+    );
 }
 
 LayerManager* LayerManager::getInstance()
