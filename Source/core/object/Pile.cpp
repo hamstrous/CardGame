@@ -58,6 +58,9 @@ bool Pile::init()
 
     scheduleUpdateWithPriority(2); // After holder
 
+    _rotatable = false;
+    _scalable  = false;
+
     return true;
 }
 

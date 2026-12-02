@@ -531,6 +531,8 @@ Widget::BorderPosition Widget::isPointOnBorder(const Vec2& point, float threshol
 {
     if (ModeManager::currentMode != Mode::EDIT)
         return BorderPosition::NONE;
+    if (!_scalable)
+        return BorderPosition::NONE;
 
     float width = this->getContentSize().width;
     float height = this->getContentSize().height;
@@ -551,6 +553,8 @@ Widget::BorderPosition Widget::isPointOnBorder(const Vec2& point, float threshol
 
 bool Widget::isPointOnRotatableCircle(const Vec2& point, float threshold) const
 {
+    if (!_rotatable)
+        return false;
     auto circleCenterLocal = _rotatableCirclePosition * Vec2(this->getContentSize().x, 1);
     Vec2 circleCenter = this->convertToWorldSpace(circleCenterLocal);
     return point.distance(circleCenter) <= threshold;

@@ -206,6 +206,8 @@ protected:
     // Click & Drag
     bool _clickable = true;
     bool _draggable = true;
+    bool _rotatable = true;
+    bool _scalable  = true;
 
     bool _dragging = false;
 
