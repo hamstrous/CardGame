@@ -61,6 +61,8 @@ public:
     ax::Vector<Widget*>& getSelectedWidgets() { return _selectedWidgets; }
     std::vector<Widget*> getSortedSelectedWidgets();
 
+    ax::Vector<Widget*>& getDraggingWidgets() { return _draggingWidgets; }
+
     ax::Vec2 getMousePosition() const { return _mousePreviousPosition; }
 
     bool isDragging() const { return _dragging; }

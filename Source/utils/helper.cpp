@@ -90,6 +90,13 @@ ax::Rect getNodeWorldBoundingBox(ax::Node* node)
     return ax::RectApplyTransform(rect, node->getNodeToWorldTransform());
 }
 
+bool isBothNodeOverlapping(ax::Node* nodeA, ax::Node* nodeB)
+{
+    ax::Rect boxA = helper::getNodeWorldBoundingBox(nodeA);
+    ax::Rect boxB = helper::getNodeWorldBoundingBox(nodeB);
+    return boxA.intersectsRect(boxB);
+}
+
 void moveNodeToFront(ax::Node* node)
 {
     ax::Node* parent = node->getParent();  // save parent first

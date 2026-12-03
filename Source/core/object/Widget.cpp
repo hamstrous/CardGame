@@ -519,6 +519,12 @@ void Widget::setActiveFace(int index)
     _shadow->setVisible(false);
 }
 
+void Widget::addWidgetChildren(Widget* widget)
+{
+    if (!_children.contains(widget))
+        _children.pushBack(widget);
+}
+
 // assume that we want to set the anchor in the oposite direction
 // so we move it the oposite way to simulate the snap
 ax::Vec2 Widget::getPositionOffsetByDirection(Vec2 position, Vec2 offsetDirection)

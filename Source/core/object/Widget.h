@@ -127,7 +127,7 @@ public:
     float getEnlargeRatio() { return _enlargeRatio; }
 
     ax::Vector<Widget*>& getWidgetChildren() { return _children; }
-    void addWidgetChildren(Widget* widget) { _children.pushBack(widget); }
+    void addWidgetChildren(Widget* widget);
     void removeWidgetChildren(Widget* widget) { _children.eraseObject(widget); }
 
     // For holder interaction

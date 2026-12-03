@@ -54,6 +54,8 @@ bool Pile::init()
     _countLabel = ax::Label::createWithTTF("0", "fonts/arial.ttf", 14, this->getContentSize(), TextHAlignment::CENTER, TextVAlignment::CENTER);
     _countLabel->setColor(Color3B::BLACK);
     _countLabel->setPosition(this->getContentSize() / 2);
+    // Make sure text always visible and on 1 line
+    _countLabel->setOverflow(Label::Overflow::SHRINK);
     this->addChild(_countLabel);
 
     scheduleUpdateWithPriority(2); // After holder
@@ -81,6 +83,19 @@ void Pile::drawGui()
 
 void Pile::update(float delta) {
     Widget::update(delta);
+
+    auto& draggingWidgets = InputManager::getInstance()->getDraggingWidgets();
+
+    for (auto widget : draggingWidgets)
+    {
+        if (helper::isBothNodeOverlapping(this, widget))
+        {
+            addWidgetChildren(widget);
+        }
+    }
+
+    _countLabel->setString(to_string(_children.size()));
+
 }
 
 //void Pile::setContentSize(const ax::Size& contentSize) {
@@ -108,6 +123,7 @@ void Pile::setUpMainVisual()
         _drawNodeVisual->clear();
         _drawNodeVisual->drawSolidCircle(size / 2, min(size.x, size.y) / 2, 0.f, 32, ax::Color4F::WHITE);
         _countLabel->setPosition(size / 2);
+        // Fix the label size
         _countLabel->setDimensions(size.x, size.y);
         //_drawNodeVisual->drawDot(this->getAnchorPointInPoints(), 5.f, ax::Color4F::RED);
     }, getId() + "_visual");

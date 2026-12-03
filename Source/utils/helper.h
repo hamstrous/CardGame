@@ -20,6 +20,8 @@ ax::Vec2 convertWorldPositionToParentSpace(ax::Node* node, ax::Vec2 worldPositio
 
 ax::Rect getNodeWorldBoundingBox(ax::Node* node);
 
+bool isBothNodeOverlapping(ax::Node* nodeA, ax::Node* nodeB);
+
 void moveNodeToFront(ax::Node* node);
 void reparentPreserveTransform(ax::Node* child, ax::Node* newParent);
 
