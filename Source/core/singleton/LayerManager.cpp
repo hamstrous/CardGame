@@ -442,14 +442,12 @@ void LayerManager::moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerCh
 
 void LayerManager::hideWidget(Widget* widget)
 {
-    widget->pause();
-    widget->setVisible(false);
+    widget->hide();
 }
 
 void LayerManager::showWidget(Widget* widget)
 {
-    widget->resume();
-    widget->setVisible(true);
+    widget->show();
 }
 
 void LayerManager::deleteWidgets(Vector<Widget*>& widgets) {

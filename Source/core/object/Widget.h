@@ -6,6 +6,7 @@
 #include "core/ui/data/ContextMenuData.h"
  
 class Holder;
+class Pile;
 class InputManager;
 class LayerManager;
 
@@ -149,6 +150,9 @@ public:
         _shadow->setRotation(rotation);
     }
 
+    void hide();
+    void show();
+
 protected:
     InputManager* inputManager;
     LayerManager* layerManager;
@@ -217,4 +221,5 @@ protected:
     ax::Vector<Widget*> _children;
 
     Holder* _holderParent = nullptr;
+    Pile* _pileParent = nullptr;
 };

@@ -34,6 +34,8 @@ public:
 
     std::string getType() const override { return "Pile"; }
 
+    void getPilableSize(ax::Vec2& size) const { size = _pilableSize; }
+    void setPilableSize(const ax::Vec2& size) { _pilableSize = size; }
 
 protected:
     int _widgetPileActionTag; 
@@ -42,10 +44,11 @@ protected:
 
         
     ax::Label* _countLabel;
-    float _snapDistance = 20.f;  // How far away from the center of pile to snap to
+    inline static float _snapDistance = 20.f;  // How far away from the center of pile to snap to
     int _limit          = -1;    // How many widget can be in the pile, -1 is unlimited
     bool _showLimit     = false;
 
+    ax::Vec2 _pilableSize = ax::Vec2::ZERO;
 
     std::vector<ax::Vec2> _snapPositionList; // In node space
     std::vector<Widget*> _childrenWithOrder; //Index of children

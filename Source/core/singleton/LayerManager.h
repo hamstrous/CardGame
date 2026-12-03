@@ -73,6 +73,7 @@ public:
     void sortAllLayersChildren();
 
     Holder* findHoveredOnHolder(Widget* widget);
+    Widget* findHoveredOnPilableWidget(Widget* widget); // This will return pile or widget if is it alone
 
 private:
     static LayerManager* _instance;

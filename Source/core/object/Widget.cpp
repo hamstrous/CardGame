@@ -95,8 +95,19 @@ Widget* Widget::clone() const
 }
 
 void Widget::update(float delta) {
-    inputManager->isWidgetIntersectingRubberBand(this);
+    // Rubberband is mouse input, so only check when visible
+    if (isVisible())
+    {
+        inputManager->isWidgetIntersectingRubberBand(this);
+    }
+
+    // Always check to find it holder parent, but the logic is on holder
     _holderParent = layerManager->findHoveredOnHolder(this);
+
+    if (isDragging())
+    {
+
+    }
 }
 
 void Widget::setContentSize(const ax::Size& contentSize) {
@@ -605,4 +616,18 @@ Vec2 Widget::getBorderPoint(BorderPosition position, float offset) const
         break;
     }
     return point + Vec2(offset, offset);
+}
+
+// hide mean widget not visible and not interactable via mouse
+// but still exist and other can interact with it
+void Widget::hide()
+{
+    _eventDispatcher->removeEventListener(_mouseListener);
+    setVisible(false);
+}
+
+void Widget::show()
+{
+    _eventDispatcher->addEventListenerWithSceneGraphPriority(_mouseListener, this);
+    setVisible(true);
 }
