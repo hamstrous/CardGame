@@ -109,10 +109,10 @@ bool InputManager::onMouseDownAfter(Event* event)
         return false;
     }
 
+    // Force clear or else pile selected effect wont be clear
+    clearSelectedWidgets();
     if (_canRubberband)
         startRubberBandSelection(mousePos); //Also help clear selected widget
-    else
-        clearSelectedWidgets();
 
     return false;
 }
