@@ -40,9 +40,15 @@ Pile* Pile::newPile(const ax::Vector<Widget*>& widgets)
     // Assume all widgets are in same position, rotation
     auto widget = widgets.front();
     Pile* pile  = Pile::create();
+    for (auto widget : widgets)
+    {
+        widget->setPileParent(pile);
+    }
     pile->setPosition(widget->getPosition() + widget->getContentSize() / 2 * Vec2(-1, 1));
     pile->assignWidgets(widgets);
     pile->addToLayer();
+    pile->setPilableSize(widget->getContentSize());
+    pile->setPilableRotation(widget->getRotation());
     return pile;
 }
 
@@ -135,6 +141,10 @@ void Pile::update(float delta) {
             {
                 this->mergePile(previousPile);
             }
+            else
+            {
+                previousPile->setShadowVisible(false);
+            }
         }
     }
 
@@ -202,7 +212,7 @@ void Pile::assignWidgets(const ax::Vector<Widget*>& widgets)
 
 void Pile::mergePile(Pile* pile)
 {
-    // Assume previously the pile is hoverin on this
+    // Assume previously the pile is hovering on this
 
     auto widgets = pile->getWidgetChildren();
     pile->setShadowVisible(false);
@@ -214,6 +224,7 @@ void Pile::mergePile(Pile* pile)
         auto moveToPileAction = ax::MoveTo::create(0.2f, getRepresentationWidget()->getPosition());
         moveToPileAction->setTag(_widgetPileActionTag);
         widget->runAction(moveToPileAction);
+        widget->setPileParent(this);
     }
 }
 

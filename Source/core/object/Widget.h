@@ -135,7 +135,7 @@ public:
     ax::Vector<Widget*>& getWidgetChildren() { return _children; }
     void addWidgetChildren(Widget* widget);
     void removeWidgetChildren(Widget* widget) { _children.eraseObject(widget); }
-    void removeWidgetsChildren(ax::Vector<Widget*> widgets)
+    void removeWidgetsChildren(ax::Vector<Widget*>& widgets)
     {
         for (auto widget : widgets)
             _children.eraseObject(widget);

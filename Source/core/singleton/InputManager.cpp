@@ -323,12 +323,6 @@ void InputManager::startDragging() {
 
     auto selectedWidgets = getSortedSelectedWidgets();
     
-    for (auto widget : _selectedWidgets)
-    {
-        if (_dragMoveWidgetsToFront)
-            _layerManager->moveWidgetToFront(widget);
-    }
-    
     _dragging = true;
 
     Vector<Widget*> willAddToDraggingList;
@@ -391,18 +385,26 @@ void InputManager::startDragging() {
     // If pile children count == actual widget dragged
     for (auto& [pile, draggedChildren] : pileChildCount)
     {
-        if (draggedChildren.size() == pile->getWidgetChildren().size())
+        if (draggedChildren.size() == pile->getWidgetChildren().size() )
         {
-            _draggingPiles.pushBack(pile);
+            if (!_draggingPiles.contains(pile))
+                _draggingPiles.pushBack(pile);
         }
         else
         {
             pile->removeWidgetsChildren(draggedChildren);
             // For each pile the only got drag a portion then it will be split
             _draggingPiles.pushBack(Pile::newPile(draggedChildren));
+
         }
     }
 
+    for (auto widget : _draggingWidgets)
+    {
+        if (_dragMoveWidgetsToFront)
+            _layerManager->moveWidgetToFront(widget);
+    }
+    
     // Mark widget and pile is being drag
     for (auto widget : _draggingWidgets)
     {
