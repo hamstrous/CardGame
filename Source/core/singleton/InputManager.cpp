@@ -11,6 +11,7 @@
 #include "core/event/EventListenerMode.h"
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
+#include "core/object/Pile.h"
 
 #include "core/ui/ContextMenu.h"
 
@@ -355,14 +356,60 @@ void InputManager::startDragging() {
         {
             auto& widgetChildren = widget->getWidgetChildren();
             for (auto& child : widgetChildren)
-                if (!_draggingWidgets.contains(child))
+                if (!_draggingWidgets.contains(child) && child->isDraggable())
                     willAddToDraggingList.pushBack(child);
         }
     }
 
+    // Because all pile children added to dragging list, we can safly bring it to pile list
+    for (auto it = _draggingWidgets.begin(); it != _draggingWidgets.end();)
+    {
+        auto widget = *it;
+
+        if (dynamic_cast<Pile*>(widget) != nullptr)
+        {
+            _draggingPiles.pushBack(static_cast<Pile*>(widget));
+            it = _draggingWidgets.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    // If all children of a pile are dragged, then that mean the pile is being dragged
+    map<Pile*, Vector<Widget*>> pileChildCount;
+    for (auto widget : _draggingWidgets)
+    {
+        auto pile = widget->getPileParent();
+        if (pile)
+        {
+            pileChildCount[pile].pushBack(widget);
+        }
+    }
+
+    // If pile children count == actual widget dragged
+    for (auto& [pile, draggedChildren] : pileChildCount)
+    {
+        if (draggedChildren.size() == pile->getWidgetChildren().size())
+        {
+            _draggingPiles.pushBack(pile);
+        }
+        else
+        {
+            // For each pile the only got drag a portion then it will be split
+            _draggingPiles.pushBack(Pile::newPile(draggedChildren));
+        }
+    }
+
+    // Mark widget and pile is being drag
     for (auto widget : _draggingWidgets)
     {
         widget->setDragging(true);
+    }
+    for (auto pile : _draggingPiles)
+    {
+        pile->setDragging(true);
     }
 }
 
@@ -375,14 +422,19 @@ void InputManager::endDragging() {
     {
         widget->setDragging(false);
     }
+    for (auto pile : _draggingPiles)
+    {
+        pile->setDragging(false);
+    }
+
     _draggingWidgets.clear();
+    _draggingPiles.clear();
 }
 
 void InputManager::updateDragging(const Vec2& mousePosition) {
     if (!_canDrag || !_dragging)
         return;
-    queue<Widget*> undraggedWidgetChildren;
-    Vector<Widget*> draggedWidgets;
+
     // Move every selected widget by the delta of the mouse movement
     Vec2 delta = mousePosition - _mousePreviousPosition;
     for (auto widget : _draggingWidgets)
@@ -392,6 +444,13 @@ void InputManager::updateDragging(const Vec2& mousePosition) {
         {
             widget->drag(delta);
         }
+    }
+    for (auto pile : _draggingPiles)
+    {
+        if (pile->isDraggable())
+        {
+            pile->drag(delta);
+        } 
     }
 }
 

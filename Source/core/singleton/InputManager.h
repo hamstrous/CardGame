@@ -5,6 +5,7 @@
 class EventMode;
 class EventListenerMode;
 class Widget;
+class Pile;
 class LayerManager;
 class Inspector;
 
@@ -62,6 +63,7 @@ public:
     std::vector<Widget*> getSortedSelectedWidgets();
 
     ax::Vector<Widget*>& getDraggingWidgets() { return _draggingWidgets; }
+    ax::Vector<Pile*>& getDraggingPiles() { return _draggingPiles; }
 
     ax::Vec2 getMousePosition() const { return _mousePreviousPosition; }
 
@@ -99,6 +101,7 @@ private:
     ax::DrawNode* _drawNode;  // For drawing rubber band selection
     ax::Vector<Widget*> _selectedWidgets;  // Store selected widgets
     ax::Vector<Widget*> _draggingWidgets;  // Use in update dragging
+    ax::Vector<Pile*> _draggingPiles;      // Use for piling
     Widget* _hoveringWidget = nullptr;
 
     std::set<ax::EventKeyboard::KeyCode> _pressingKeys;

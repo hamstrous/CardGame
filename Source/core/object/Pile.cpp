@@ -35,6 +35,16 @@ Pile* Pile::create()
     return nullptr;
 }
 
+Pile* Pile::newPile(const ax::Vector<Widget*>& widgets)
+{
+    // Assume all widgets are in same position, rotation
+    auto widget = widgets.front();
+    Pile* pile  = Pile::create();
+    pile->setPosition(widget->getPosition() - widget->getContentSize() / 2);
+    pile->assignWidgets(widgets);
+    return pile;
+}
+
 // The layer that pile get added to is deterministic
 void Pile::addToLayer()
 {
@@ -58,7 +68,7 @@ bool Pile::init()
     _countLabel->setOverflow(Label::Overflow::SHRINK);
     this->addChild(_countLabel);
 
-    scheduleUpdateWithPriority(2); // After holder
+    scheduleUpdateWithPriority(2); // After holder and widget
 
     _rotatable = false;
     _scalable  = false;
@@ -82,20 +92,52 @@ void Pile::drawGui()
 }
 
 void Pile::update(float delta) {
-    Widget::update(delta);
-
-    auto& draggingWidgets = InputManager::getInstance()->getDraggingWidgets();
-
-    for (auto widget : draggingWidgets)
-    {
-        if (helper::isBothNodeOverlapping(this, widget))
-        {
-            addWidgetChildren(widget);
-        }
-    }
+    // Pile handle cannot be selected by rubberband
 
     _countLabel->setString(to_string(_children.size()));
 
+    //if (_children.size() == 1 && this->isVisible())
+    //    hide();
+    //else if (_children.size() > 1 && !this->isVisible())
+    //    show();
+
+    // If dragging then will be merge with other pile
+    if (isDragging())
+        return;
+
+    auto& draggingPiles = InputManager::getInstance()->getDraggingPiles();
+    Vector<Pile*> currentHoverPiles;
+
+    for(auto pile : draggingPiles)
+    {
+        // If pile is hovering on holder then it cannot merge
+        if (pile->getHolderParent() != nullptr)
+            continue;
+
+        bool isOverlapping = this->overlapPile(pile);
+
+        if (isOverlapping)
+        {
+            // Pile currently hovering
+            // Show shadow
+            currentHoverPiles.pushBack(pile);
+            pile->setShadowVisible(true);
+            pile->setShadowTransform(getRepresentationWidget()->getPosition());
+        }
+    }
+
+    for (auto previousPile : _previousHoveringPiles)
+    {
+        if (!draggingPiles.contains(previousPile))
+        {
+            if (this->overlapPile(previousPile))
+            {
+                this->mergePile(previousPile);
+            }
+        }
+    }
+
+    _previousHoveringPiles = currentHoverPiles;
 }
 
 //void Pile::setContentSize(const ax::Size& contentSize) {
@@ -135,4 +177,67 @@ InspectorData Pile::createInspectorData()
     auto data = Widget::createInspectorData();
 
     return data;
+}
+
+bool Pile::overlapPile(const Pile* pile) const
+{
+    if (pile->getPilableRotation() != this->getPilableRotation())
+        return false;
+    if (pile->getPilableSize() != this->getPilableSize())
+        return false;
+    if (this->getPosition().distance(pile->getPosition()) > _snapDistance)
+        return false;
+    return true;
+}
+
+void Pile::assignWidgets(const ax::Vector<Widget*>& widgets)
+{
+    for (auto widget : widgets)
+    {
+        this->addWidgetChildren(widget);
+        this->setPileParent(this);
+    }
+}
+
+void Pile::mergePile(Pile* pile)
+{
+    // Assume previously the pile is hoverin on this
+
+    auto widgets = pile->getWidgetChildren();
+    pile->setShadowVisible(false);
+    pile->deleteFromAll();
+    assignWidgets(widgets);
+    for (auto widget : widgets)
+    {
+        // Move widget to this pile's position
+        auto moveToPileAction = ax::MoveTo::create(0.2f, getRepresentationWidget()->getPosition());
+        moveToPileAction->setTag(_widgetPileActionTag);
+        widget->runAction(moveToPileAction);
+    }
+}
+
+ax::Vector<ax::Sprite*> Pile::getShadow()
+{
+    auto shadowList = ax::Vector<ax::Sprite*>();
+    for (auto widget : _children)
+        shadowList.pushBack(widget->getShadow());
+    return shadowList;
+}
+
+void Pile::setShadowTransform(const ax::Vec2& position, float rotation)
+{
+    // shadow transform take in world position
+    for (auto widget : _children)
+        widget->setShadowTransform(position, rotation);
+}
+
+void Pile::setShadowVisible(bool visible)
+{
+    for (auto widget : _children)
+        widget->setShadowVisible(visible);
+}
+
+Widget* Pile::getRepresentationWidget()
+{
+    return _children.empty() ? nullptr : _children.front();
 }

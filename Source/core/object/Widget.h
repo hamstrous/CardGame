@@ -34,6 +34,8 @@ public:
     bool init();
     virtual Widget* clone() const;
 
+    void deleteFromAll();
+
     // Wrap this with a callable and send to GuiManager to draw gui that handle its private properties
     virtual void drawGui() {};
 
@@ -143,13 +145,19 @@ public:
     Holder* getHolderParent() { return _holderParent; }
     void setHolderParent(Holder* holder) { _holderParent = holder; }
 
+    Pile* getPileParent() { return _pileParent; }
+    void setPileParent(Pile* pile);
+
     ax::Sprite* getShadow() { return _shadow; }
-    void setShadowTransform(const ax::Vec2& position, float rotation = 0)
+    virtual void setShadowTransform(const ax::Vec2& position, float rotation = 0)
     {
-        _shadow->setPosition(position);
+        // Get world position in, then must convert to node space
+        _shadow->setPosition(convertToNodeSpace(position));
         _shadow->setRotation(rotation);
     }
+    virtual void setShadowVisible(bool visible) { _shadow->setVisible(visible); }
 
+    virtual bool isPilable() { return true; }
     void hide();
     void show();
 

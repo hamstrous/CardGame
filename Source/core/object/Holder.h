@@ -55,6 +55,9 @@ public:
 
     int getMinOrder();
 
+    bool isPilable() override { return false; }
+
+
 protected:
     int _widgetHolderActionTag; 
     static int _count;

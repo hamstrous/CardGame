@@ -376,8 +376,7 @@ void Holder::moveChildrenToCorrectPosition()
 
 ax::Vec2 Holder::getShadowSnapPositionFromIndex(Widget* widget, int index)
 {
-    auto position = getWorldSnapPositionWithOffsetFromIndex(widget, index);
-    return widget->convertToNodeSpace(position);
+    return getWorldSnapPositionWithOffsetFromIndex(widget, index);
 }
 
 ax::Vec2 Holder::getWorldSnapPositionWithOffsetFromIndex(Widget* widget, int index)

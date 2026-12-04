@@ -7,6 +7,7 @@
 
 #include "core/const/GameConstants.h" 
 #include "core/object/Holder.h" 
+#include "core/object/Pile.h" 
 
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
@@ -81,6 +82,17 @@ bool Widget::init()
     inputManager = InputManager::getInstance();
     layerManager = LayerManager::getInstance();
 
+    // Pilable widget automatically have pile of itself
+    if (isPilable())
+    {
+        _pileParent = Pile::create();
+        _pileParent->addToLayer();
+        // assume same world space
+        _pileParent->setPosition(this->getPosition() - this->getContentSize() / 2);
+        _pileParent->addWidgetChildren(this);
+        
+    }
+
     return true;
 }
 
@@ -94,6 +106,15 @@ Widget* Widget::clone() const
     return widget;
 }
 
+void Widget::deleteFromAll()
+{
+    // TODO: implent widget vector that track all reference
+    // Then at the end of frame check if widget is marked then call total removal
+   
+    //Temp
+    removeFromParentAndCleanup(true);
+}
+
 void Widget::update(float delta) {
     // Rubberband is mouse input, so only check when visible
     if (isVisible())
@@ -103,11 +124,6 @@ void Widget::update(float delta) {
 
     // Always check to find it holder parent, but the logic is on holder
     _holderParent = layerManager->findHoveredOnHolder(this);
-
-    if (isDragging())
-    {
-
-    }
 }
 
 void Widget::setContentSize(const ax::Size& contentSize) {
@@ -542,6 +558,15 @@ ax::Vec2 Widget::getPositionOffsetByDirection(Vec2 position, Vec2 offsetDirectio
 {
     offsetDirection.normalize();
     return position + _contentSize/2 * offsetDirection;
+}
+
+void Widget::setPileParent(Pile* pile)
+{
+    if (_pileParent == pile)
+        return;
+   
+    _pileParent = pile;
+    
 }
 
 Widget::BorderPosition Widget::isPointOnBorder(const Vec2& point, float threshold) const

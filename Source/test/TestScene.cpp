@@ -71,7 +71,7 @@ bool TestScene::init()
 
     Widget* widget = Widget::create();
     widget->setContentSize(Size(100, 100));
-    widget->setPosition(visibleSize / 2);
+    //widget->setPosition(visibleSize / 2);
     _layerManager->addNodeToObjectLayer(widget);
 
     Widget* widget2 = Widget::create();
@@ -107,10 +107,6 @@ bool TestScene::init()
     holder2->setContentSize(Size(200, 100));
     holder2->setPosition(visibleSize - Vec2(300, 150));
     _layerManager->addNodeToNonInteractiveLayer(holder2);
-
-    Pile* pile = Pile::create();
-    pile->setPosition(visibleSize - Vec2(50, 50));
-    pile->addToLayer();
 
     // Add singleton with no auto release
     // Parent coordinates align with world coordinates
