@@ -397,6 +397,7 @@ void InputManager::startDragging() {
         }
         else
         {
+            pile->removeWidgetsChildren(draggedChildren);
             // For each pile the only got drag a portion then it will be split
             _draggingPiles.pushBack(Pile::newPile(draggedChildren));
         }
@@ -451,6 +452,54 @@ void InputManager::updateDragging(const Vec2& mousePosition) {
         {
             pile->drag(delta);
         } 
+    }
+}
+
+void InputManager::dragTo(Widget* widget, Vec2 position)
+{
+    auto widgets = Vector<Widget*>();
+    widgets.pushBack(widget);
+    dragTo(widgets, position);
+}
+
+void InputManager::dragTo(Vector<Widget*>& widgets, Vec2 position)
+{
+    // A force drag that simulate normal drag algorithm
+    // Use in case of setting position not through normal mouse input (like online)
+
+    // Only care for pile because client have to handle pile themselves
+    //map<Pile*, Vector<Widget*>> pileChildCount;
+    //for (auto widget : widgets)
+    //{
+    //    auto pile = widget->getPileParent();
+    //    if (pile)
+    //    {
+    //        pileChildCount[pile].pushBack(widget);
+    //    }
+    //}
+
+    //// If pile children count == actual widget dragged
+    //for (auto& [pile, draggedChildren] : pileChildCount)
+    //{
+    //    if (draggedChildren.size() == pile->getWidgetChildren().size())
+    //    {
+    //        _draggingPiles.pushBack(pile);
+    //    }
+    //    else
+    //    {
+    //        // For each pile the only got drag a portion then it will be split
+    //        _draggingPiles.pushBack(Pile::newPile(draggedChildren));
+    //    }
+    //}
+
+
+    // Ignore all previous comment, currently this is just for bringing pile with the widget assume single pile
+    for (auto widget : widgets)
+    {
+        auto pile = widget->getPileParent();
+        if (pile)
+            pile->setPosition(position + widget->getContentSize() / 2 * Vec2(-1, 1));
+        widget->setPosition(position);
     }
 }
 

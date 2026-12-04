@@ -88,7 +88,7 @@ bool Widget::init()
         _pileParent = Pile::create();
         _pileParent->addToLayer();
         // assume same world space
-        _pileParent->setPosition(this->getPosition() - this->getContentSize() / 2);
+        _pileParent->setPosition(this->getPosition());
         _pileParent->addWidgetChildren(this);
         
     }
@@ -134,7 +134,16 @@ void Widget::setContentSize(const ax::Size& contentSize) {
     }
 }
 
-void Widget::setUpInteractEffect() {
+void Widget::setDefaultContentSize(const ax::Size& contentSize)
+{
+    auto orignalAnchor = this->getAnchorPoint();
+    setNodeAnchorPointPreservePosition(this, Vec2::ANCHOR_TOP_LEFT);
+    setContentSize(contentSize);
+    setNodeAnchorPointPreservePosition(this, orignalAnchor);
+}
+
+void Widget::setUpInteractEffect()
+{
     this->setAnchorPoint(Vec2(0.5f, 0.5f));
 
     _hoverVisual = ax::DrawNode::create();

@@ -44,6 +44,9 @@ public:
     // Override
     void setContentSize(const ax::Size& contentSize) override;
 
+    // Set anchor point to top left then change size
+    void setDefaultContentSize(const ax::Size& contentSize);
+
     virtual void setUpInteractEffect();
     virtual void setUpMainVisual();
 
@@ -132,8 +135,11 @@ public:
     ax::Vector<Widget*>& getWidgetChildren() { return _children; }
     void addWidgetChildren(Widget* widget);
     void removeWidgetChildren(Widget* widget) { _children.eraseObject(widget); }
-
-    // For holder interaction
+    void removeWidgetsChildren(ax::Vector<Widget*> widgets)
+    {
+        for (auto widget : widgets)
+            _children.eraseObject(widget);
+    }
 
     // A holder is holding it
     bool isHeld() { return _holderParent != nullptr; }

@@ -37,6 +37,8 @@ public:
     void endDragging();
     void updateDragging(const ax::Vec2& mousePosition);
     void draggingInteraction(const ax::Vector<Widget*> widgets);
+    void dragTo(Widget* widget, ax::Vec2 position);
+    void dragTo(ax::Vector<Widget*>& widgets, ax::Vec2 position);
 
     void startScaling(const ax::Vec2& normalizedBorderPoint);
     void endScaling();

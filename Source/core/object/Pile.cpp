@@ -40,8 +40,9 @@ Pile* Pile::newPile(const ax::Vector<Widget*>& widgets)
     // Assume all widgets are in same position, rotation
     auto widget = widgets.front();
     Pile* pile  = Pile::create();
-    pile->setPosition(widget->getPosition() - widget->getContentSize() / 2);
+    pile->setPosition(widget->getPosition() + widget->getContentSize() / 2 * Vec2(-1, 1));
     pile->assignWidgets(widgets);
+    pile->addToLayer();
     return pile;
 }
 

@@ -70,23 +70,23 @@ bool TestScene::init()
     //AXLOGD("Converted JSON: {}", jsonString.c_str());
 
     Widget* widget = Widget::create();
-    widget->setContentSize(Size(100, 100));
-    //widget->setPosition(visibleSize / 2);
+    widget->setDefaultContentSize(Size(100, 100));
+    _inputManager->dragTo(widget, visibleSize / 2);
     _layerManager->addNodeToObjectLayer(widget);
 
     Widget* widget2 = Widget::create();
-    widget2->setContentSize(Size(100, 100));
-    widget2->setPosition(visibleSize / 2 - Vec2(50,50));
+    widget2->setDefaultContentSize(Size(100, 100));
+    _inputManager->dragTo(widget2, visibleSize / 2 - Vec2(50,50));
     _layerManager->addNodeToObjectLayer(widget2);
 
     Widget* widget3 = Widget::create();
-    widget3->setContentSize(Size(100, 100));
-    widget3->setPosition(visibleSize / 2 + Vec2(50, 50));
+    widget3->setDefaultContentSize(Size(100, 100));
+    _inputManager->dragTo(widget3, visibleSize / 2 + Vec2(50, 50));
     _layerManager->addNodeToObjectLayer(widget3);
 
     Widget* widget4 = Widget::create();
-    widget4->setContentSize(Size(100, 100));
-    widget4->setPosition(visibleSize / 2 + Vec2(100, 100));
+    widget4->setDefaultContentSize(Size(100, 100));
+    _inputManager->dragTo(widget4, visibleSize / 2 + Vec2(100, 100));
     _layerManager->addNodeToObjectLayer(widget4);
 
     auto vectorWidget = {widget, widget2, widget3, widget4};
