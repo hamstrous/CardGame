@@ -2,19 +2,10 @@
 
 #include "axmol.h"
 
-#include "core/object/Card.h"
-#include "core/object/Zone.h"
-#include "core/object/Deck.h"
-#include "core/event/EventListenerZone.h"
+#include "ui/UIText.h"
+#include "core/event/EventListenerWebSocket.h"
 
-#include "core/rule/Rule.h"
-
-#include "core/network/SocketNetworkManager.h"
-
-#include <string>
-
-
-class TestScene : public ax::Scene
+class LobbyScene : public ax::Scene
 {
 
 public:
@@ -30,27 +21,27 @@ public:
     void onKeyPressed(ax::EventKeyboard::KeyCode code, ax::Event* event);
     void onKeyReleased(ax::EventKeyboard::KeyCode code, ax::Event* event);
 
+    // WebSocket
+    void onWebSocketMessage(EventWebSocket* event);
+
     // a selector callback
     void menuCloseCallback(ax::Object* sender);
 
-    void startSocket(std::string authToken);
-
-    ~TestScene() override;
+    ~LobbyScene() override;
 
 protected:
     ax::EventListenerKeyboard* _keyboardListener = nullptr;
     ax::EventListenerMouse* _mouseListener       = nullptr;
+    EventListenerWebSocket* _websocketListener   = nullptr;
     int _sceneID                                 = 0;
-
-    ax::Sprite* _testImg = nullptr;
-
-    Deck* _deck = nullptr;
-    Card* _card = nullptr;
-    ax::Vector<Zone*> _zones;
 
     ax::Vec2 visibleSize = _director->getVisibleSize();
     ax::Vec2 origin      = _director->getVisibleOrigin();
     ax::Rect safeArea    = _director->getSafeAreaRect();
     ax::Vec2 safeOrigin  = safeArea.origin;
 
+    ax::Vector<ax::Label*> _usersInRoom;
+    ax::Label* _roomIdText = nullptr;
+
+    bool _isReady = false;
 };

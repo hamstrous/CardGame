@@ -55,7 +55,7 @@ bool Widget::init()
     _shadow = Sprite::create();
     _shadow->setVisible(false);
     // Turn dark
-    _shadow->setColor(Color3B::GRAY);
+    _shadow->setColor(Color3B::BLACK);
     _shadow->setOpacity(128);
 
     setUpMainVisual();  //Before effect

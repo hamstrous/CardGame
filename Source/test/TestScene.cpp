@@ -73,44 +73,44 @@ bool TestScene::init()
     //std::string jsonString = helper.convertDocumentToString(_document);
     //AXLOGD("Converted JSON: {}", jsonString.c_str());
 
-    Widget* widget = Widget::create();
-    widget->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget, visibleSize / 2);
-    _layerManager->addNodeToObjectLayer(widget);
+    //Widget* widget = Widget::create();
+    //widget->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget, visibleSize / 2);
+    //_layerManager->addNodeToObjectLayer(widget);
 
-    Widget* widget2 = Widget::create();
-    widget2->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget2, visibleSize / 2 - Vec2(50,50));
-    _layerManager->addNodeToObjectLayer(widget2);
+    //Widget* widget2 = Widget::create();
+    //widget2->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget2, visibleSize / 2 - Vec2(50,50));
+    //_layerManager->addNodeToObjectLayer(widget2);
 
-    Widget* widget3 = Widget::create();
-    widget3->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget3, visibleSize / 2 + Vec2(50, 50));
-    _layerManager->addNodeToObjectLayer(widget3);
+    //Widget* widget3 = Widget::create();
+    //widget3->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget3, visibleSize / 2 + Vec2(50, 50));
+    //_layerManager->addNodeToObjectLayer(widget3);
 
-    Widget* widget4 = Widget::create();
-    widget4->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget4, visibleSize / 2 + Vec2(100, 100));
-    _layerManager->addNodeToObjectLayer(widget4);
+    //Widget* widget4 = Widget::create();
+    //widget4->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget4, visibleSize / 2 + Vec2(100, 100));
+    //_layerManager->addNodeToObjectLayer(widget4);
 
-    auto vectorWidget = {widget, widget2, widget3, widget4};
-    for (auto& w : vectorWidget)
-    {
-        w->addFace("card/Card Back 1.png");
-        w->addFace("card/Card Back 2.png");
-        w->addFace("card/Card Back 3.png");
-    }
+    //auto vectorWidget = {widget, widget2, widget3, widget4};
+    //for (auto& w : vectorWidget)
+    //{
+    //    w->addFace("card/Card Back 1.png");
+    //    w->addFace("card/Card Back 2.png");
+    //    w->addFace("card/Card Back 3.png");
+    //}
 
-    
-    Holder* holder = Holder::create();
-    holder->setContentSize(Size(200, 100));
-    holder->setPosition(visibleSize - Vec2(300, 300));
-    _layerManager->addNodeToNonInteractiveLayer(holder);
+    //
+    //Holder* holder = Holder::create();
+    //holder->setContentSize(Size(200, 100));
+    //holder->setPosition(visibleSize - Vec2(300, 300));
+    //_layerManager->addNodeToNonInteractiveLayer(holder);
 
-    Holder* holder2 = Holder::create();
-    holder2->setContentSize(Size(200, 100));
-    holder2->setPosition(visibleSize - Vec2(300, 150));
-    _layerManager->addNodeToNonInteractiveLayer(holder2);
+    //Holder* holder2 = Holder::create();
+    //holder2->setContentSize(Size(200, 100));
+    //holder2->setPosition(visibleSize - Vec2(300, 150));
+    //_layerManager->addNodeToNonInteractiveLayer(holder2);
 
     // Add singleton with no auto release
     // Parent coordinates align with world coordinates
@@ -121,35 +121,6 @@ bool TestScene::init()
     //auto camera = this->getDefaultCamera();
     //camera->setZoom(2.0f);
     //camera->setPosition(Vec2(100, 100));
-
-    auto path = FileUtils::getInstance()->getWritablePath() + "game.json";
-    Document doc;
-    doc.SetObject();
-    if (FileUtils::getInstance()->isFileExist(path))
-    {
-        auto data_str = FileUtils::getInstance()->getStringFromFile(path);
-
-        doc.Parse(data_str.c_str());
-
-        if (doc.HasParseError())
-        {
-            AXLOGW("JSONDefault::init load json file: {} failed", path);
-            return true;
-        }
-    }
-    doc.AddMember("wtf", "is going on", doc.GetAllocator());
-    rapidjson::StringBuffer buffer;
-    
-    rapidjson::Writer<rapidjson::StringBuffer> writer(buffer);
-    doc.Accept(writer);
-    
-    FileUtils::getInstance()->writeStringToFile(buffer.GetString(), path);
-
-    JSONDefault::getInstance()->setStringForKey("hello", "hi");
-    AXLOGD("Writable path: {}", FileUtils::getInstance()->getWritablePath());
-    WidgetModel model;
-    model.deserialize("{\"x\":100.0}");
-    AXLOGD("Serilized model: {}", model.serialize());
 
     return true;
 }

@@ -1,8 +1,7 @@
 #pragma once
 
 #include "pch.h"
-
-#include "core/event/EventMode.h"
+#include "core/const/GameConstants.h"
 
 class LayerManager;
 class GuiManager;
@@ -59,5 +58,5 @@ private:
 
     ax::extension::ImGuiPresenter* _imGui = nullptr;
 
-    Mode _mode = Mode::EDIT;  // Reason that force inclusion of EventMode.h
+    constant::Mode _mode = constant::Mode::EDIT;  // Reason that force inclusion of EventMode.h
 };

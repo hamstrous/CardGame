@@ -1,47 +1,53 @@
 #pragma once
 
-#include "axmol.h"
-
-#include "ui/UIText.h"
-#include "core/event/EventListenerWebSocket.h"
+#include "pch.h"
 
 class LobbyScene : public ax::Scene
 {
-
 public:
+    CREATE_FUNC(LobbyScene);
     bool init() override;
+    void update(float delta) override;
 
-    // mouse
-    bool onMouseDown(ax::Event* event);
-    bool onMouseUp(ax::Event* event);
+    //// mouse
+    //bool onMouseDown(ax::Event* event);
+    //bool onMouseUp(ax::Event* event);
     bool onMouseMove(ax::Event* event);
-    bool onMouseScroll(ax::Event* event);
+    //bool onMouseScroll(ax::Event* event);
 
-    // Keyboard
+    //bool onMoveModeMouseDown(ax::Event* event);
+    //bool onMoveModeMouseUp(ax::Event* event);
+    //bool onMoveModeMouseMove(ax::Event* event);
+
+    //// Keyboard
     void onKeyPressed(ax::EventKeyboard::KeyCode code, ax::Event* event);
     void onKeyReleased(ax::EventKeyboard::KeyCode code, ax::Event* event);
-
-    // WebSocket
-    void onWebSocketMessage(EventWebSocket* event);
 
     // a selector callback
     void menuCloseCallback(ax::Object* sender);
 
+    void showGameMenuCallBack(ax::Object* sender);
+    void showRoomMenuCallBack(ax::Object* sender);
+
+    LobbyScene();
     ~LobbyScene() override;
 
-protected:
+    void onEnter() override;
+    void onExit() override;
+
+private:
     ax::EventListenerKeyboard* _keyboardListener = nullptr;
     ax::EventListenerMouse* _mouseListener       = nullptr;
-    EventListenerWebSocket* _websocketListener   = nullptr;
     int _sceneID                                 = 0;
 
-    ax::Vec2 visibleSize = _director->getVisibleSize();
-    ax::Vec2 origin      = _director->getVisibleOrigin();
-    ax::Rect safeArea    = _director->getSafeAreaRect();
-    ax::Vec2 safeOrigin  = safeArea.origin;
+    ax::Vec2 visibleSize;
+    ax::Vec2 origin;
+    ax::Rect safeArea;
+    ax::Vec2 safeOrigin;
 
-    ax::Vector<ax::Label*> _usersInRoom;
-    ax::Label* _roomIdText = nullptr;
+    ax::FileUtils* _fileUtils = nullptr;
 
-    bool _isReady = false;
+    ax::Layer* _roomLayer = nullptr;
+    ax::Layer* _gameLayer = nullptr;
+
 };

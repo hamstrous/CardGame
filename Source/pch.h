@@ -1,6 +1,7 @@
 #pragma once
 
 #include "axmol.h"
+#include "ui/axmol-ui.h"
 
 #include "ImGui/ImGuiPresenter.h"
 #include "Inspector/Inspector.h"

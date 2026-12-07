@@ -2,6 +2,7 @@
 
 //#include "MainScene.h"
 #include "test/TestScene.h"
+#include "core/scene/LobbyScene.h"
 
 #define USE_AUDIO_ENGINE 1
 
@@ -67,7 +68,7 @@ bool AppDelegate::applicationDidFinishLaunching()
     FontFreeType::setGlobalSDFEnabled(true);
 
     // create a scene. it's an autorelease object
-    auto scene = TestScene::create();
+    auto scene = LobbyScene::create();
 
     // run
     director->runWithScene(scene);

@@ -1,24 +1,46 @@
+#include "pch.h"
 #include "LobbyScene.h"
 
-#include "core/event/EventWebSocket.h"
-#include "core/network/SocketNetworkManager.h"
+#include "rapidjson/document.h"
+#include "rapidjson/writer.h"
+#include "rapidjson/prettywriter.h"
+#include "rapidjson/stringbuffer.h"
+#include "rapidjson/filereadstream.h"
 
-#include "ui/UIButton.h"
+#include "JSONDefault/JSONDefault.h"
 
-#include <format>
-#include "utils/json.hpp"
+#include "utils/helper.h"
+#include "utils/ScreenHelper.h"
 
-#include "core/scene/MenuScene.h"
-#include "core/scene/GameScene.h"
- 
+#include "core/file/RapidJsonHelper.h"
+#include "ImGui/ImGuiPresenter.h" 
+
+#include "core/ui/GuiManager.h"
+#include "core/singleton/InputManager.h"
+#include "core/singleton/LayerManager.h"
+#include "core/object/Widget.h"
+#include "core/object/Holder.h"
+#include "core/object/Pile.h"
+
+#include "core/Model/WidgetModel.h"
+
+#include "core/event/EventMode.h"
+
+#include "core/const/GameConstants.h"
+
+#include <map>
+#include <sstream>
+
+
+USING_NS_AX_EXT;
+using namespace rapidjson;
+using namespace constant;
 using namespace ax;
-using namespace ax::ui;
 using namespace std;
-using json = nlohmann::json;
 
 bool LobbyScene::init()
 {
-    // super init first
+    // super init
     if (!Scene::init())
     {
         return false;
@@ -29,142 +51,121 @@ bool LobbyScene::init()
     safeArea    = _director->getSafeAreaRect();
     safeOrigin  = safeArea.origin;
 
-    _mouseListener              = EventListenerMouse::create();
-    _mouseListener->onMouseMove = AX_CALLBACK_1(LobbyScene::onMouseMove, this);
-    _mouseListener->onMouseUp   = AX_CALLBACK_1(LobbyScene::onMouseUp, this);
-    _mouseListener->onMouseDown = AX_CALLBACK_1(LobbyScene::onMouseDown, this);
-    _eventDispatcher->addEventListenerWithSceneGraphPriority(_mouseListener, this);
+    _fileUtils = FileUtils::getInstance();
 
-    _keyboardListener                = EventListenerKeyboard::create();
-    _keyboardListener->onKeyPressed  = AX_CALLBACK_2(LobbyScene::onKeyPressed, this);
-    _keyboardListener->onKeyReleased = AX_CALLBACK_2(LobbyScene::onKeyReleased, this);
-    _eventDispatcher->addEventListenerWithFixedPriority(_keyboardListener, 11);
+    //_keyboardListener = EventListenerKeyboard::create();
+    //_keyboardListener->onKeyPressed = AX_CALLBACK_2(LobbyScene::onKeyPressed, this);
+    //_keyboardListener->onKeyReleased = AX_CALLBACK_2(LobbyScene::onKeyReleased, this);
+    //_eventDispatcher->addEventListenerWithFixedPriority(_keyboardListener, 10);
+        
+    //_mouseListener = EventListenerMouse::create();
+    //_mouseListener->onMouseMove = AX_CALLBACK_1(LobbyScene::onMouseMove, this);
+    //_eventDispatcher->addEventListenerWithFixedPriority(_mouseListener, 10);
 
-    _websocketListener                     = EventListenerWebSocket::create();
-    _websocketListener->onWebSocketMessage = AX_CALLBACK_1(LobbyScene::onWebSocketMessage, this);
-    _websocketListener->onWebSocketOpen    = [](EventWebSocket* event) {};
-    _websocketListener->onWebSocketError   = [](EventWebSocket* event) {};
-    _websocketListener->onWebSocketClose   = [](EventWebSocket* event) {};
-    _eventDispatcher->addEventListenerWithFixedPriority(_websocketListener, 11);
-    scheduleUpdate();
+    Label* gameLabel         = Label::createWithSystemFont("Game", "Arial", 20);
+    MenuItemLabel* menuGame = MenuItemLabel::create(gameLabel, AX_CALLBACK_1(LobbyScene::showGameMenuCallBack, this));
+    Label* roomLabel         = Label::createWithSystemFont("Room", "Arial", 20);
+    MenuItemLabel* menuRoom  = MenuItemLabel::create(roomLabel, AX_CALLBACK_1(LobbyScene::showRoomMenuCallBack, this));
 
-    // All necessary online info is ready, init rule before switch scene
-    GameScene::getInstance()->initRule();
+    Menu* menu = Menu::create(menuGame, menuRoom, nullptr);
+    menu->alignItemsHorizontally();
 
-    _roomIdText =
-        Label::createWithSystemFont("Room ID: " + GameScene::getInstance()->getRoomId(), "Arial", 24);
-    _roomIdText->setPosition(Vec2(visibleSize.width / 2, visibleSize.height / 2 + 100));
-    _roomIdText->setTextColor(Color4B::WHITE);
-    this->addChild(_roomIdText);
+    menu->setPosition(visibleSize * Vec2::ANCHOR_MIDDLE_TOP);
+    this->addChild(menu);
 
-    SocketNetworkManager::getInstance()->sendMessage(
-        json{
-            {"type", "request"},
-            {"command", "list_users_in_room"},
-            {"data", json::object()},
-            {"id", 0},
-            {"time_stamp", 0}
-        }
-    );
+    //ax::ui::HBox* hbox = ax::ui::HBox::create();
+    //hbox->addChild(menuGame);
+    //hbox->addChild(menuRoom);
+    //hbox->setPosition(visibleSize * Vec2::ANCHOR_MIDDLE_TOP);
 
-    auto _joinGameButton = Button::create("background.png");
-    _joinGameButton->ignoreContentAdaptWithSize(false);
-    _joinGameButton->setContentSize(Size(150, 50));
-    _joinGameButton->setPosition(Vec2(visibleSize.width / 2, visibleSize.height / 2 - 100));
-    _joinGameButton->setTitleText("Ready");
-    _joinGameButton->addClickEventListener([this](ax::Object* sender) {
-        if (!_isReady)
-        {
-            json message{{"type", "notification"},
-                         {"command", "ready"},
-                         {"data", json::object()},
-                         {"id", 0},
-                         {"time_stamp", 0}};
-            SocketNetworkManager::getInstance()->sendMessage(message);
-            _isReady = true;
-            static_cast<Button*>(sender)->setTitleText("Cancel");
-        }
-    });
-    this->addChild(_joinGameButton);
+    //retain so it can be switch with each other
+    _gameLayer = Layer::create();
+    _gameLayer->retain();
+    _roomLayer = Layer::create();
+    _roomLayer->retain();
 
+    auto label1 = Label::createWithSystemFont("GAME", "Arial", 40);
+    label1->setTextColor(Color4B::RED);
+    auto label2 = Label::createWithSystemFont("ROOM", "Arial", 40);
+    label2->setTextColor(Color4B::RED);
+    label1->setPosition(visibleSize / 2);
+    label2->setPosition(visibleSize / 2);
+    _gameLayer->addChild(label1);
+    _roomLayer->addChild(label2);
+
+    this->addChild(_gameLayer);
+    
     return true;
 }
 
-bool LobbyScene::onMouseDown(Event* event)
+void LobbyScene::update(float delta)
+{}
+
+bool LobbyScene::onMouseMove(ax::Event* event)
 {
-    EventMouse* e = static_cast<EventMouse*>(event);
-    // AXLOGD("onMouseDown detected, button: {}", static_cast<int>(e->getMouseButton()));
-    return true;
+    ax::EventMouse* e = static_cast<ax::EventMouse*>(event);
+    auto mousePos     = ax::Vec2(e->getCursorX(), e->getCursorY());
+    auto mouseWorldPos = ScreenHelper::convertScreenPositionToWorld(mousePos);
+    auto mousePosFromWorld = ScreenHelper::convertWorldPositionToScreen(mouseWorldPos);
+    //AXLOGD("Mouse position : ({};{})", mousePos.x, mousePos.y);
+    //AXLOGD("World position: ({};{})", mouseWorldPos.x, mouseWorldPos.y);
+    //AXLOGD("Mouse position from world: ({};{})", mousePosFromWorld.x, mousePosFromWorld.y);
+    return false;
 }
 
-bool LobbyScene::onMouseUp(Event* event)
-{
-    EventMouse* e = static_cast<EventMouse*>(event);
-    // AXLOGD("onMouseUp detected, button: {}", static_cast<int>(e->getMouseButton()));
-    return true;
-}
+void LobbyScene::onKeyPressed(EventKeyboard::KeyCode code, Event* event) {
 
-bool LobbyScene::onMouseMove(Event* event)
-{
-    EventMouse* e = static_cast<EventMouse*>(event);
-    // AXLOGD("onMouseMove detected, X:{}  Y:{}", e->getLocation().x, e->getLocation().y);
-    return true;
+    
 }
-
-void LobbyScene::onKeyPressed(EventKeyboard::KeyCode code, Event* event) {}
 
 void LobbyScene::onKeyReleased(EventKeyboard::KeyCode code, Event* event) {}
 
-void LobbyScene::onWebSocketMessage(EventWebSocket* event)
+void LobbyScene::menuCloseCallback(Object* sender) {}
+
+void LobbyScene::showGameMenuCallBack(ax::Object* sender)
 {
-    json message   = event->getData();
-    string command = message["command"];
-    if (command == "list_users_in_room")
+    if (_gameLayer->getParent())
     {
-        vector<string> users = message["data"]["user_list"].get<vector<string>>();
-        _usersInRoom.clear();
-        for (size_t i = 0; i < users.size(); ++i)
-        {
-            auto userText = Label::createWithSystemFont(users[i], "Arial", 24);
-            userText->setPosition(Vec2(visibleSize.width / 2, visibleSize.height / 2 + 50 - i * 30));
-            userText->setTextColor(Color4B::WHITE);
-            this->addChild(userText);
-            _usersInRoom.pushBack(userText);
-        }
+        return;
     }
-    else if (command == "user_joined")
-    {
-        string user   = message["data"]["username"];
-        auto userText = Label::createWithSystemFont(user, "Arial", 24);
-        userText->setPosition(Vec2(visibleSize.width / 2, visibleSize.height / 2 + 50 - _usersInRoom.size() * 30));
-        userText->setTextColor(Color4B::WHITE);
-        this->addChild(userText);
-        _usersInRoom.pushBack(userText);
-    }
-    else if (command == "user_left")
-    {
-        string user = message["data"]["user"];
-        for (auto& text : _usersInRoom)
-        {
-            if (text->getString() == user)
-            {
-                text->removeFromParent();
-                _usersInRoom.eraseObject(text);
-                break;
-            }
-        }
-    }
-    else if (command == "start_game")
-    {
-        _director->replaceScene(GameScene::getInstance());
-    }
-    else
-    {
-        AXLOGD("Received unknown WebSocket message command: {}", command);
-    }
+    this->removeChild(_roomLayer, false);
+    this->addChild(_gameLayer);
+
 }
 
-LobbyScene::~LobbyScene() {
-    if (_websocketListener)
-        _eventDispatcher->removeEventListener(_websocketListener);
+void LobbyScene::showRoomMenuCallBack(ax::Object* sender)
+{
+    if (_roomLayer->getParent())
+    {
+        return;
+    }
+    this->removeChild(_gameLayer, false);
+    this->addChild(_roomLayer);
+}
+
+LobbyScene::LobbyScene() {}
+
+LobbyScene::~LobbyScene()
+{
+}
+
+void LobbyScene::onEnter() {
+    
+    Scene::onEnter();
+
+    ax::extension::Inspector::getInstance()->openForScene(this);
+
+    // TODO: Get data from server then display the game library
+
+    AXLOGD("{}", _fileUtils->getWritablePath());
+
+    auto path  = _fileUtils->getWritablePath() + "/games";
+    auto files = _fileUtils->listFiles(path);
+    AXLOGD("Game folder have {} file", files.size());
+}
+
+void LobbyScene::onExit()
+{
+    Scene::onExit();
+    ax::extension::Inspector::getInstance()->close();
 }
