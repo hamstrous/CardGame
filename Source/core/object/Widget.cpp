@@ -566,7 +566,7 @@ void Widget::addWidgetChildren(Widget* widget)
 ax::Vec2 Widget::getPositionOffsetByDirection(Vec2 position, Vec2 offsetDirection)
 {
     offsetDirection.normalize();
-    return position + _contentSize/2 * offsetDirection;
+    return position + _contentSize / 2 * offsetDirection;
 }
 
 void Widget::setPileParent(Pile* pile)

@@ -7,6 +7,8 @@
 #include "rapidjson/stringbuffer.h"
 #include "rapidjson/filereadstream.h"
 
+#include "JSONDefault/JSONDefault.h"
+
 #include "utils/helper.h"
 #include "utils/ScreenHelper.h"
 
@@ -19,6 +21,8 @@
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
+
+#include "core/Model/WidgetModel.h"
 
 #include "core/event/EventMode.h"
 
@@ -117,6 +121,35 @@ bool TestScene::init()
     //auto camera = this->getDefaultCamera();
     //camera->setZoom(2.0f);
     //camera->setPosition(Vec2(100, 100));
+
+    auto path = FileUtils::getInstance()->getWritablePath() + "game.json";
+    Document doc;
+    doc.SetObject();
+    if (FileUtils::getInstance()->isFileExist(path))
+    {
+        auto data_str = FileUtils::getInstance()->getStringFromFile(path);
+
+        doc.Parse(data_str.c_str());
+
+        if (doc.HasParseError())
+        {
+            AXLOGW("JSONDefault::init load json file: {} failed", path);
+            return true;
+        }
+    }
+    doc.AddMember("wtf", "is going on", doc.GetAllocator());
+    rapidjson::StringBuffer buffer;
+    
+    rapidjson::Writer<rapidjson::StringBuffer> writer(buffer);
+    doc.Accept(writer);
+    
+    FileUtils::getInstance()->writeStringToFile(buffer.GetString(), path);
+
+    JSONDefault::getInstance()->setStringForKey("hello", "hi");
+    AXLOGD("Writable path: {}", FileUtils::getInstance()->getWritablePath());
+    WidgetModel model;
+    model.deserialize("{\"x\":100.0}");
+    AXLOGD("Serilized model: {}", model.serialize());
 
     return true;
 }

@@ -10,6 +10,7 @@
 #include "rapidjson/prettywriter.h"
 #include "rapidjson/stringbuffer.h"
 #include "rapidjson/filereadstream.h"
+#include "rapidjson/filewritestream.h"
 
 #include <iostream>
 #include <algorithm>
@@ -18,6 +19,7 @@
 #include <thread>
 #include <utility>
 #include <sstream>
+#include <cstdio>
 
 // Data structures
 #include <string>
