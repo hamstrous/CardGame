@@ -22,6 +22,8 @@
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
 
+#include "core/model/GameModel.h"
+
 #include "core/Model/WidgetModel.h"
 
 #include "core/event/EventMode.h"
@@ -81,17 +83,15 @@ bool LobbyScene::init()
     _roomLayer = Layer::create();
     _roomLayer->retain();
 
-    auto label1 = Text::create("GAME", "Arial", 40);
+    auto label1 = Text::create("GAME", "fonts/Kenney Future.ttf", 40);
     label1->setTextColor(Color4B::RED);
-    auto label2 = Text::create("ROOM", "Arial", 40);
+    auto label2 = Text::create("ROOM", "fonts/Kenney Future.ttf", 40);
     label2->setTextColor(Color4B::RED);
-
-    this->addChild(_gameLayer);
 
     auto tab = ax::ui::TabControl::create();
     tab->setContentSize(Size(700, 500.f));
-    tab->setHeaderHeight(50.f);
-    tab->setHeaderWidth(150);
+    tab->setHeaderHeight(40.f);
+    tab->setHeaderWidth(120);
     tab->setHeaderSelectedZoom(0.f);
     tab->setHeaderDockPlace(ax::ui::TabControl::Dock::TOP);
 
@@ -100,35 +100,69 @@ bool LobbyScene::init()
 
     headerGame->setTitleColor(Color4B::BLACK);
     headerGame->setTitleFontSize(25);
-    headerGame->setCameraMask((unsigned short)testCamera->getCameraFlag());
     headerRoom->setTitleColor(Color4B::BLACK);
     headerRoom->setTitleFontSize(25);
-    headerRoom->setCameraMask((unsigned short)testCamera->getCameraFlag());
 
     auto container1 = ax::ui::Layout::create();
-    container1->setOpacity(255);
-    container1->setBackGroundColorOpacity(255);
-    container1->setBackGroundColorType(Layout::BackGroundColorType::SOLID);
-    container1->setBackGroundColor(Color3B::GRAY);
-    container1->addChild(label1);
-    container1->setCameraMask((unsigned short)testCamera->getCameraFlag());
+    //container1->setOpacity(255);
+    //container1->setBackGroundColorOpacity(255);
+    //container1->setBackGroundColorType(Layout::BackGroundColorType::SOLID);
+    //container1->setBackGroundColor(Color3B::WHITE);
 
-    label1->setPosition(container1->convertToNodeSpace(visibleSize / 2));
 
-    auto container2 = ax::ui::Layout::create();
-    container2->setBackGroundColor(Color3B::GRAY);
-    container2->addChild(label2);
-    label2->setPosition(container2->convertToNodeSpace(visibleSize / 2));
-    container2->setCameraMask((unsigned short)testCamera->getCameraFlag());
+    auto container2 = dynamic_cast<Layout*>(container1->clone());
+
+    ui::ScrollView* scrollViewGame = ui::ScrollView::create();
+    scrollViewGame->setContentSize(tab->getContentSize());
+    scrollViewGame->setPosition(Vec2::ZERO);
+    scrollViewGame->setScrollBarWidth(4);
+    scrollViewGame->setScrollBarPositionFromCorner(Vec2(2, 2));
+    scrollViewGame->setScrollBarColor(Color3B::WHITE);
+    scrollViewGame->setGlobalZOrder(200);
+    scrollViewGame->setInnerContainerSize(tab->getContentSize() + Vec2(0, 500));
+    ui::ScrollView* scrollViewRoom = dynamic_cast<ScrollView*>(scrollViewGame->clone());
+
+    container1->addChild(scrollViewGame);
+
+    scrollViewGame->addChild(label1);
+    label1->setPosition(Vec2(100,100));
+
+
+    container2->addChild(scrollViewRoom);
+
+    for (auto& str : {"rooms", "games"})
+    {
+        ScrollView* layout = (str == "rooms") ? scrollViewRoom : scrollViewGame;
+
+        auto path = _fileUtils->getWritablePath() + str;
+
+        auto vbox = VBox::create();
+        vbox->setPosition(Vec2(200, 500));
+        layout->addChild(vbox);
+
+        for (auto& fileName : _fileUtils->listFiles(path))
+        {
+            auto fileContent = _fileUtils->getStringFromFile(fileName);
+
+            if (str == "games")
+            {
+                GameModel model;
+                model.deserialize(fileContent);
+                auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
+                text->setTextColor(Color4B::RED);
+                vbox->addChild(text);
+            }
+        }
+    }
 
     addChild(tab);
     tab->setPosition(visibleSize / 2);
 
     tab->insertTab(0, headerGame, container1);
     tab->insertTab(1, headerRoom, container2);
+    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0));
     tab->setSelectTab(0);
-    tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
-
+    tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);// all children camera mask will be updated
 
 
     //tab->setTabChangedEventListener([displayText](int index, TabControl::EventType evtType) {
@@ -137,6 +171,33 @@ bool LobbyScene::init()
     //    displayText->setString(text);
     //    displayText->release();
     //});
+
+    
+    for (auto& str : {"rooms", "games"})
+    {
+        ScrollView* layout = (str == "rooms") ? scrollViewRoom : scrollViewGame;
+
+        auto path = _fileUtils->getWritablePath() + str;
+
+        auto vbox = VBox::create();
+        vbox->setPosition(Vec2(200, 500));
+        layout->addChild(vbox);
+
+        for (auto& fileName : _fileUtils->listFiles(path))
+        {
+            auto fileContent = _fileUtils->getStringFromFile(fileName);
+
+            if (str == "games")
+            {
+                GameModel model;
+                model.deserialize(fileContent);
+                auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
+                text->setTextColor(Color4B::RED);
+                vbox->addChild(text);
+            }
+
+        }
+    }
 
     return true;
 }
@@ -165,15 +226,9 @@ void LobbyScene::onKeyReleased(EventKeyboard::KeyCode code, Event* event) {}
 
 void LobbyScene::menuCloseCallback(Object* sender) {}
 
-void LobbyScene::showGameMenuCallBack(ax::Object* sender)
+void LobbyScene::initGameTab()
 {
-
-
-}
-
-void LobbyScene::showRoomMenuCallBack(ax::Object* sender)
-{
-
+    auto path = _fileUtils->getWritablePath() + "/game";
 }
 
 LobbyScene::LobbyScene() {}

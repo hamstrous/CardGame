@@ -17,9 +17,16 @@ public:
         Document doc;
         doc.Parse(data.c_str());
 
+        if (!doc.IsObject())
+            return;
         checkMember(doc, "name", Type::STRING, static_cast<void*>(&name));
         checkMember(doc, "description", Type::STRING, static_cast<void*>(&description));
        
-    };
-    virtual std::string serialize()            = 0;
+    }
+
+    virtual std::string serialize()
+    {
+
+        return std::string();
+    }
 };

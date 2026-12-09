@@ -26,8 +26,8 @@ public:
     // a selector callback
     void menuCloseCallback(ax::Object* sender);
 
-    void showGameMenuCallBack(ax::Object* sender);
-    void showRoomMenuCallBack(ax::Object* sender);
+    void initGameTab();
+    void initRoomTab();
 
     LobbyScene();
     ~LobbyScene() override;
