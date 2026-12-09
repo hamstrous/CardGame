@@ -31,11 +31,13 @@
 #include <map>
 #include <sstream>
 
+using UIWidget = ax::ui::Widget;
 
 USING_NS_AX_EXT;
 using namespace rapidjson;
 using namespace constant;
 using namespace ax;
+using namespace ax::ui;
 using namespace std;
 
 bool LobbyScene::init()
@@ -53,6 +55,12 @@ bool LobbyScene::init()
 
     _fileUtils = FileUtils::getInstance();
 
+    auto testCamera = Camera::create();
+    testCamera->setDepth(1);
+    testCamera->setCameraFlag(CameraFlag::USER1);
+    AXLOGD("new camera flag: {}", (unsigned short)testCamera->getCameraFlag());
+    this->addChild(testCamera);
+
     //_keyboardListener = EventListenerKeyboard::create();
     //_keyboardListener->onKeyPressed = AX_CALLBACK_2(LobbyScene::onKeyPressed, this);
     //_keyboardListener->onKeyReleased = AX_CALLBACK_2(LobbyScene::onKeyReleased, this);
@@ -61,17 +69,6 @@ bool LobbyScene::init()
     //_mouseListener = EventListenerMouse::create();
     //_mouseListener->onMouseMove = AX_CALLBACK_1(LobbyScene::onMouseMove, this);
     //_eventDispatcher->addEventListenerWithFixedPriority(_mouseListener, 10);
-
-    Label* gameLabel         = Label::createWithSystemFont("Game", "Arial", 20);
-    MenuItemLabel* menuGame = MenuItemLabel::create(gameLabel, AX_CALLBACK_1(LobbyScene::showGameMenuCallBack, this));
-    Label* roomLabel         = Label::createWithSystemFont("Room", "Arial", 20);
-    MenuItemLabel* menuRoom  = MenuItemLabel::create(roomLabel, AX_CALLBACK_1(LobbyScene::showRoomMenuCallBack, this));
-
-    Menu* menu = Menu::create(menuGame, menuRoom, nullptr);
-    menu->alignItemsHorizontally();
-
-    menu->setPosition(visibleSize * Vec2::ANCHOR_MIDDLE_TOP);
-    this->addChild(menu);
 
     //ax::ui::HBox* hbox = ax::ui::HBox::create();
     //hbox->addChild(menuGame);
@@ -84,17 +81,63 @@ bool LobbyScene::init()
     _roomLayer = Layer::create();
     _roomLayer->retain();
 
-    auto label1 = Label::createWithSystemFont("GAME", "Arial", 40);
+    auto label1 = Text::create("GAME", "Arial", 40);
     label1->setTextColor(Color4B::RED);
-    auto label2 = Label::createWithSystemFont("ROOM", "Arial", 40);
+    auto label2 = Text::create("ROOM", "Arial", 40);
     label2->setTextColor(Color4B::RED);
-    label1->setPosition(visibleSize / 2);
-    label2->setPosition(visibleSize / 2);
-    _gameLayer->addChild(label1);
-    _roomLayer->addChild(label2);
 
     this->addChild(_gameLayer);
-    
+
+    auto tab = ax::ui::TabControl::create();
+    tab->setContentSize(Size(700, 500.f));
+    tab->setHeaderHeight(50.f);
+    tab->setHeaderWidth(150);
+    tab->setHeaderSelectedZoom(0.f);
+    tab->setHeaderDockPlace(ax::ui::TabControl::Dock::TOP);
+
+    auto headerGame = ax::ui::TabHeader::create("Game", "ui/button_rectangle_depth_line.png", "ui/button_rectangle_depth_flat.png");
+    auto headerRoom = ax::ui::TabHeader::create("Room", "ui/button_rectangle_depth_line.png", "ui/button_rectangle_depth_flat.png");
+
+    headerGame->setTitleColor(Color4B::BLACK);
+    headerGame->setTitleFontSize(25);
+    headerGame->setCameraMask((unsigned short)testCamera->getCameraFlag());
+    headerRoom->setTitleColor(Color4B::BLACK);
+    headerRoom->setTitleFontSize(25);
+    headerRoom->setCameraMask((unsigned short)testCamera->getCameraFlag());
+
+    auto container1 = ax::ui::Layout::create();
+    container1->setOpacity(255);
+    container1->setBackGroundColorOpacity(255);
+    container1->setBackGroundColorType(Layout::BackGroundColorType::SOLID);
+    container1->setBackGroundColor(Color3B::GRAY);
+    container1->addChild(label1);
+    container1->setCameraMask((unsigned short)testCamera->getCameraFlag());
+
+    label1->setPosition(container1->convertToNodeSpace(visibleSize / 2));
+
+    auto container2 = ax::ui::Layout::create();
+    container2->setBackGroundColor(Color3B::GRAY);
+    container2->addChild(label2);
+    label2->setPosition(container2->convertToNodeSpace(visibleSize / 2));
+    container2->setCameraMask((unsigned short)testCamera->getCameraFlag());
+
+    addChild(tab);
+    tab->setPosition(visibleSize / 2);
+
+    tab->insertTab(0, headerGame, container1);
+    tab->insertTab(1, headerRoom, container2);
+    tab->setSelectTab(0);
+    tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
+
+
+
+    //tab->setTabChangedEventListener([displayText](int index, TabControl::EventType evtType) {
+    //    displayText->retain();
+    //    std::string text = fmt::format("tab {} selected", index);
+    //    displayText->setString(text);
+    //    displayText->release();
+    //});
+
     return true;
 }
 
@@ -124,23 +167,13 @@ void LobbyScene::menuCloseCallback(Object* sender) {}
 
 void LobbyScene::showGameMenuCallBack(ax::Object* sender)
 {
-    if (_gameLayer->getParent())
-    {
-        return;
-    }
-    this->removeChild(_roomLayer, false);
-    this->addChild(_gameLayer);
+
 
 }
 
 void LobbyScene::showRoomMenuCallBack(ax::Object* sender)
 {
-    if (_roomLayer->getParent())
-    {
-        return;
-    }
-    this->removeChild(_gameLayer, false);
-    this->addChild(_roomLayer);
+
 }
 
 LobbyScene::LobbyScene() {}

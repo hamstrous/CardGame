@@ -17,14 +17,8 @@ public:
         Document document;
         document.Parse(data.c_str());
 
-        if (checkMember(document, "x", Type::FLOAT))
-        {
-            x = document["x"].GetFloat();
-        }
-        if (checkMember(document, "y", Type::FLOAT))
-        {
-            y = document["y"].GetFloat();
-        }
+        checkMember(document, "x", Type::FLOAT, static_cast<void*>(&x));
+        checkMember(document, "y", Type::FLOAT, static_cast<void*>(&y));
         
     }
     std::string serialize() {

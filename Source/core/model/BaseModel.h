@@ -17,27 +17,63 @@ public:
         OBJECT
     };
 
-    virtual bool checkMember(Document& document, std::string name, Type type)
+    virtual bool checkMember(Document& document, std::string name, Type type, void* value = nullptr)
     {
         auto cname = name.c_str();
+        bool hasCorrectType = false;
+
         if (document.HasMember(cname))
+        {
+            switch (type)
+            {
+            case FLOAT:
+                hasCorrectType = document[cname].IsFloat();
+                break;
+            case INT:
+                hasCorrectType = document[cname].IsInt();
+                break;
+            case STRING:
+                hasCorrectType = document[cname].IsString();
+                break;
+            case BOOL:
+                hasCorrectType = document[cname].IsBool();
+                break;
+            case ARRAY:
+                hasCorrectType = document[cname].IsArray();
+                break;
+            case OBJECT:
+                hasCorrectType = document[cname].IsObject();
+                break;
+            }
+        }
+
+        if (value == nullptr)
+            return hasCorrectType;
+
+        if (hasCorrectType)
         {
             switch (type) {
             case FLOAT:
-                return document[cname].IsFloat();
+                *static_cast<float*>(value) = document[cname].GetFloat();
+                break;
             case INT:
-                return document[cname].IsInt();
+                *static_cast<int*>(value) = document[cname].GetInt();
+                break;
             case STRING:
-                return document[cname].IsString();
+                *static_cast<std::string*>(value) = document[cname].GetString();
+                break;
             case BOOL:
-                return document[cname].IsBool();
+                *static_cast<bool*>(value) = document[cname].GetBool();
+                break;
             case ARRAY:
-                return document[cname].IsArray();
+                // Not support yet
+                break;
             case OBJECT:
-                return document[cname].IsObject();
+                // Not support yet
+                break;
             }
         }
-        return false;   
+        return hasCorrectType;  
     }
     virtual void deserialize(std::string data) = 0;
     virtual std::string serialize()            = 0;
