@@ -60,7 +60,6 @@ bool LobbyScene::init()
     auto testCamera = Camera::create();
     testCamera->setDepth(1);
     testCamera->setCameraFlag(CameraFlag::USER1);
-    AXLOGD("new camera flag: {}", (unsigned short)testCamera->getCameraFlag());
     this->addChild(testCamera);
 
     //_keyboardListener = EventListenerKeyboard::create();
@@ -78,11 +77,13 @@ bool LobbyScene::init()
     label2->setTextColor(Color4B::RED);
 
     auto tab = ax::ui::TabControl::create();
-    tab->setContentSize(Size(700, 500.f));
+    tab->setContentSize(Size(700, 700));  // visibleSize.height * 0.75f));
     tab->setHeaderHeight(40.f);
     tab->setHeaderWidth(120);
     tab->setHeaderSelectedZoom(0.f);
     tab->setHeaderDockPlace(ax::ui::TabControl::Dock::TOP);
+    tab->setPosition(Vec2(visibleSize / 2));//, visibleSize.height - tab->getContentSize().height / 2));
+    addChild(tab);
 
     auto headerGame = ax::ui::TabHeader::create("Game", "ui/button_rectangle_depth_line.png", "ui/button_rectangle_depth_flat.png");
     auto headerRoom = ax::ui::TabHeader::create("Room", "ui/button_rectangle_depth_line.png", "ui/button_rectangle_depth_flat.png");
@@ -98,12 +99,17 @@ bool LobbyScene::init()
     //container1->setBackGroundColorType(Layout::BackGroundColorType::SOLID);
     //container1->setBackGroundColor(Color3B::WHITE);
 
-
     auto container2 = dynamic_cast<Layout*>(container1->clone());
 
+    tab->insertTab(0, headerGame, container1);
+    tab->insertTab(1, headerRoom, container2);
+    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0));
+    tab->setSelectTab(0);
+
     ui::ScrollView* scrollViewGame = ui::ScrollView::create();
+    scrollViewGame->setAnchorPoint(Vec2::ANCHOR_TOP_LEFT);
+    scrollViewGame->setPosition(Vec2(0, tab->getContentSize().height - tab->getHeaderHeight()));
     scrollViewGame->setContentSize(tab->getContentSize());
-    scrollViewGame->setPosition(Vec2::ZERO);
     scrollViewGame->setScrollBarWidth(4);
     scrollViewGame->setScrollBarPositionFromCorner(Vec2(2, 2));
     scrollViewGame->setScrollBarColor(Color3B::WHITE);
@@ -116,16 +122,6 @@ bool LobbyScene::init()
 
     const int hboxMaxCount = 3;
 
-    addChild(tab);
-    tab->setPosition(visibleSize / 2);
-
-
-    // Every child related thing have to be done before insert
-    tab->insertTab(0, headerGame, container1);
-    tab->insertTab(1, headerRoom, container2);
-    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0));
-    tab->setSelectTab(0);
-
     for (auto& str : {"rooms", "games"})
     {
         ScrollView* layout = (str == "rooms") ? scrollViewRoom : scrollViewGame;
@@ -133,7 +129,8 @@ bool LobbyScene::init()
         auto path = _fileUtils->getWritablePath() + str;
 
         auto vbox = VBox::create();
-        vbox->setPosition(Vec2(200, 500));
+        vbox->setPosition(layout->getInnerContainerSize() / 2);
+        //vbox->setAnchorPoint(Vec2::ANCHOR_TOP_LEFT);
         layout->addChild(vbox);
 
         for (auto& fileName : _fileUtils->listFiles(path))
@@ -144,6 +141,11 @@ bool LobbyScene::init()
             model.deserialize(fileContent);
             auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
             text->setTextColor(Color4B::RED);
+            text->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
+            text->setTextVerticalAlignment(TextVAlignment::CENTER);
+            auto param = LinearLayoutParameter::create();
+            param->setMargin(Margin(10, 0, 0, 20));
+            text->setLayoutParameter(param);
             vbox->addChild(text);
         }
     }
@@ -208,10 +210,6 @@ void LobbyScene::onEnter() {
     // TODO: Get data from server then display the game library
 
     AXLOGD("{}", _fileUtils->getWritablePath());
-
-    auto path  = _fileUtils->getWritablePath() + "/games";
-    auto files = _fileUtils->listFiles(path);
-    AXLOGD("Game folder have {} file", files.size());
 }
 
 void LobbyScene::onExit()
