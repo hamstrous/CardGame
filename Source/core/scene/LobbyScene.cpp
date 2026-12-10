@@ -62,10 +62,10 @@ bool LobbyScene::init()
     testCamera->setCameraFlag(CameraFlag::USER1);
     this->addChild(testCamera);
 
-    //_keyboardListener = EventListenerKeyboard::create();
-    //_keyboardListener->onKeyPressed = AX_CALLBACK_2(LobbyScene::onKeyPressed, this);
-    //_keyboardListener->onKeyReleased = AX_CALLBACK_2(LobbyScene::onKeyReleased, this);
-    //_eventDispatcher->addEventListenerWithFixedPriority(_keyboardListener, 10);
+    _keyboardListener = EventListenerKeyboard::create();
+    _keyboardListener->onKeyPressed = AX_CALLBACK_2(LobbyScene::onKeyPressed, this);
+    _keyboardListener->onKeyReleased = AX_CALLBACK_2(LobbyScene::onKeyReleased, this);
+    _eventDispatcher->addEventListenerWithFixedPriority(_keyboardListener, 10);
         
     //_mouseListener = EventListenerMouse::create();
     //_mouseListener->onMouseMove = AX_CALLBACK_1(LobbyScene::onMouseMove, this);
@@ -181,8 +181,18 @@ bool LobbyScene::onMouseMove(ax::Event* event)
     return false;
 }
 
-void LobbyScene::onKeyPressed(EventKeyboard::KeyCode code, Event* event) {
-
+void LobbyScene::onKeyPressed(EventKeyboard::KeyCode code, Event* event)
+{
+    Vec2 originSize = _director->getRenderView()->getDesignResolutionSize();
+    auto renderViewImpl = static_cast<ax::RenderViewImpl*>(_director->getRenderView());
+    if (code == EventKeyboard::KeyCode::KEY_F)
+    {
+        renderViewImpl->setFullscreen();          
+    }
+    else
+    {
+        renderViewImpl->setWindowed(originSize.width, originSize.height);          
+    }
     
 }
 
