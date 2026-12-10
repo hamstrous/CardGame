@@ -72,17 +72,6 @@ bool LobbyScene::init()
     //_mouseListener->onMouseMove = AX_CALLBACK_1(LobbyScene::onMouseMove, this);
     //_eventDispatcher->addEventListenerWithFixedPriority(_mouseListener, 10);
 
-    //ax::ui::HBox* hbox = ax::ui::HBox::create();
-    //hbox->addChild(menuGame);
-    //hbox->addChild(menuRoom);
-    //hbox->setPosition(visibleSize * Vec2::ANCHOR_MIDDLE_TOP);
-
-    //retain so it can be switch with each other
-    _gameLayer = Layer::create();
-    _gameLayer->retain();
-    _roomLayer = Layer::create();
-    _roomLayer->retain();
-
     auto label1 = Text::create("GAME", "fonts/Kenney Future.ttf", 40);
     label1->setTextColor(Color4B::RED);
     auto label2 = Text::create("ROOM", "fonts/Kenney Future.ttf", 40);
@@ -123,12 +112,19 @@ bool LobbyScene::init()
     ui::ScrollView* scrollViewRoom = dynamic_cast<ScrollView*>(scrollViewGame->clone());
 
     container1->addChild(scrollViewGame);
-
-    scrollViewGame->addChild(label1);
-    label1->setPosition(Vec2(100,100));
-
-
     container2->addChild(scrollViewRoom);
+
+    const int hboxMaxCount = 3;
+
+    addChild(tab);
+    tab->setPosition(visibleSize / 2);
+
+
+    // Every child related thing have to be done before insert
+    tab->insertTab(0, headerGame, container1);
+    tab->insertTab(1, headerRoom, container2);
+    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0));
+    tab->setSelectTab(0);
 
     for (auto& str : {"rooms", "games"})
     {
@@ -144,25 +140,18 @@ bool LobbyScene::init()
         {
             auto fileContent = _fileUtils->getStringFromFile(fileName);
 
-            if (str == "games")
-            {
-                GameModel model;
-                model.deserialize(fileContent);
-                auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
-                text->setTextColor(Color4B::RED);
-                vbox->addChild(text);
-            }
+            GameModel model;
+            model.deserialize(fileContent);
+            auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
+            text->setTextColor(Color4B::RED);
+            vbox->addChild(text);
         }
     }
 
-    addChild(tab);
-    tab->setPosition(visibleSize / 2);
+    // all children with the same camera mask will be updated
+    // so have to do after
+    tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
 
-    tab->insertTab(0, headerGame, container1);
-    tab->insertTab(1, headerRoom, container2);
-    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0));
-    tab->setSelectTab(0);
-    tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);// all children camera mask will be updated
 
 
     //tab->setTabChangedEventListener([displayText](int index, TabControl::EventType evtType) {
@@ -171,33 +160,6 @@ bool LobbyScene::init()
     //    displayText->setString(text);
     //    displayText->release();
     //});
-
-    
-    for (auto& str : {"rooms", "games"})
-    {
-        ScrollView* layout = (str == "rooms") ? scrollViewRoom : scrollViewGame;
-
-        auto path = _fileUtils->getWritablePath() + str;
-
-        auto vbox = VBox::create();
-        vbox->setPosition(Vec2(200, 500));
-        layout->addChild(vbox);
-
-        for (auto& fileName : _fileUtils->listFiles(path))
-        {
-            auto fileContent = _fileUtils->getStringFromFile(fileName);
-
-            if (str == "games")
-            {
-                GameModel model;
-                model.deserialize(fileContent);
-                auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
-                text->setTextColor(Color4B::RED);
-                vbox->addChild(text);
-            }
-
-        }
-    }
 
     return true;
 }
