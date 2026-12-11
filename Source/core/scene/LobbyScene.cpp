@@ -57,9 +57,10 @@ bool LobbyScene::init()
 
     _fileUtils = FileUtils::getInstance();
 
+    //Camera for HUD, so the ui stay in the same place
     auto testCamera = Camera::create();
     testCamera->setDepth(1);
-    testCamera->setCameraFlag(CameraFlag::USER1);
+    testCamera->setCameraFlag(CameraFlag::USER1); // Mask for child widget
     this->addChild(testCamera);
 
     _keyboardListener = EventListenerKeyboard::create();
@@ -71,18 +72,19 @@ bool LobbyScene::init()
     //_mouseListener->onMouseMove = AX_CALLBACK_1(LobbyScene::onMouseMove, this);
     //_eventDispatcher->addEventListenerWithFixedPriority(_mouseListener, 10);
 
-    auto label1 = Text::create("GAME", "fonts/Kenney Future.ttf", 40);
-    label1->setTextColor(Color4B::RED);
-    auto label2 = Text::create("ROOM", "fonts/Kenney Future.ttf", 40);
-    label2->setTextColor(Color4B::RED);
+    // Const defining the amount of option on a row, and option size
+    const int maxHCount = 5;
+    const int margin    = 10;
+    const Vec2 boxSize  = Vec2(200, 170);
 
+    // Tab control for games and rooms, with header and cointainer
     auto tab = ax::ui::TabControl::create();
-    tab->setContentSize(Size(700, 700));  // visibleSize.height * 0.75f));
+    tab->setContentSize(Size(maxHCount * (boxSize.width + margin), visibleSize.y * 0.9f));  
     tab->setHeaderHeight(40.f);
     tab->setHeaderWidth(120);
     tab->setHeaderSelectedZoom(0.f);
     tab->setHeaderDockPlace(ax::ui::TabControl::Dock::TOP);
-    tab->setPosition(Vec2(visibleSize / 2));//, visibleSize.height - tab->getContentSize().height / 2));
+    tab->setPosition(Vec2(visibleSize.width / 2, tab->getContentSize().height / 2));
     addChild(tab);
 
     auto headerGame = ax::ui::TabHeader::create("Game", "ui/button_rectangle_depth_line.png", "ui/button_rectangle_depth_flat.png");
@@ -99,61 +101,112 @@ bool LobbyScene::init()
     //container1->setBackGroundColorType(Layout::BackGroundColorType::SOLID);
     //container1->setBackGroundColor(Color3B::WHITE);
 
-    auto container2 = dynamic_cast<Layout*>(container1->clone());
+    auto container2 = dynamic_cast<Layout*>(container1->clone()); // CLONE WILL ALSO CLONE CHILD SO BECAREFUL
 
     tab->insertTab(0, headerGame, container1);
     tab->insertTab(1, headerRoom, container2);
-    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0));
+    headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0)); // offset for second header
     tab->setSelectTab(0);
 
+    // Scroll view for list of option 
     ui::ScrollView* scrollViewGame = ui::ScrollView::create();
     scrollViewGame->setAnchorPoint(Vec2::ANCHOR_TOP_LEFT);
+    // Tab size consist both container and header, so move scroll down to not touch header
     scrollViewGame->setPosition(Vec2(0, tab->getContentSize().height - tab->getHeaderHeight()));
-    scrollViewGame->setContentSize(tab->getContentSize());
+    // Make sure scroll touch the bottom of the screen but not pass it
+    scrollViewGame->setContentSize(tab->getContentSize() - Vec2(0, tab->getHeaderHeight()));
     scrollViewGame->setScrollBarWidth(4);
     scrollViewGame->setScrollBarPositionFromCorner(Vec2(2, 2));
     scrollViewGame->setScrollBarColor(Color3B::WHITE);
     scrollViewGame->setGlobalZOrder(200);
-    scrollViewGame->setInnerContainerSize(tab->getContentSize() + Vec2(0, 500));
     ui::ScrollView* scrollViewRoom = dynamic_cast<ScrollView*>(scrollViewGame->clone());
 
     container1->addChild(scrollViewGame);
     container2->addChild(scrollViewRoom);
 
-    const int hboxMaxCount = 3;
-
+    // Keep track when need new row
+    int currentHCount = maxHCount;
     for (auto& str : {"rooms", "games"})
     {
-        ScrollView* layout = (str == "rooms") ? scrollViewRoom : scrollViewGame;
+        ScrollView* scroll = (str == "rooms") ? scrollViewRoom : scrollViewGame;
+        // %path%/CardGame/rooms|games
+        auto path          = _fileUtils->getWritablePath() + str;
+        auto fileList      = _fileUtils->listFiles(path);
 
-        auto path = _fileUtils->getWritablePath() + str;
+        // Use (size + n - 1)/n to count how many row
+        scroll->setInnerContainerSize(
+            Size(tab->getContentSize().width, ((fileList.size() + maxHCount - 1) / maxHCount) * (boxSize.height + margin)));
+
+        Vec2 scrollContainerSize = scroll->getInnerContainerSize();
 
         auto vbox = VBox::create();
-        vbox->setPosition(layout->getInnerContainerSize() / 2);
-        //vbox->setAnchorPoint(Vec2::ANCHOR_TOP_LEFT);
-        layout->addChild(vbox);
+        vbox->setPosition(Vec2(0, scrollContainerSize.y));
+        scroll->addChild(vbox);
+
+        HBox* currentHBox = nullptr;
+        LinearLayoutParameter* hBoxParameter = LinearLayoutParameter::create();
+        hBoxParameter->setMargin(Margin(0, 0, 0, margin));
 
         for (auto& fileName : _fileUtils->listFiles(path))
         {
             auto fileContent = _fileUtils->getStringFromFile(fileName);
 
+            // An option consist of image of the game or room, the name and background
+            // Will be improved in the future
+
+            // Text
             GameModel model;
             model.deserialize(fileContent);
             auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
             text->setTextColor(Color4B::RED);
-            text->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
+            text->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
             text->setTextVerticalAlignment(TextVAlignment::CENTER);
-            auto param = LinearLayoutParameter::create();
-            param->setMargin(Margin(10, 0, 0, 20));
-            text->setLayoutParameter(param);
-            vbox->addChild(text);
+            text->setTextHorizontalAlignment(TextHAlignment::CENTER);
+            static_cast<Label*>(text->getVirtualRenderer())->setOverflow(Label::Overflow::SHRINK);
+            text->setTextAreaSize(boxSize * Vec2(1, 1 / 4.f));
+
+            // Image
+            auto gameImage = ImageView::create("HelloWorld.png");
+            gameImage->ignoreContentAdaptWithSize(false);
+            gameImage->setContentSize(boxSize * Vec2(1, 3 / 4.f));
+            gameImage->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
+            gameImage->setPosition(Vec2(0, text->getTextAreaSize().height));
+
+            // Wrapper node
+            auto box = Layout::create();
+            box->setOpacity(255);
+            box->setBackGroundColorOpacity(255);
+            box->setBackGroundColorType(Layout::BackGroundColorType::SOLID);
+            box->setBackGroundColor(Color3B::WHITE);
+            box->setContentSize(boxSize);
+            LinearLayoutParameter* boxParameter = LinearLayoutParameter::create();
+            boxParameter->setGravity(LinearLayoutParameter::LinearGravity::CENTER_HORIZONTAL);
+            boxParameter->setMargin(Margin(margin, 0, 0, 0));
+            box->setLayoutParameter(boxParameter);
+
+            box->addChild(text);
+            box->addChild(gameImage);
+
+            if (currentHCount == maxHCount)
+            {
+                // Old row have enough options
+                // Add new one
+                currentHBox = HBox::create();
+                currentHBox->setLayoutParameter(hBoxParameter);
+                currentHBox->setContentSize(boxSize);
+                currentHCount = 0;
+                vbox->addChild(currentHBox);
+            }
+
+            currentHBox->addChild(box);
+
+            currentHCount++;
         }
     }
 
     // all children with the same camera mask will be updated
     // so have to do after
     tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
-
 
 
     //tab->setTabChangedEventListener([displayText](int index, TabControl::EventType evtType) {
