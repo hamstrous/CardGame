@@ -171,6 +171,22 @@ bool LobbyScene::init()
             gameImage->setContentSize(boxSize * Vec2(1, 3 / 4.f));
             gameImage->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
             gameImage->setPosition(Vec2(0, text->getTextAreaSize().height));
+            gameImage->setTouchEnabled(true);
+            gameImage->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
+                if (type == ax::ui::Widget::TouchEventType::ENDED)
+                {
+                    if (gameImage->isScale9Enabled())
+                    {
+                        gameImage->setScale9Enabled(false);
+                        gameImage->setColor(Color3B::WHITE);
+                    }
+                    else
+                    {
+                        gameImage->setScale9Enabled(true);
+                        gameImage->setColor(Color3B::BLACK);
+                    }
+                }
+            });
 
             // Wrapper node
             auto box = Layout::create();
@@ -186,6 +202,8 @@ bool LobbyScene::init()
 
             box->addChild(text);
             box->addChild(gameImage);
+
+            
 
             if (currentHCount == maxHCount)
             {
