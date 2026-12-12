@@ -57,6 +57,8 @@ bool LobbyScene::init()
 
     _fileUtils = FileUtils::getInstance();
 
+    const string fontPath = "fonts/Kenney Future.ttf";
+
     //Camera for HUD, so the ui stay in the same place
     auto testCamera = Camera::create();
     testCamera->setDepth(1);
@@ -103,6 +105,7 @@ bool LobbyScene::init()
 
     auto container2 = dynamic_cast<Layout*>(container1->clone()); // CLONE WILL ALSO CLONE CHILD SO BECAREFUL
 
+    // Insert tab will set the header and container to correct position
     tab->insertTab(0, headerGame, container1);
     tab->insertTab(1, headerRoom, container2);
     headerRoom->setPosition(headerRoom->getPosition() + Vec2(20, 0)); // offset for second header
@@ -118,7 +121,7 @@ bool LobbyScene::init()
     scrollViewGame->setScrollBarWidth(4);
     scrollViewGame->setScrollBarPositionFromCorner(Vec2(2, 2));
     scrollViewGame->setScrollBarColor(Color3B::WHITE);
-    scrollViewGame->setGlobalZOrder(200);
+    scrollViewGame->setGlobalZOrder(5);
     ui::ScrollView* scrollViewRoom = dynamic_cast<ScrollView*>(scrollViewGame->clone());
 
     container1->addChild(scrollViewGame);
@@ -126,7 +129,7 @@ bool LobbyScene::init()
 
     // Keep track when need new row
     int currentHCount = maxHCount;
-    for (auto& str : {"rooms", "games"})
+    for (auto& str : {"games"})
     {
         ScrollView* scroll = (str == "rooms") ? scrollViewRoom : scrollViewGame;
         // %path%/CardGame/rooms|games
@@ -172,22 +175,59 @@ bool LobbyScene::init()
             gameImage->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
             gameImage->setPosition(Vec2(0, text->getTextAreaSize().height));
             gameImage->setTouchEnabled(true);
+            gameImage->setMouseEnabled(true);
+
+            //Description
+            LinearLayoutParameter* descriptionParameter = LinearLayoutParameter::create();
+            descriptionParameter->setGravity(LinearLayoutParameter::LinearGravity::CENTER_HORIZONTAL);
+            descriptionParameter->setMargin(Margin(0, margin, 0, 0));
+
+            auto startButton = Button::create("ui/button_rectangle_depth_border.png", "ui/button_rectangle_border.png");
+            auto startButtonLabel = Label::createWithTTF("Start Game", fontPath, 20, Vec2::ZERO, TextHAlignment::CENTER, TextVAlignment::CENTER);
+            startButtonLabel->setTextColor(Color4B::BLACK);
+            startButton->setTitleLabel(startButtonLabel);
+            startButton->setLayoutParameter(descriptionParameter);
+
+            ValueMap defaultMap;
+            defaultMap[RichText::KEY_FONT_FACE] = "fonts/Kenney Future Narrow.ttf";
+            auto richDescription = RichText::createWithXML(model.description, defaultMap);
+            richDescription->ignoreContentAdaptWithSize(false);
+            richDescription->setLayoutParameter(descriptionParameter);
+            richDescription->setContentSize(Size(400, 400));
+
+            auto descriptionList = ListView::create();
+            descriptionList->setDirection(ui::ScrollView::Direction::VERTICAL);
+            descriptionList->setBounceEnabled(true);
+            descriptionList->setBackGroundImage("ui/check_square_grey.png");
+            descriptionList->setGlobalZOrder(100);
+            descriptionList->setBackGroundImageScale9Enabled(true);
+            descriptionList->setBackGroundImageCapInsets(Rect(4, 4, 4 ,4));
+            descriptionList->setContentSize(Size(400, 400));
+            descriptionList->setScrollBarPositionFromCorner(Vec2(4, 4));
+            descriptionList->setVisible(false);
+            descriptionList->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
+            descriptionList->setPosition(visibleSize / 2);
+            this->addChild(descriptionList); // Child of the scene
+            descriptionList->pushBackCustomItem(startButton);
+            descriptionList->pushBackCustomItem(richDescription);
+
+            auto fadedColor = Color3B(125, 125, 125);
             gameImage->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
-                if (type == ax::ui::Widget::TouchEventType::ENDED)
+                if (type == UIWidget::TouchEventType::BEGAN)
                 {
-                    if (gameImage->isScale9Enabled())
-                    {
-                        gameImage->setScale9Enabled(false);
-                        gameImage->setColor(Color3B::WHITE);
-                    }
-                    else
-                    {
-                        gameImage->setScale9Enabled(true);
-                        gameImage->setColor(Color3B::BLACK);
-                    }
+                    gameImage->setColor(fadedColor);
+                }
+                else if (type == ax::ui::Widget::TouchEventType::ENDED)
+                {
+                    gameImage->setColor(Color3B::WHITE);
+                    descriptionList->setVisible(true);
+                    // Pop up the game description 
+                }
+                else if (type == ax::ui::Widget::TouchEventType::CANCELED)
+                {
+                    gameImage->setColor(Color3B::WHITE);
                 }
             });
-
             // Wrapper node
             auto box = Layout::create();
             box->setOpacity(255);
