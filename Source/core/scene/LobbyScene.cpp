@@ -189,11 +189,16 @@ bool LobbyScene::init()
             startButton->setLayoutParameter(descriptionParameter);
 
             ValueMap defaultMap;
-            defaultMap[RichText::KEY_FONT_FACE] = "fonts/Kenney Future Narrow.ttf";
-            auto richDescription = RichText::createWithXML(model.description, defaultMap);
+            defaultMap[RichText::KEY_FONT_FACE]          = "fonts/Kenney Future Narrow.ttf";
+            defaultMap[RichText::KEY_VERTICAL_ALIGNMENT] = static_cast<int>(RichText::VerticalAlignment::TOP);
+            defaultMap[RichText::KEY_FONT_SIZE]          = 20.0f;
+            defaultMap[RichText::KEY_FONT_COLOR_STRING]  = "#000000";
+
+            auto richDescription                         = RichText::createWithXML(model.description, defaultMap);
             richDescription->ignoreContentAdaptWithSize(false);
             richDescription->setLayoutParameter(descriptionParameter);
-            richDescription->setContentSize(Size(400, 400));
+            richDescription->setContentSize(Size(400, 0));
+            richDescription->formatText(true);
 
             auto descriptionList = ListView::create();
             descriptionList->setDirection(ui::ScrollView::Direction::VERTICAL);
@@ -203,7 +208,7 @@ bool LobbyScene::init()
             descriptionList->setBackGroundImageScale9Enabled(true);
             descriptionList->setBackGroundImageCapInsets(Rect(4, 4, 4 ,4));
             descriptionList->setContentSize(Size(400, 400));
-            descriptionList->setScrollBarPositionFromCorner(Vec2(4, 4));
+            descriptionList->setScrollBarPositionFromCorner(Vec2(7, 4));
             descriptionList->setVisible(false);
             descriptionList->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
             descriptionList->setPosition(visibleSize / 2);
