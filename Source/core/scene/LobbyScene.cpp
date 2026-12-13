@@ -115,13 +115,14 @@ bool LobbyScene::init()
     ui::ScrollView* scrollViewGame = ui::ScrollView::create();
     scrollViewGame->setAnchorPoint(Vec2::ANCHOR_TOP_LEFT);
     // Tab size consist both container and header, so move scroll down to not touch header
-    scrollViewGame->setPosition(Vec2(0, tab->getContentSize().height - tab->getHeaderHeight()));
+    scrollViewGame->setPosition(Vec2(0, tab->getContentSize().height - tab->getHeaderHeight() - margin));
     // Make sure scroll touch the bottom of the screen but not pass it
     scrollViewGame->setContentSize(tab->getContentSize() - Vec2(0, tab->getHeaderHeight()));
     scrollViewGame->setScrollBarWidth(4);
     scrollViewGame->setScrollBarPositionFromCorner(Vec2(2, 2));
     scrollViewGame->setScrollBarColor(Color3B::WHITE);
     scrollViewGame->setGlobalZOrder(5);
+    scrollViewGame->setBounceEnabled(true);
     ui::ScrollView* scrollViewRoom = dynamic_cast<ScrollView*>(scrollViewGame->clone());
 
     container1->addChild(scrollViewGame);
@@ -129,7 +130,7 @@ bool LobbyScene::init()
 
     // Keep track when need new row
     int currentHCount = maxHCount;
-    for (auto& str : {"games"})
+    for (auto& str : {"rooms", "games"})
     {
         ScrollView* scroll = (str == "rooms") ? scrollViewRoom : scrollViewGame;
         // %path%/CardGame/rooms|games
@@ -175,7 +176,8 @@ bool LobbyScene::init()
             gameImage->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
             gameImage->setPosition(Vec2(0, text->getTextAreaSize().height));
             gameImage->setTouchEnabled(true);
-            gameImage->setMouseEnabled(true);
+            gameImage->setPropagateTouchEvents(true);
+            //gameImage->setMouseEnabled(true);
 
             //Description
             LinearLayoutParameter* descriptionParameter = LinearLayoutParameter::create();
@@ -204,7 +206,7 @@ bool LobbyScene::init()
             descriptionList->setDirection(ui::ScrollView::Direction::VERTICAL);
             descriptionList->setBounceEnabled(true);
             descriptionList->setBackGroundImage("ui/check_square_grey.png");
-            descriptionList->setGlobalZOrder(100);
+            descriptionList->setGlobalZOrder(10);
             descriptionList->setBackGroundImageScale9Enabled(true);
             descriptionList->setBackGroundImageCapInsets(Rect(4, 4, 4 ,4));
             descriptionList->setContentSize(Size(400, 400));
@@ -226,6 +228,7 @@ bool LobbyScene::init()
                 {
                     gameImage->setColor(Color3B::WHITE);
                     descriptionList->setVisible(true);
+
                     // Pop up the game description 
                 }
                 else if (type == ax::ui::Widget::TouchEventType::CANCELED)
