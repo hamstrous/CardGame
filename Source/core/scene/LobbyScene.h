@@ -47,7 +47,6 @@ private:
 
     ax::FileUtils* _fileUtils = nullptr;
 
-    ax::Layer* _roomLayer = nullptr;
-    ax::Layer* _gameLayer = nullptr;
+    ax::Layer* _uiLayer = nullptr;
 
 };

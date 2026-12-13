@@ -15,6 +15,8 @@
 #include "core/file/RapidJsonHelper.h"
 #include "ImGui/ImGuiPresenter.h" 
 
+#include "GameScene.h"
+
 #include "core/ui/GuiManager.h"
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
@@ -185,11 +187,15 @@ bool LobbyScene::init()
             descriptionParameter->setGravity(LinearLayoutParameter::LinearGravity::CENTER_HORIZONTAL);
             descriptionParameter->setMargin(Margin(0, margin, 0, 0));
 
-            auto startButton = Button::create("ui/button_rectangle_depth_border.png", "ui/button_rectangle_border.png");
+            auto startButton = Button::create("ui/button_rectangle_depth_border.png");
             auto startButtonLabel = Label::createWithTTF("Start Game", fontPath, 20, Vec2::ZERO, TextHAlignment::CENTER, TextVAlignment::CENTER);
             startButtonLabel->setTextColor(Color4B::BLACK);
             startButton->setTitleLabel(startButtonLabel);
             startButton->setLayoutParameter(descriptionParameter);
+
+            auto closeButton = Button::create("ui/check_square_color_cross.png");
+
+            Vec2 descriptionSize = visibleSize * 0.8f;
 
             ValueMap defaultMap;
             defaultMap[RichText::KEY_FONT_FACE]          = "fonts/Kenney Future Narrow.ttf";
@@ -200,7 +206,7 @@ bool LobbyScene::init()
             auto richDescription                         = RichText::createWithXML(model.description, defaultMap);
             richDescription->ignoreContentAdaptWithSize(false);
             richDescription->setLayoutParameter(descriptionParameter);
-            richDescription->setContentSize(Size(400, 0));
+            richDescription->setContentSize(Size(descriptionSize.width - margin, 0));
             richDescription->formatText(true);
 
             auto descriptionList = ListView::create();
@@ -209,15 +215,35 @@ bool LobbyScene::init()
             descriptionList->setBackGroundImage("ui/check_square_grey.png");
             descriptionList->setBackGroundImageScale9Enabled(true);
             descriptionList->setBackGroundImageCapInsets(Rect(4, 4, 4 ,4));
-            descriptionList->setContentSize(Size(400, 400));
+            descriptionList->setContentSize(descriptionSize);
             descriptionList->setScrollBarPositionFromCorner(Vec2(7, 4));
-            descriptionList->setVisible(false);
+            descriptionList->setScrollBarWidth(4);
             descriptionList->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
-            descriptionList->setPosition(visibleSize / 2);
-            this->addChild(descriptionList); // Child of the scene
-            descriptionList->pushBackCustomItem(startButton);
+            //descriptionList->pushBackCustomItem(startButton);
+
             descriptionList->pushBackCustomItem(richDescription);
-            descriptionList->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
+
+
+            descriptionList->setPosition(descriptionSize / 2);
+
+
+            auto descriptionListWrapper = ax::ui::Widget::create();
+            descriptionListWrapper->setVisible(false);
+            descriptionListWrapper->setScale(0);
+            descriptionListWrapper->setPosition(visibleSize / 2);
+            descriptionListWrapper->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
+            descriptionListWrapper->setContentSize(descriptionSize);
+            this->addChild(descriptionListWrapper);  // Child of the scene
+
+            descriptionListWrapper->addChild(descriptionList);
+
+            descriptionListWrapper->addChild(startButton);
+            startButton->setPosition(Vec2(descriptionSize.width / 2, -startButton->getContentSize().height / 2));
+
+            descriptionListWrapper->addChild(closeButton);
+            closeButton->setPosition(descriptionSize);
+
+            descriptionListWrapper->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
 
             auto fadedColor = Color3B(125, 125, 125);
             gameImage->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
@@ -228,7 +254,9 @@ bool LobbyScene::init()
                 else if (type == ax::ui::Widget::TouchEventType::ENDED)
                 {
                     gameImage->setColor(Color3B::WHITE);
-                    descriptionList->setVisible(true);
+                    descriptionListWrapper->setVisible(true);
+                    auto scaleTo = ScaleTo::create(0.2f, 1);
+                    descriptionListWrapper->runAction(scaleTo);
 
                     // Pop up the game description 
                 }
@@ -237,6 +265,25 @@ bool LobbyScene::init()
                     gameImage->setColor(Color3B::WHITE);
                 }
             });
+
+            closeButton->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
+                if (type == ax::ui::Widget::TouchEventType::ENDED)
+                {
+                    descriptionListWrapper->setVisible(true);
+                    auto scaleTo = ScaleTo::create(0.2f, 0);
+                    auto toggleVisibility = ToggleVisibility::create(); 
+                    descriptionListWrapper->runAction(Sequence::create(scaleTo, toggleVisibility, nullptr));
+                }
+            });
+
+            startButton->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
+                if (type == ax::ui::Widget::TouchEventType::ENDED)
+                {
+                    auto transition = TransitionFade::create(0.5f, GameScene::create(), Color3B::WHITE); 
+                    _director->pushScene(transition);
+                }
+            });
+
             // Wrapper node
             auto box = Layout::create();
             box->setOpacity(255);
