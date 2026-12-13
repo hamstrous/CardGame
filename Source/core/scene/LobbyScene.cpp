@@ -87,6 +87,7 @@ bool LobbyScene::init()
     tab->setHeaderSelectedZoom(0.f);
     tab->setHeaderDockPlace(ax::ui::TabControl::Dock::TOP);
     tab->setPosition(Vec2(visibleSize.width / 2, tab->getContentSize().height / 2));
+    
     addChild(tab);
 
     auto headerGame = ax::ui::TabHeader::create("Game", "ui/button_rectangle_depth_line.png", "ui/button_rectangle_depth_flat.png");
@@ -121,15 +122,12 @@ bool LobbyScene::init()
     scrollViewGame->setScrollBarWidth(4);
     scrollViewGame->setScrollBarPositionFromCorner(Vec2(2, 2));
     scrollViewGame->setScrollBarColor(Color3B::WHITE);
-    scrollViewGame->setGlobalZOrder(5);
     scrollViewGame->setBounceEnabled(true);
     ui::ScrollView* scrollViewRoom = dynamic_cast<ScrollView*>(scrollViewGame->clone());
 
     container1->addChild(scrollViewGame);
     container2->addChild(scrollViewRoom);
 
-    // Keep track when need new row
-    int currentHCount = maxHCount;
     for (auto& str : {"rooms", "games"})
     {
         ScrollView* scroll = (str == "rooms") ? scrollViewRoom : scrollViewGame;
@@ -150,6 +148,9 @@ bool LobbyScene::init()
         HBox* currentHBox = nullptr;
         LinearLayoutParameter* hBoxParameter = LinearLayoutParameter::create();
         hBoxParameter->setMargin(Margin(0, 0, 0, margin));
+
+        // Keep track when need new row
+        int currentHCount = maxHCount;
 
         for (auto& fileName : _fileUtils->listFiles(path))
         {
@@ -206,7 +207,6 @@ bool LobbyScene::init()
             descriptionList->setDirection(ui::ScrollView::Direction::VERTICAL);
             descriptionList->setBounceEnabled(true);
             descriptionList->setBackGroundImage("ui/check_square_grey.png");
-            descriptionList->setGlobalZOrder(10);
             descriptionList->setBackGroundImageScale9Enabled(true);
             descriptionList->setBackGroundImageCapInsets(Rect(4, 4, 4 ,4));
             descriptionList->setContentSize(Size(400, 400));
@@ -217,6 +217,7 @@ bool LobbyScene::init()
             this->addChild(descriptionList); // Child of the scene
             descriptionList->pushBackCustomItem(startButton);
             descriptionList->pushBackCustomItem(richDescription);
+            descriptionList->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
 
             auto fadedColor = Color3B(125, 125, 125);
             gameImage->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
