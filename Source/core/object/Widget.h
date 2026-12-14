@@ -30,6 +30,12 @@ public:
 
     // Factory method
     static Widget* create();
+
+    void constructFieldFromDocument(rapidjson::Document& doc);
+    void constructRelationFromDocument(rapidjson::Document& doc);
+
+    void updateFromDelta(rapidjson::Document& doc);
+
     virtual void addToLayer();
     bool init();
     virtual Widget* clone() const;

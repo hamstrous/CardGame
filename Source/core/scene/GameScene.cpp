@@ -19,6 +19,7 @@
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
+#include "core/singleton/FileLoader.h"
 
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
@@ -75,39 +76,39 @@ bool GameScene::init()
     // std::string jsonString = helper.convertDocumentToString(_document);
     // AXLOGD("Converted JSON: {}", jsonString.c_str());
 
-     Widget* widget = Widget::create();
-     widget->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget, visibleSize / 2);
-    _layerManager->addNodeToObjectLayer(widget);
+    // Widget* widget = Widget::create();
+    // widget->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget, visibleSize / 2);
+    //_layerManager->addNodeToObjectLayer(widget);
 
-     Widget* widget2 = Widget::create();
-     widget2->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget2, visibleSize / 2 - Vec2(50,50));
-    _layerManager->addNodeToObjectLayer(widget2);
+    // Widget* widget2 = Widget::create();
+    // widget2->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget2, visibleSize / 2 - Vec2(50,50));
+    //_layerManager->addNodeToObjectLayer(widget2);
 
-     Widget* widget3 = Widget::create();
-     widget3->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget3, visibleSize / 2 + Vec2(50, 50));
-    _layerManager->addNodeToObjectLayer(widget3);
+    // Widget* widget3 = Widget::create();
+    // widget3->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget3, visibleSize / 2 + Vec2(50, 50));
+    //_layerManager->addNodeToObjectLayer(widget3);
 
-     Widget* widget4 = Widget::create();
-     widget4->setDefaultContentSize(Size(100, 100));
-    _inputManager->dragTo(widget4, visibleSize / 2 + Vec2(100, 100));
-    _layerManager->addNodeToObjectLayer(widget4);
+    // Widget* widget4 = Widget::create();
+    // widget4->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget4, visibleSize / 2 + Vec2(100, 100));
+    //_layerManager->addNodeToObjectLayer(widget4);
 
-    auto vectorWidget = {widget, widget2, widget3, widget4};
-    for (auto& w : vectorWidget)
-    {
-        w->addFace("card/Card Back 1.png");
-        w->addFace("card/Card Back 2.png");
-        w->addFace("card/Card Back 3.png");
-    }
+    //auto vectorWidget = {widget, widget2, widget3, widget4};
+    //for (auto& w : vectorWidget)
+    //{
+    //    w->addFace("card/Card Back 1.png");
+    //    w->addFace("card/Card Back 2.png");
+    //    w->addFace("card/Card Back 3.png");
+    //}
 
-    //
-     Holder* holder = Holder::create();
-     holder->setContentSize(Size(200, 100));
-     holder->setPosition(visibleSize - Vec2(300, 300));
-    _layerManager->addNodeToNonInteractiveLayer(holder);
+    ////
+    // Holder* holder = Holder::create();
+    // holder->setContentSize(Size(200, 100));
+    // holder->setPosition(visibleSize - Vec2(300, 300));
+    //_layerManager->addNodeToNonInteractiveLayer(holder);
 
     // Holder* holder2 = Holder::create();
     // holder2->setContentSize(Size(200, 100));
@@ -117,6 +118,7 @@ bool GameScene::init()
     // Add singleton with no auto release
     // Parent coordinates align with world coordinates
     // Need for layer, event, transform
+
     this->addChild(_inputManager);
     this->addChild(_layerManager);
 
@@ -199,4 +201,11 @@ void GameScene::onImGuiDraw()
     // }
 
     _guiManager->drawGui();
+}
+
+void GameScene::load(std::string roomPath)
+{
+    auto loader = FileLoader::getInstance();
+
+    loader->loadRoom(roomPath);
 }

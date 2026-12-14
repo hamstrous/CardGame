@@ -9,9 +9,14 @@ class WidgetModel : public BaseModel
 {
 public:
     std::string type = "Widget";
+    std::string id;
 
     float x = 0.f;
     float y = 0.f;
+    int z   = 0;
+
+    float width = 0.0f;
+    float height = 0.0f;
 
     float rotation = 0.f;
 
@@ -29,7 +34,6 @@ public:
     bool draggable = true;
     bool rotatable = true;
     bool scalable  = true;
-    bool dragging = false;
 
     std::vector<std::string> children;
 
@@ -45,11 +49,17 @@ public:
 
     void deserialize(Document& document) override
     {
-        
+        checkMember(document, "id", Type::STRING, &id);
 
         // Position
         checkMember(document, "x", Type::FLOAT, &x);
         checkMember(document, "y", Type::FLOAT, &y);
+        checkMember(document, "z", Type::INT, &z);
+
+        // Size
+        checkMember(document, "width", Type::FLOAT, &width);
+        checkMember(document, "height", Type::FLOAT, &height);
+
 
         // Rotation
         checkMember(document, "rotation", Type::FLOAT, &rotation);
@@ -92,7 +102,6 @@ public:
         checkMember(document, "draggable", Type::BOOL, &draggable);
         checkMember(document, "rotatable", Type::BOOL, &rotatable);
         checkMember(document, "scalable", Type::BOOL, &scalable);
-        checkMember(document, "dragging", Type::BOOL, &dragging);
 
         // Children
         if (checkMember(document, "children", Type::ARRAY))
@@ -153,10 +162,16 @@ public:
         Document::AllocatorType& allocator = doc.GetAllocator();
 
         doc.AddMember("type", rapidjson::Value("Widget", allocator), allocator);
+        doc.AddMember("id", rapidjson::Value(id.c_str(), allocator), allocator);
 
         // Position
         doc.AddMember("x", x, allocator);
         doc.AddMember("y", y, allocator);
+        doc.AddMember("z", z, allocator);
+
+        // Size
+        doc.AddMember("width", width, allocator);
+        doc.AddMember("height", height, allocator);
 
         // Rotation
         doc.AddMember("rotation", rotation, allocator);
@@ -189,7 +204,6 @@ public:
         doc.AddMember("draggable", draggable, allocator);
         doc.AddMember("rotatable", rotatable, allocator);
         doc.AddMember("scalable", scalable, allocator);
-        doc.AddMember("dragging", dragging, allocator);
 
         // Children
         rapidjson::Value childrenArray(kArrayType);

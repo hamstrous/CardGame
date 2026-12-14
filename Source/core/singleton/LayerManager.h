@@ -95,6 +95,8 @@ private:
 
     std::map<Node*, int> maxZMap;
 
+    std::map<std::string, Widget*> widgetMap;
+
     bool _enlarging            = false;
     ax::Sprite* _enlargeSprite = nullptr;
     Widget* _hoverWidget       = nullptr;

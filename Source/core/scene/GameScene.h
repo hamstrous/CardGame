@@ -46,6 +46,8 @@ public:
 
     void rapidjsonTest();
 
+    void load(std::string roomPath); // Set up room
+
 private:
     ax::EventListenerKeyboard* _keyboardListener = nullptr;
     ax::EventListenerMouse* _mouseListener       = nullptr;

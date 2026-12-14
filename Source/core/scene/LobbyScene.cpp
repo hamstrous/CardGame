@@ -305,7 +305,9 @@ bool LobbyScene::init()
             startButton->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
                 if (type == ax::ui::Widget::TouchEventType::ENDED)
                 {
-                    auto transition = TransitionFade::create(0.5f, GameScene::create(), Color3B::WHITE); 
+                    auto game       = GameScene::create();
+                    game->load(fileName);
+                    auto transition = TransitionFade::create(0.5f, game, Color3B::WHITE); 
                     _director->pushScene(transition);
                 }
             });

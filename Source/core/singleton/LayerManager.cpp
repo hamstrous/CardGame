@@ -240,21 +240,25 @@ int LayerManager::getIndexInLayer(Widget* widget)
 void LayerManager::addNodeToPileLayer(Node* widget)
 {
     _pileLayer->addChild(widget, ++maxZMap[_pileLayer]);
+    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
 }
 
 void LayerManager::addNodeToObjectLayer(Node* widget)
 {
     _objectLayer->addChild(widget, ++maxZMap[_objectLayer]);
+    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
 }
 
 void LayerManager::addNodeToCollectionLayer(Node* widget)
 {
     _collectionLayer->addChild(widget, ++maxZMap[_collectionLayer]);
+    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
 }
 
 void LayerManager::addNodeToInteractiveLayer(Node* widget)
 {
     _interactiveLayer->addChild(widget, ++maxZMap[_interactiveLayer]);
+    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
 }
 
 void LayerManager::addNodeToNonInteractiveLayer(Node* widget)

@@ -12,6 +12,9 @@
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
+
+#include "core/model/DefaultModel.h"
+#include "core/model/WidgetModel.h"
  
 USING_NS_AX_EXT;
 using namespace helper;
@@ -31,6 +34,40 @@ Widget* Widget::create()
     AX_SAFE_DELETE(widget); 
     return nullptr;
 }
+
+void Widget::constructFieldFromDocument(rapidjson::Document& doc)
+{
+    Document defaultDoc;
+    WidgetModel defaultModel, constructModel;
+    DefaultModel::getWidgetDocument(defaultDoc);
+    defaultModel.deserialize(defaultDoc);
+    constructModel.deserialize(doc);
+
+    //if (doc.HasMember("x") && doc["x"].IsFloat())
+    //{
+    //    this->setPositionX(doc["x"].GetFloat());
+    //}
+    //else
+    //{
+    //    this->setPositionX(defaultDoc["x"].GetFloat());
+    //}
+
+    //if (doc.HasMember("y") && doc["y"].IsFloat())
+    //{
+    //    this->setPositionY(doc["y"].GetFloat());
+    //}
+    //else
+    //{
+    //    this->setPositionY(defaultDoc["y"].GetFloat());
+    //}
+
+    setPosition(constructModel.x, constructModel.y);
+    setContentSize(Vec2(constructModel.width, constructModel.height));
+
+    addToLayer();
+}
+
+void Widget::constructRelationFromDocument(rapidjson::Document& doc) {}
 
 // The layer that widget get added to is deterministic
 void Widget::addToLayer()
