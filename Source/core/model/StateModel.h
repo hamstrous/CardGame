@@ -2,24 +2,52 @@
 
 #include "pch.h"
 #include "BaseModel.h"
+#include "WidgetModel.h"
 
 using namespace rapidjson;
 
 class StateModel : public BaseModel
 {
 public:
-    float x = 0.f;
-    float y = 0.f;
+    ~StateModel()
+    {
+        for (auto model : widgetModels)
+            delete model;
+    }
 
-    float rotation = 0.f;
+    std::vector<WidgetModel*> widgetModels;
 
-    void deserialize(std::string data) {
+    void deserialize(std::string data) override{
         Document document;
         document.Parse(data.c_str());
+    }
 
-        checkMember(document, "x", Type::FLOAT, static_cast<void*>(&x));
-        checkMember(document, "y", Type::FLOAT, static_cast<void*>(&y));
-        
+    void deserialize(Document& doc) override
+    {
+        if (doc.IsObject())
+        {
+            for (const auto& member : doc.GetObject())
+            {
+                AXLOGD("Key: {}", member.name.GetString());
+
+                // Access the corresponding value via member.value
+                if (member.value.IsObject())
+                {
+                    if (member.value.HasMember("type") && member.value["type"].IsString() &&
+                        member.value["type"].GetString() == "Widget")
+                    {
+                        WidgetModel* widgetModel = new WidgetModel();
+
+                        // Extract sub document to pass it to dreserialize without creating new func for Value
+                        Document sub;
+                        sub.Swap(doc[member.name]);
+
+                        widgetModel->deserialize(sub);
+                        widgetModels.push_back(widgetModel);
+                    }
+                }
+            }
+        }
     }
 
     std::string getSerializeString() override

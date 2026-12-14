@@ -13,10 +13,16 @@ public:
     std::string description;
     std::vector<WidgetModel> widgets;
 
-    virtual void deserialize(std::string data) {
-        Document doc;
-        doc.Parse(data.c_str());
+    void deserialize(std::string data) override
+    {
+        Document document;
+        document.Parse(data.c_str());
 
+        deserialize(document);
+    }
+
+    void deserialize(Document& doc) override
+    {
         if (!doc.IsObject())
             return;
         checkMember(doc, "name", Type::STRING, static_cast<void*>(&name));

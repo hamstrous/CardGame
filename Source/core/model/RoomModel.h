@@ -3,6 +3,7 @@
 #include "pch.h"
 #include "BaseModel.h"
 #include "WidgetModel.h"
+#include "StateModel.h"
 
 using namespace rapidjson;
 
@@ -12,15 +13,29 @@ public:
     std::string name;
     std::string id;
 
-    virtual void deserialize(std::string data) {
-        Document doc;
-        doc.Parse(data.c_str());
+    StateModel state;
 
+    void deserialize(std::string data) override
+    {
+        Document document;
+        document.Parse(data.c_str());
+
+        deserialize(document);
+    }
+
+    void deserialize(Document& doc) override
+    {
         if (!doc.IsObject())
             return;
         checkMember(doc, "name", Type::STRING, static_cast<void*>(&name));
         checkMember(doc, "id", Type::STRING, static_cast<void*>(&id));
-       
+
+        if (doc.HasMember("state") && doc["state"].IsObject())
+        {
+            Document sub;
+            sub.Swap(doc["state"]);
+            state.deserialize(sub);
+        }
     }
 
     std::string getSerializeString() override

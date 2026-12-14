@@ -13,10 +13,15 @@ public:
 
     float rotation = 0.f;
 
-    void deserialize(std::string data) {
+    void deserialize(std::string data) override
+    {
         Document document;
         document.Parse(data.c_str());
 
+        deserialize(document);
+    }
+
+    void deserialize(Document& document) {
         checkMember(document, "x", Type::FLOAT, static_cast<void*>(&x));
         checkMember(document, "y", Type::FLOAT, static_cast<void*>(&y));
         

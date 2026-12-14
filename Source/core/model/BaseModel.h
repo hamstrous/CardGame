@@ -2,6 +2,8 @@
 
 #include "pch.h"
 
+#undef GetObject  // axmol has it GetObject
+
 using namespace rapidjson;
 
 class BaseModel
@@ -76,6 +78,8 @@ public:
         return hasCorrectType;  
     }
     virtual void deserialize(std::string data) = 0;
+    virtual void deserialize(Document& document) = 0;
+
     virtual std::string getSerializeString() {
         auto doc = getParsedDocument();
 

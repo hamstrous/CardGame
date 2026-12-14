@@ -8,6 +8,8 @@ using namespace rapidjson;
 class WidgetModel : public BaseModel
 {
 public:
+    std::string type = "Widget";
+
     float x = 0.f;
     float y = 0.f;
 
@@ -34,11 +36,16 @@ public:
     std::string holderParent;
     std::string pileParent;
 
-
-    void deserialize(std::string data) override
-    {
+    void deserialize(std::string data) override {
         Document document;
         document.Parse(data.c_str());
+
+        deserialize(document);
+    }
+
+    void deserialize(Document& document) override
+    {
+        
 
         // Position
         checkMember(document, "x", Type::FLOAT, &x);
@@ -145,6 +152,8 @@ public:
         Document doc                       = BaseModel::getParsedDocument();
         Document::AllocatorType& allocator = doc.GetAllocator();
 
+        doc.AddMember("type", rapidjson::Value("Widget", allocator), allocator);
+
         // Position
         doc.AddMember("x", x, allocator);
         doc.AddMember("y", y, allocator);
@@ -191,8 +200,8 @@ public:
         doc.AddMember("children", childrenArray, allocator);
 
         // Parents
-        doc.AddMember("holderParent", rapidjson::Value(holderParent.c_str(), allocator), allocator);
         doc.AddMember("pileParent", rapidjson::Value(pileParent.c_str(), allocator), allocator);
+        doc.AddMember("holderParent", rapidjson::Value(holderParent.c_str(), allocator), allocator);
 
         return doc;
     }

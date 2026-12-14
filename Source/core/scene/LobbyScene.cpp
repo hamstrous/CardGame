@@ -24,6 +24,8 @@
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
 
+#include "core/model/BaseModel.h"
+#include "core/model/RoomModel.h"
 #include "core/model/GameModel.h"
 
 #include "core/Model/WidgetModel.h"
@@ -51,6 +53,9 @@ bool LobbyScene::init()
     {
         return false;
     }
+
+    WidgetModel model;
+    model.getParsedDocument();
 
     visibleSize = _director->getVisibleSize();
     origin      = _director->getVisibleOrigin();
@@ -158,13 +163,34 @@ bool LobbyScene::init()
         {
             auto fileContent = _fileUtils->getStringFromFile(fileName);
 
-            // An option consist of image of the game or room, the name and background
-            // Will be improved in the future
+            // An option pop up consist of image of the game or room, the name and background
+
+            // Extract and load data store on user machine
+            BaseModel* model = nullptr;
+
+            if (str == "rooms")
+                model = new RoomModel();
+            else
+                model = new GameModel();
+
+            model->deserialize(fileContent);
+
+            std::string name;
+            std::string description;
+
+            if (auto* room = dynamic_cast<RoomModel*>(model))
+                name = room->name;
+            else if (auto* game = dynamic_cast<GameModel*>(model))
+            {
+                name = game->name;
+                description = game->description;
+            }
+
+            auto text = Text::create(name, "fonts/Kenney Future.ttf", 40);
+
+            delete model;
 
             // Text
-            GameModel model;
-            model.deserialize(fileContent);
-            auto text = Text::create(model.name, "fonts/Kenney Future.ttf", 40);
             text->setTextColor(Color4B::RED);
             text->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
             text->setTextVerticalAlignment(TextVAlignment::CENTER);
@@ -203,7 +229,7 @@ bool LobbyScene::init()
             defaultMap[RichText::KEY_FONT_SIZE]          = 20.0f;
             defaultMap[RichText::KEY_FONT_COLOR_STRING]  = "#000000";
 
-            auto richDescription                         = RichText::createWithXML(model.description, defaultMap);
+            auto richDescription                         = RichText::createWithXML(description, defaultMap);
             richDescription->ignoreContentAdaptWithSize(false);
             richDescription->setLayoutParameter(descriptionParameter);
             richDescription->setContentSize(Size(descriptionSize.width - margin, 0));
