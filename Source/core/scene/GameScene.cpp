@@ -104,10 +104,10 @@ bool GameScene::init()
     }
 
     //
-    // Holder* holder = Holder::create();
-    // holder->setContentSize(Size(200, 100));
-    // holder->setPosition(visibleSize - Vec2(300, 300));
-    //_layerManager->addNodeToNonInteractiveLayer(holder);
+     Holder* holder = Holder::create();
+     holder->setContentSize(Size(200, 100));
+     holder->setPosition(visibleSize - Vec2(300, 300));
+    _layerManager->addNodeToNonInteractiveLayer(holder);
 
     // Holder* holder2 = Holder::create();
     // holder2->setContentSize(Size(200, 100));

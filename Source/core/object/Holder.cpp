@@ -250,8 +250,18 @@ void Holder::reorderChildren()
     int maxOrder = layerManager->getObjectLayerCount();
     int minOrder = maxOrder - _children.size() - _hoverOnWidgets.size();
     Vec2 absoluteSpreadDirection = getAbsoluteSpreadDirection();
-    layerManager->moveWidgetsToFront(_children);
-    layerManager->moveWidgetsToFront(_hoverOnWidgets);
+
+    // Move all to front for easy positioning
+    layerManager->bringWidgetsToFront(_children);
+    layerManager->bringWidgetsToFront(_hoverOnWidgets);
+
+    // Get all order ascending for easy swap after getting hover on widget index
+    std::vector<int> orderList;
+    for (auto child : _children)
+        orderList.push_back(child->getLocalZOrder());
+    for (auto widget: _hoverOnWidgets)
+        orderList.push_back(widget->getLocalZOrder());
+    sort(orderList.begin(), orderList.end());
 
     sort(_children.begin(), _children.end(),
          [](Widget* a, Widget* b) { return a->getLocalZOrder() < b->getLocalZOrder(); });
@@ -303,10 +313,9 @@ void Holder::reorderChildren()
         } while (currentDistance >= nextDistance); // equal sign to force final index for pile case so widget on top
         hoverWidgetOrder.push_back(minOrder + currentIndex);
         _currentChildrenIndex[widget] = currentIndex; // It shadow index also for when it dropped
-        widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
+        //widget->setLocalZOrder(minOrder + currentIndex); // Set z order to display
         maxIndex++;
     }
-
 
     int hoverWidgetIndex = 0;
     int childrenIndex    = 0;
@@ -320,7 +329,7 @@ void Holder::reorderChildren()
         {
             _previousChildrenIndex[currentChildren] = _currentChildrenIndex[currentChildren];
             _currentChildrenIndex[currentChildren]  = currentOrder - minOrder;
-            currentChildren->setLocalZOrder(currentOrder);
+            //currentChildren->setLocalZOrder(currentOrder);
             childrenIndex++;
         }
         else
@@ -330,10 +339,17 @@ void Holder::reorderChildren()
         currentOrder++;
     }
 
+    // Every child and hover widget have it index
+    // Set new order
+    for (auto& [child, index] : _currentChildrenIndex)
+    {
+        child->setLocalZOrder(orderList[index]);
+    }
+
     // Set shadow position
     for (auto& [widget, shadow] : _shadowList)
     {
-        int snapIndex = widget->getLocalZOrder() - minOrder;
+        int snapIndex       = _currentChildrenIndex[widget];
         Vec2 shadowPosition = getShadowSnapPositionFromIndex(widget, snapIndex);
         widget->setShadowTransform(shadowPosition, childrenRotation(widget));
     }
