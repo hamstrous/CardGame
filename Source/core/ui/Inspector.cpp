@@ -441,10 +441,10 @@ void editor::Inspector::drawGui() {
     ImGui::SetNextWindowSize(ImVec2(520, 600), ImGuiCond_FirstUseEver);
     ImGui::Begin("editor::Inspector", NULL, ImGuiWindowFlags_AlwaysAutoResize);
 
-    InputManager* InputManager = InputManager::getInstance();
-    if (InputManager)
+    InputManager* inputManager = InputManager::getInstance();
+    if (inputManager)
     {
-        auto& selectedWidgets = InputManager->getSelectedWidgets();
+        auto& selectedWidgets = inputManager->getSelectedWidgets();
         vector<InspectorData> inspectorDataList;
 
         for (auto widget : selectedWidgets)

@@ -35,6 +35,9 @@ public:
     void onEnter() override;
     void onExit() override;
 
+    void onEnterTransitionDidFinish() override;
+    void onExitTransitionDidStart() override;
+
 private:
     ax::EventListenerKeyboard* _keyboardListener = nullptr;
     ax::EventListenerMouse* _mouseListener       = nullptr;

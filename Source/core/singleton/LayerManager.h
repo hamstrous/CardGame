@@ -8,7 +8,8 @@ class EventListenerMode;
 class EventMode;
 // This class organize the order each widget appear on screen
 // object -> collection -> interactive -> non interactive
-// Ensure the order of each widget is from 0 to count, with no gap or duplicate
+// For move operation, the z order will be swap
+// For move a single or multiple widgets to front when click normally use max z
 
 class LayerManager : public ax::Node
 {
@@ -34,6 +35,11 @@ public:
     ax::Vector<Node*>& getObjectLayerNode() const;
     int getObjectLayerCount() const;
 
+    ax::Vector<Node*>& getWidgetLayerChildren(Widget* widget) const;
+    int getWidgetLayerChildrenCount(Widget* widget) const;
+
+    int getIndexInLayer(Widget* widget);
+
     void addNodeToPileLayer(Node* widget);
     void addNodeToObjectLayer(Node* widget);
     void addNodeToCollectionLayer(Node* widget);
@@ -48,6 +54,9 @@ public:
     void removeWidgetFromAllLayers(Widget* widget);
     
     bool isWidgetInLayer(Widget* widget);
+
+    void bringWidgetToFront(Widget* widget);
+    void bringWidgetsToFront(ax::Vector<Widget*> widgets);
 
     void moveWidgetToFront(Widget* widget);
     void moveWidgetToBack(Widget* widget);
@@ -83,6 +92,8 @@ private:
     ax::Node* _interactiveLayer    = nullptr;
     ax::Node* _nonInteractiveLayer = nullptr;
     ax::Node* _pileLayer           = nullptr; // For storing temporary pile
+
+    std::map<Node*, int> maxZMap;
 
     bool _enlarging            = false;
     ax::Sprite* _enlargeSprite = nullptr;

@@ -399,12 +399,9 @@ void InputManager::startDragging() {
         }
     }
 
-    for (auto widget : _draggingWidgets)
-    {
-        if (_dragMoveWidgetsToFront)
-            _layerManager->moveWidgetToFront(widget);
-    }
-    
+    if (_dragMoveWidgetsToFront)
+        _layerManager->bringWidgetsToFront(_draggingWidgets);
+
     // Mark widget and pile is being drag
     for (auto widget : _draggingWidgets)
     {

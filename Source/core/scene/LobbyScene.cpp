@@ -376,6 +376,7 @@ LobbyScene::LobbyScene() {}
 
 LobbyScene::~LobbyScene()
 {
+    ax::extension::Inspector::getInstance()->close();
 }
 
 void LobbyScene::onEnter() {
@@ -392,5 +393,14 @@ void LobbyScene::onEnter() {
 void LobbyScene::onExit()
 {
     Scene::onExit();
+}
+
+void LobbyScene::onEnterTransitionDidFinish() {
+    Scene::onEnterTransitionDidFinish();
+}
+
+void LobbyScene::onExitTransitionDidStart()
+{
+    Scene::onExitTransitionDidStart();
     ax::extension::Inspector::getInstance()->close();
 }

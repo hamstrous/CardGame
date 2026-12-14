@@ -4,6 +4,7 @@
 #include "core/const/GameConstants.h"
 
 class LayerManager;
+class ModeManager;
 class GuiManager;
 class InputManager;
 class Inspector;
@@ -38,6 +39,9 @@ public:
     void onEnter() override;
     void onExit() override;
 
+    void onEnterTransitionDidFinish() override;
+    void onExitTransitionDidStart() override;
+
     void onImGuiDraw();
 
     void rapidjsonTest();
@@ -55,6 +59,7 @@ private:
     GuiManager* _guiManager     = nullptr;
     InputManager* _inputManager = nullptr;
     LayerManager* _layerManager = nullptr;
+    ModeManager* _modeManager = nullptr;
 
     ax::extension::ImGuiPresenter* _imGui = nullptr;
 
