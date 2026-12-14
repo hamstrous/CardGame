@@ -13,19 +13,102 @@ public:
 
     float rotation = 0.f;
 
-    void deserialize(std::string data) {
+    std::vector<std::string> faceImageLinkList;
+    int activeFace = 0;
+    int faceCycle  = 0;  // 1: forward, -1: backward, 0: random
+    int faceCount  = 0;
+
+    int enlargeRatio = 1;
+
+    std::set<int> _allowedRotation;
+
+    // Click & Drag
+    bool clickable = true;
+    bool draggable = true;
+    bool rotatable = true;
+    bool scalable  = true;
+    bool dragging = false;
+
+    std::vector<std::string> children;
+
+    std::string holderParent;
+    std::string pileParent;
+
+
+    void deserialize(std::string data) override
+    {
         Document document;
         document.Parse(data.c_str());
 
-        checkMember(document, "x", Type::FLOAT, static_cast<void*>(&x));
-        checkMember(document, "y", Type::FLOAT, static_cast<void*>(&y));
-        
+        // Position
+        checkMember(document, "x", Type::FLOAT, &x);
+        checkMember(document, "y", Type::FLOAT, &y);
+
+        // Rotation
+        checkMember(document, "rotation", Type::FLOAT, &rotation);
+
+        // Face
+        if (checkMember(document, "faceImageLinkList", Type::ARRAY))
+        {
+            const auto& arr = document["faceImageLinkList"];
+            faceImageLinkList.clear();
+
+            for (const auto& item : arr.GetArray())
+            {
+                if (item.IsString())
+                    faceImageLinkList.emplace_back(item.GetString());
+            }
+        }
+
+        checkMember(document, "activeFace", Type::INT, &activeFace);
+        checkMember(document, "faceCycle", Type::INT, &faceCycle);
+        checkMember(document, "faceCount", Type::INT, &faceCount);
+
+        // Scale
+        checkMember(document, "enlargeRatio", Type::INT, &enlargeRatio);
+
+        // Allowed rotation
+        if (checkMember(document, "allowedRotation", Type::ARRAY))
+        {
+            const auto& arr = document["allowedRotation"];
+            _allowedRotation.clear();
+
+            for (const auto& item : arr.GetArray())
+            {
+                if (item.IsInt())
+                    _allowedRotation.insert(item.GetInt());
+            }
+        }
+
+        // Click & Drag
+        checkMember(document, "clickable", Type::BOOL, &clickable);
+        checkMember(document, "draggable", Type::BOOL, &draggable);
+        checkMember(document, "rotatable", Type::BOOL, &rotatable);
+        checkMember(document, "scalable", Type::BOOL, &scalable);
+        checkMember(document, "dragging", Type::BOOL, &dragging);
+
+        // Children
+        if (checkMember(document, "children", Type::ARRAY))
+        {
+            const auto& arr = document["children"];
+            children.clear();
+
+            for (const auto& item : arr.GetArray())
+            {
+                if (item.IsString())
+                    children.emplace_back(item.GetString());
+            }
+        }
+
+        // Parents
+        checkMember(document, "holderParent", Type::STRING, &holderParent);
+        checkMember(document, "pileParent", Type::STRING, &pileParent);
     }
-    std::string serialize() {
-        Document doc(kObjectType);
-        Document::AllocatorType& allocator = doc.GetAllocator();
-        doc.AddMember("x", x, allocator);
-        doc.AddMember("y", y, allocator);
+
+    std::string getSerializeString() override
+    {
+        Document doc = getParsedDocument();
+        
 
         //doc.AddMember("name", "Alice", allocator);
         //doc.AddMember("age", 28, allocator);
@@ -55,5 +138,62 @@ public:
         doc.Accept(writer);
 
         return buffer.GetString();
+    }
+
+    Document getParsedDocument() override
+    {
+        Document doc                       = BaseModel::getParsedDocument();
+        Document::AllocatorType& allocator = doc.GetAllocator();
+
+        // Position
+        doc.AddMember("x", x, allocator);
+        doc.AddMember("y", y, allocator);
+
+        // Rotation
+        doc.AddMember("rotation", rotation, allocator);
+
+        // Face
+        rapidjson::Value faceImageArray(kArrayType);
+        for (const auto& link : faceImageLinkList)
+        {
+            faceImageArray.PushBack(rapidjson::Value(link.c_str(), allocator), allocator);
+        }
+        doc.AddMember("faceImageLinkList", faceImageArray, allocator);
+
+        doc.AddMember("activeFace", activeFace, allocator);
+        doc.AddMember("faceCycle", faceCycle, allocator);
+        doc.AddMember("faceCount", faceCount, allocator);
+
+        // Scale
+        doc.AddMember("enlargeRatio", enlargeRatio, allocator);
+
+        // Allowed rotation
+        rapidjson::Value allowedRotationArray(kArrayType);
+        for (const auto& angle : _allowedRotation)
+        {
+            allowedRotationArray.PushBack(angle, allocator);
+        }
+        doc.AddMember("allowedRotation", allowedRotationArray, allocator);
+
+        // Click & Drag
+        doc.AddMember("clickable", clickable, allocator);
+        doc.AddMember("draggable", draggable, allocator);
+        doc.AddMember("rotatable", rotatable, allocator);
+        doc.AddMember("scalable", scalable, allocator);
+        doc.AddMember("dragging", dragging, allocator);
+
+        // Children
+        rapidjson::Value childrenArray(kArrayType);
+        for (const auto& child : children)
+        {
+            childrenArray.PushBack(rapidjson::Value(child.c_str(), allocator), allocator);
+        }
+        doc.AddMember("children", childrenArray, allocator);
+
+        // Parents
+        doc.AddMember("holderParent", rapidjson::Value(holderParent.c_str(), allocator), allocator);
+        doc.AddMember("pileParent", rapidjson::Value(pileParent.c_str(), allocator), allocator);
+
+        return doc;
     }
 };

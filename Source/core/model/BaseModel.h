@@ -76,5 +76,19 @@ public:
         return hasCorrectType;  
     }
     virtual void deserialize(std::string data) = 0;
-    virtual std::string serialize()            = 0;
+    virtual std::string getSerializeString() {
+        auto doc = getParsedDocument();
+
+        StringBuffer buffer;
+        Writer<StringBuffer> writer(buffer);
+        doc.Accept(writer);
+
+        return buffer.GetString();
+    }
+
+    virtual Document getParsedDocument()
+    {
+        Document doc(kObjectType);  // empty object
+        return doc;
+    }
 };

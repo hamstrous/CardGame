@@ -23,9 +23,22 @@ public:
        
     }
 
-    virtual std::string serialize()
+    std::string getSerializeString() override
     {
+        auto doc = getParsedDocument();
 
-        return std::string();
+        StringBuffer buffer;
+        Writer<StringBuffer> writer(buffer);
+        doc.Accept(writer);
+
+        return buffer.GetString();
+    }
+
+    Document getParsedDocument() override
+    {
+        Document doc                       = BaseModel::getParsedDocument();
+        Document::AllocatorType& allocator = doc.GetAllocator();
+
+        return doc;
     }
 };
