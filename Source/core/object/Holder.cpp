@@ -38,7 +38,7 @@ Holder* Holder::create()
 // The layer that holder get added to is deterministic
 void Holder::addToLayer()
 {
-    layerManager->addNodeToNonInteractiveLayer(this);
+    _layerManager->addWidgetToNonInteractiveLayer(this);
 }
 
 bool Holder::init()
@@ -141,7 +141,7 @@ void Holder::widgetInteraction() {
     int currentLowestStopHoverAndLeaveZOrder = std::numeric_limits<int>::max();
     int currentLowestChildrenZOrder = std::numeric_limits<int>::max();
 
-    auto& objectLayerNodes = layerManager->getObjectLayerNode();
+    auto& objectLayerNodes = _layerManager->getObjectLayerNode();
     for (auto node : objectLayerNodes)
     {
         auto widget = static_cast<Widget*>(node);
@@ -215,7 +215,7 @@ void Holder::widgetInteraction() {
     }
 
     // bring all stop hover widget that leave holder to behind the children
-    layerManager->moveWidgetsByOffset(stopHoverAndLeaveList, currentLowestStopHoverAndLeaveZOrder - currentLowestChildrenZOrder);
+    _layerManager->moveWidgetsByOffset(stopHoverAndLeaveList, currentLowestStopHoverAndLeaveZOrder - currentLowestChildrenZOrder);
 
     for (auto widget : _layingOnWidgets)
     {
@@ -247,13 +247,13 @@ void Holder::reorderChildren()
 {
     // Order refer to the actual z on layer, index refer to the snap position index on holder
 
-    int maxOrder = layerManager->getObjectLayerCount();
+    int maxOrder = _layerManager->getObjectLayerCount();
     int minOrder = maxOrder - _children.size() - _hoverOnWidgets.size();
     Vec2 absoluteSpreadDirection = getAbsoluteSpreadDirection();
 
     // Move all to front for easy positioning
-    layerManager->bringWidgetsToFront(_children);
-    layerManager->bringWidgetsToFront(_hoverOnWidgets);
+    _layerManager->bringWidgetsToFront(_children);
+    _layerManager->bringWidgetsToFront(_hoverOnWidgets);
 
     // Get all order ascending for easy swap after getting hover on widget index
     std::vector<int> orderList;
@@ -460,5 +460,5 @@ float Holder::childrenRotation(Widget* widget)
 
 int Holder::getMinOrder()
 {
-    return layerManager->getObjectLayerCount() - _children.size() - _hoverOnWidgets.size();
+    return _layerManager->getObjectLayerCount() - _children.size() - _hoverOnWidgets.size();
 }

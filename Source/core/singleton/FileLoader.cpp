@@ -3,6 +3,8 @@
 
 #include "core/object/Widget.h"
 
+#include "LayerManager.h"
+
 using namespace rapidjson;
 using namespace ax;
 using namespace std;
@@ -53,4 +55,35 @@ void FileLoader::loadRoom(std::string roomPath)
     }
 
     // Set relation (parent)
+}
+
+void FileLoader::saveRoom(std::string roomPath)
+{
+    auto fileUtil = FileUtils::getInstance();
+    // AXASSERT(fileUtil->isFileExist(_roomPath), "Room file does not exist");
+
+    auto fileContent = fileUtil->getStringFromFile(roomPath);
+
+    Document doc;
+    doc.Parse(fileContent.c_str());
+
+    Document stateDoc = LayerManager::getInstance()->getStateDocument();
+
+    rapidjson::Value stateValue;
+    stateValue.Swap(stateDoc);
+
+    if (doc.HasMember("state"))
+    {
+        doc["state"].Swap(stateValue);
+    }
+    else
+    {
+        doc.AddMember("state", stateValue, doc.GetAllocator());
+    }
+
+    StringBuffer buffer;
+    PrettyWriter<StringBuffer> writer(buffer);
+    doc.Accept(writer);
+
+    fileUtil->writeStringToFile(buffer.GetString(), roomPath);
 }

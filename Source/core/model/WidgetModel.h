@@ -23,11 +23,10 @@ public:
     std::vector<std::string> faceImageLinkList;
     int activeFace = 0;
     int faceCycle  = 0;  // 1: forward, -1: backward, 0: random
-    int faceCount  = 0;
 
     int enlargeRatio = 1;
 
-    std::set<int> _allowedRotation;
+    std::set<int> allowedRotation;
 
     // Click & Drag
     bool clickable = true;
@@ -79,7 +78,6 @@ public:
 
         checkMember(document, "activeFace", Type::INT, &activeFace);
         checkMember(document, "faceCycle", Type::INT, &faceCycle);
-        checkMember(document, "faceCount", Type::INT, &faceCount);
 
         // Scale
         checkMember(document, "enlargeRatio", Type::INT, &enlargeRatio);
@@ -88,12 +86,12 @@ public:
         if (checkMember(document, "allowedRotation", Type::ARRAY))
         {
             const auto& arr = document["allowedRotation"];
-            _allowedRotation.clear();
+            allowedRotation.clear();
 
             for (const auto& item : arr.GetArray())
             {
                 if (item.IsInt())
-                    _allowedRotation.insert(item.GetInt());
+                    allowedRotation.insert(item.GetInt());
             }
         }
 
@@ -125,30 +123,6 @@ public:
     {
         Document doc = getParsedDocument();
         
-
-        //doc.AddMember("name", "Alice", allocator);
-        //doc.AddMember("age", 28, allocator);
-        //doc.AddMember("is_active", true, allocator);
-
-        //// 3. Create a dynamic string Value (copies the string into the allocator)
-        //std::string role = "Developer";
-        //Value roleVal;
-        //roleVal.SetString(role.c_str(), static_cast<SizeType>(role.length()), allocator);
-        //doc.AddMember("role", roleVal, allocator);
-
-        //// 4. Create and populate a JSON Array
-        //Value skills(kArrayType);
-        //skills.PushBack("C++", allocator);
-        //skills.PushBack("Python", allocator);
-        //doc.AddMember("skills", skills, allocator);
-
-        //// 5. Create and populate a nested JSON Object
-        //Value address(kObjectType);
-        //address.AddMember("city", "Ho Chi Minh City", allocator);
-        //address.AddMember("zip", 70000, allocator);
-        //doc.AddMember("address", address, allocator);
-
-        // 6. Convert the Document to a JSON string to verify
         StringBuffer buffer;
         Writer<StringBuffer> writer(buffer);
         doc.Accept(writer);
@@ -156,67 +130,67 @@ public:
         return buffer.GetString();
     }
 
-    Document getParsedDocument() override
+    rapidjson::Value getValue(rapidjson::Document::AllocatorType& alloc) const override
     {
-        Document doc                       = BaseModel::getParsedDocument();
-        Document::AllocatorType& allocator = doc.GetAllocator();
+        rapidjson::Value obj = BaseModel::getValue(alloc);
 
-        doc.AddMember("type", rapidjson::Value("Widget", allocator), allocator);
-        doc.AddMember("id", rapidjson::Value(id.c_str(), allocator), allocator);
+        obj.AddMember("type", rapidjson::Value("widget", alloc), alloc);
+        obj.AddMember("id", rapidjson::Value(id.c_str(), alloc), alloc);
 
         // Position
-        doc.AddMember("x", x, allocator);
-        doc.AddMember("y", y, allocator);
-        doc.AddMember("z", z, allocator);
+        obj.AddMember("x", x, alloc);
+        obj.AddMember("y", y, alloc);
+        obj.AddMember("z", z, alloc);
 
         // Size
-        doc.AddMember("width", width, allocator);
-        doc.AddMember("height", height, allocator);
+        obj.AddMember("width", width, alloc);
+        obj.AddMember("height", height, alloc);
 
         // Rotation
-        doc.AddMember("rotation", rotation, allocator);
+        obj.AddMember("rotation", rotation, alloc);
 
         // Face
         rapidjson::Value faceImageArray(kArrayType);
         for (const auto& link : faceImageLinkList)
         {
-            faceImageArray.PushBack(rapidjson::Value(link.c_str(), allocator), allocator);
+            faceImageArray.PushBack(rapidjson::Value(link.c_str(), alloc), alloc);
         }
-        doc.AddMember("faceImageLinkList", faceImageArray, allocator);
+        obj.AddMember("faceImageLinkList", faceImageArray, alloc);
 
-        doc.AddMember("activeFace", activeFace, allocator);
-        doc.AddMember("faceCycle", faceCycle, allocator);
-        doc.AddMember("faceCount", faceCount, allocator);
+        obj.AddMember("activeFace", activeFace, alloc);
+        obj.AddMember("faceCycle", faceCycle, alloc);
 
         // Scale
-        doc.AddMember("enlargeRatio", enlargeRatio, allocator);
+        obj.AddMember("enlargeRatio", enlargeRatio, alloc);
 
         // Allowed rotation
         rapidjson::Value allowedRotationArray(kArrayType);
-        for (const auto& angle : _allowedRotation)
+        for (const auto& angle : allowedRotation)
         {
-            allowedRotationArray.PushBack(angle, allocator);
+            allowedRotationArray.PushBack(angle, alloc);
         }
-        doc.AddMember("allowedRotation", allowedRotationArray, allocator);
+        obj.AddMember("allowedRotation", allowedRotationArray, alloc);
 
         // Click & Drag
-        doc.AddMember("clickable", clickable, allocator);
-        doc.AddMember("draggable", draggable, allocator);
-        doc.AddMember("rotatable", rotatable, allocator);
-        doc.AddMember("scalable", scalable, allocator);
+        obj.AddMember("clickable", clickable, alloc);
+        obj.AddMember("draggable", draggable, alloc);
+        obj.AddMember("rotatable", rotatable, alloc);
+        obj.AddMember("scalable", scalable, alloc);
 
         // Children
         rapidjson::Value childrenArray(kArrayType);
         for (const auto& child : children)
         {
-            childrenArray.PushBack(rapidjson::Value(child.c_str(), allocator), allocator);
+            childrenArray.PushBack(rapidjson::Value(child.c_str(), alloc), alloc);
         }
-        doc.AddMember("children", childrenArray, allocator);
+        obj.AddMember("children", childrenArray, alloc);
 
         // Parents
-        doc.AddMember("pileParent", rapidjson::Value(pileParent.c_str(), allocator), allocator);
-        doc.AddMember("holderParent", rapidjson::Value(holderParent.c_str(), allocator), allocator);
+        obj.AddMember("pileParent", rapidjson::Value(pileParent.c_str(), alloc), alloc);
+        obj.AddMember("holderParent", rapidjson::Value(holderParent.c_str(), alloc), alloc);
 
-        return doc;
+
+        return obj;
     }
+
 };

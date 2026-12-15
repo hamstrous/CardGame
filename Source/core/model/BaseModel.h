@@ -89,10 +89,18 @@ public:
 
         return buffer.GetString();
     }
-
-    virtual Document getParsedDocument()
+    // BaseModel.cpp
+    virtual rapidjson::Value getValue(rapidjson::Document::AllocatorType& alloc) const
     {
-        Document doc(kObjectType);  // empty object
+        rapidjson::Value obj(rapidjson::kObjectType);
+        return obj;
+    }
+
+    virtual rapidjson::Document getParsedDocument() const
+    {
+        rapidjson::Document doc;
+        rapidjson::Value v = getValue(doc.GetAllocator());  // virtual, so subclasses are included
+        static_cast<rapidjson::Value&>(doc).Swap(v);    
         return doc;
     }
 };

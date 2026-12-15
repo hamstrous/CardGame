@@ -49,7 +49,7 @@ public:
         return buffer.GetString();
     }
 
-    Document getParsedDocument() override
+    Document getParsedDocument() const override
     {
         Document doc                       = BaseModel::getParsedDocument();
         Document::AllocatorType& allocator = doc.GetAllocator();

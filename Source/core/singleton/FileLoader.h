@@ -12,6 +12,8 @@ public:
     static void destroyInstance();
 
     void loadRoom(std::string roomPath);
+    void saveRoom(std::string roomPath);
+
 private:
     static FileLoader* _instance;
 };

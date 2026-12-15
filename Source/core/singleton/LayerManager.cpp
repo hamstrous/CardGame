@@ -237,31 +237,31 @@ int LayerManager::getIndexInLayer(Widget* widget)
     return getWidgetLayerChildren(widget).getIndex(widget);
 }
 
-void LayerManager::addNodeToPileLayer(Node* widget)
+void LayerManager::addWidgetToPileLayer(Widget* widget)
 {
     _pileLayer->addChild(widget, ++maxZMap[_pileLayer]);
-    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
+    widgetMap[widget->getId()] = widget;
 }
 
-void LayerManager::addNodeToObjectLayer(Node* widget)
+void LayerManager::addWidgetToObjectLayer(Widget* widget)
 {
     _objectLayer->addChild(widget, ++maxZMap[_objectLayer]);
-    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
+    widgetMap[widget->getId()] = widget;
 }
 
-void LayerManager::addNodeToCollectionLayer(Node* widget)
+void LayerManager::addWidgetToCollectionLayer(Widget* widget)
 {
     _collectionLayer->addChild(widget, ++maxZMap[_collectionLayer]);
-    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
+    widgetMap[widget->getId()] = widget;
 }
 
-void LayerManager::addNodeToInteractiveLayer(Node* widget)
+void LayerManager::addWidgetToInteractiveLayer(Widget* widget)
 {
     _interactiveLayer->addChild(widget, ++maxZMap[_interactiveLayer]);
-    widgetMap[dynamic_cast<Widget*>(widget)->getId()];
+    widgetMap[widget->getId()] = widget;
 }
 
-void LayerManager::addNodeToNonInteractiveLayer(Node* widget)
+void LayerManager::addWidgetToNonInteractiveLayer(Widget* widget)
 {
     _nonInteractiveLayer->addChild(widget, ++maxZMap[_nonInteractiveLayer]);
 }
@@ -559,4 +559,43 @@ Holder* LayerManager::findHoveredOnHolder(Widget* widget)
         }
     }
     return bestFitHolder;
+}
+
+Widget* LayerManager::getWidgetFromID(std::string id)
+{
+    if (widgetMap.contains(id))
+    {
+        return widgetMap[id];
+    }
+    return nullptr;
+}
+
+rapidjson::Document LayerManager::getStateDocument()
+{
+    Document doc;
+    doc.SetObject();
+    auto& alloc = doc.GetAllocator();
+
+    //for (auto layer : _layerList)
+    //{
+    for (auto node : _objectLayer->getChildren())
+        {
+            auto widget = dynamic_cast<Widget*>(node);
+            if (!widget)
+                continue;
+
+            auto widgetValue = widget->getValue(alloc);
+            AXLOGD("{}", widget->getJsonString());
+
+            //value.CopyFrom(widgetDoc, alloc);
+
+            doc.AddMember(rapidjson::Value(widget->getId().c_str(), alloc), widgetValue, alloc);
+        }
+    //}
+        StringBuffer buffer;
+        PrettyWriter<StringBuffer> writer(buffer);
+        doc.Accept(writer);
+
+    AXLOGD("{}", buffer.GetString());
+    return doc;
 }

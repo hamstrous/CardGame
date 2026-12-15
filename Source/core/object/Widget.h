@@ -4,6 +4,7 @@
 
 #include "core/ui/data/InspectorData.h"
 #include "core/ui/data/ContextMenuData.h"
+#include "core/model/WidgetModel.h"
  
 class Holder;
 class Pile;
@@ -31,8 +32,14 @@ public:
     // Factory method
     static Widget* create();
 
-    void constructFieldFromDocument(rapidjson::Document& doc);
-    void constructRelationFromDocument(rapidjson::Document& doc);
+    WidgetModel getLoadedModel();
+
+    virtual void constructFieldFromDocument(rapidjson::Document& doc);
+    virtual void constructRelationFromDocument(rapidjson::Document& doc);
+
+    virtual rapidjson::Document getDocument();
+    virtual rapidjson::Value getValue(Document::AllocatorType& alloc);
+    virtual std::string getJsonString();
 
     void updateFromDelta(rapidjson::Document& doc);
 
@@ -95,9 +102,9 @@ public:
 
     int getCount() const { return _count; }
 
-    virtual std::string getId() const { return getType() + "_" + std::to_string(_id); }
+    virtual std::string getId() const { return _id; }
 
-    virtual std::string getType() const { return "Widget"; }
+    virtual std::string getType() const { return "widget"; }
 
     ax::Rect getWorldBoundingBox() const {
         // Axmol v3 has this
@@ -174,8 +181,8 @@ public:
     void show();
 
 protected:
-    InputManager* inputManager;
-    LayerManager* layerManager;
+    InputManager* _inputManager;
+    LayerManager* _layerManager;
     
     BorderPosition isPointOnBorder(const ax::Vec2& point, float threshold = 10.f) const;
     bool isPointOnRotatableCircle(const ax::Vec2& point, float threshold = 10.f) const;
@@ -192,7 +199,7 @@ protected:
     ax::Vec2 getBorderPoint(BorderPosition position, float offset = 0.f) const;
 
     static int _count;
-    int _id;
+    std::string _id;
 
     ax::EventListenerMouse* _mouseListener;
 

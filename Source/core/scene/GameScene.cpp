@@ -175,6 +175,9 @@ void GameScene::onExit()
 {
     Scene::onExit();
     ImGuiPresenter::getInstance()->removeRenderLoop("#im01");
+
+    auto loader = FileLoader::getInstance();
+    loader->saveRoom(_roomPath);
 }
 
 void GameScene::onEnterTransitionDidFinish()
@@ -206,6 +209,6 @@ void GameScene::onImGuiDraw()
 void GameScene::load(std::string roomPath)
 {
     auto loader = FileLoader::getInstance();
-
+    _roomPath   = roomPath;
     loader->loadRoom(roomPath);
 }

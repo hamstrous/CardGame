@@ -55,7 +55,7 @@ Pile* Pile::newPile(const ax::Vector<Widget*>& widgets)
 // The layer that pile get added to is deterministic
 void Pile::addToLayer()
 {
-    LayerManager::getInstance()->addNodeToPileLayer(this);
+    LayerManager::getInstance()->addWidgetToPileLayer(this);
 }
 
 bool Pile::init()

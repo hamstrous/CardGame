@@ -35,44 +35,119 @@ Widget* Widget::create()
     return nullptr;
 }
 
+WidgetModel Widget::getLoadedModel()
+{
+    WidgetModel constructModel;
+
+    constructModel.id = getId();
+
+    // Transform
+    constructModel.x            = _position.x;
+    constructModel.y            = _position.y;
+    constructModel.z            = _localZOrder;
+    constructModel.width        = _contentSize.width;
+    constructModel.height       = _contentSize.height;
+    constructModel.rotation     = _rotationX;
+    constructModel.enlargeRatio = _enlargeRatio;
+
+    // Face
+    constructModel.faceImageLinkList = _faceImageLinkList;
+    constructModel.activeFace        = _activeFace;
+    constructModel.faceCycle         = _faceCycle;
+
+    // Rotation
+    constructModel.allowedRotation = _allowedRotation;
+
+    // Click & Drag
+    constructModel.clickable = _clickable;
+    constructModel.draggable = _draggable;
+    constructModel.rotatable = _rotatable;
+    constructModel.scalable  = _scalable;
+
+    // Hierarchy
+    for (auto child : _children)
+    {
+        constructModel.children.push_back(child->getId());
+    }
+
+    constructModel.holderParent = _holderParent ? _holderParent->getId() : "";
+    constructModel.pileParent   = _pileParent ? _pileParent->getId() : "";
+
+    return constructModel;
+}
+
 void Widget::constructFieldFromDocument(rapidjson::Document& doc)
 {
-    Document defaultDoc;
-    WidgetModel defaultModel, constructModel;
-    DefaultModel::getWidgetDocument(defaultDoc);
-    defaultModel.deserialize(defaultDoc);
+    WidgetModel constructModel;
     constructModel.deserialize(doc);
 
-    //if (doc.HasMember("x") && doc["x"].IsFloat())
-    //{
-    //    this->setPositionX(doc["x"].GetFloat());
-    //}
-    //else
-    //{
-    //    this->setPositionX(defaultDoc["x"].GetFloat());
-    //}
+    _id = constructModel.id;
 
-    //if (doc.HasMember("y") && doc["y"].IsFloat())
-    //{
-    //    this->setPositionY(doc["y"].GetFloat());
-    //}
-    //else
-    //{
-    //    this->setPositionY(defaultDoc["y"].GetFloat());
-    //}
-
+    // Transform
     setPosition(constructModel.x, constructModel.y);
     setContentSize(Vec2(constructModel.width, constructModel.height));
+    setRotation(constructModel.rotation);
+    _enlargeRatio = constructModel.enlargeRatio;
+
+    // Face
+    for (auto face : constructModel.faceImageLinkList)
+    {
+        addFace(face);
+    }
+    _activeFace        = constructModel.activeFace;
+    _faceCycle         = constructModel.faceCycle;
+
+    // Rotation
+    _allowedRotation = constructModel.allowedRotation;
+
+    // Click & Drag
+    _clickable = constructModel.clickable;
+    _draggable = constructModel.draggable;
+    _rotatable = constructModel.rotatable;
+    _scalable  = constructModel.scalable;
 
     addToLayer();
 }
 
-void Widget::constructRelationFromDocument(rapidjson::Document& doc) {}
+void Widget::constructRelationFromDocument(rapidjson::Document& doc)
+{
+    // Hierarchy
+    // Expect all widget have been created
+    WidgetModel relationModel;
+    relationModel.deserialize(doc);
+
+    for (auto strId : relationModel.children)
+    {
+        _children.pushBack(_layerManager->getWidgetFromID(strId));
+    }
+    if (!relationModel.holderParent.empty())
+        // The id must be holder
+        _holderParent = static_cast<Holder*>(_layerManager->getWidgetFromID(relationModel.holderParent));
+
+    if (!relationModel.pileParent.empty())
+        // The id must be pile
+        _pileParent = static_cast<Pile*>(_layerManager->getWidgetFromID(relationModel.pileParent));
+}
+
+rapidjson::Document Widget::getDocument()
+{
+    return getLoadedModel().getParsedDocument();
+}
+
+rapidjson::Value Widget::getValue(Document::AllocatorType& alloc)
+{
+    return getLoadedModel().getValue(alloc);
+}
+
+std::string Widget::getJsonString()
+{
+    return getLoadedModel().getSerializeString();
+}
 
 // The layer that widget get added to is deterministic
 void Widget::addToLayer()
 {
-    layerManager->addNodeToObjectLayer(this);
+    _layerManager->addWidgetToObjectLayer(this);
 }
 
 bool Widget::init()
@@ -102,13 +177,8 @@ bool Widget::init()
 
     _inspectorData = createInspectorData();
 
-    _id = _count++;
+    _id = getType() + to_string((_count++));
     this->setName(getId());
-
-    addAllowedRotation(0);
-    addAllowedRotation(90);
-    addAllowedRotation(180);
-    addAllowedRotation(270);
 
     _faceCycle = 1;
 
@@ -116,8 +186,8 @@ bool Widget::init()
     _shadow->setLocalZOrder(-1);
     this->addChild(_shadow);
 
-    inputManager = InputManager::getInstance();
-    layerManager = LayerManager::getInstance();
+    _inputManager = InputManager::getInstance();
+    _layerManager = LayerManager::getInstance();
 
     // Pilable widget automatically have pile of itself
     if (isPilable())
@@ -156,11 +226,11 @@ void Widget::update(float delta) {
     // Rubberband is mouse input, so only check when visible
     if (isVisible())
     {
-        inputManager->isWidgetIntersectingRubberBand(this);
+        _inputManager->isWidgetIntersectingRubberBand(this);
     }
 
     // Always check to find it holder parent, but the logic is on holder
-    _holderParent = layerManager->findHoveredOnHolder(this);
+    _holderParent = _layerManager->findHoveredOnHolder(this);
 }
 
 void Widget::setContentSize(const ax::Size& contentSize) {
@@ -212,8 +282,6 @@ void Widget::setUpMainVisual() {
     _image = Sprite::create();
     this->addChild(_image);
 
-    addFace("card/2B.png");
-
     schedule([this](float delta) {
         _drawNodeVisual->clear();
         _drawNodeVisual->drawRect(ax::Vec2(0, 0), this->getContentSize(), ax::Color4F::BLACK, 1.f);
@@ -233,14 +301,14 @@ bool Widget::onMouseDown(ax::Event* event)
     auto borderPos = isPointOnBorder(mousePos, 10);
     if (!isRightMouseButton && borderPos != BorderPosition::NONE)
     {
-        if(inputManager->justClickedOnWidgetBorder(this, _borderPointsNormalized[borderPos]))
+        if(_inputManager->justClickedOnWidgetBorder(this, _borderPointsNormalized[borderPos]))
             return true;
     }
 
     // If click on rotatable circle and in select mode alone then rotate
     if (!isRightMouseButton && isPointOnRotatableCircle(mousePos, 10))
     {
-        if (inputManager->justClickedOnWidgetCircle(this))
+        if (_inputManager->justClickedOnWidgetCircle(this))
             return true;
     }
 
@@ -249,7 +317,7 @@ bool Widget::onMouseDown(ax::Event* event)
     if (this->hitTest(mousePos))
     {
         //AXLOGD("Widget clicked");
-        inputManager->justMouseDownInsideWidget(this);
+        _inputManager->justMouseDownInsideWidget(this);
         return true;  // Event swallowed
     }
     return false;  // Propagate to other listeners
@@ -261,7 +329,7 @@ bool Widget::onMouseMove(ax::Event* event)
     auto mousePos     = ScreenHelper::convertScreenPositionToWorld(ax::Vec2(e->getCursorX(), e->getCursorY()));
     if (Collision::overlap(this, mousePos))  // containPoint(this,mousePos))
     {
-        inputManager->hoveringInsideWidget(this);
+        _inputManager->hoveringInsideWidget(this);
         return true;  // Event swallowed
     }
     return false;  // Propagate to other listeners

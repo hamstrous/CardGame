@@ -40,11 +40,11 @@ public:
 
     int getIndexInLayer(Widget* widget);
 
-    void addNodeToPileLayer(Node* widget);
-    void addNodeToObjectLayer(Node* widget);
-    void addNodeToCollectionLayer(Node* widget);
-    void addNodeToInteractiveLayer(Node* widget);
-    void addNodeToNonInteractiveLayer(Node* widget);
+    void addWidgetToPileLayer(Widget* widget);
+    void addWidgetToObjectLayer(Widget* widget);
+    void addWidgetToCollectionLayer(Widget* widget);
+    void addWidgetToInteractiveLayer(Widget* widget);
+    void addWidgetToNonInteractiveLayer(Widget* widget);
 
     void removeWidgetFromObjectLayer(Widget* widget);
     void removeWidgetFromCollectionLayer(Widget* widget);
@@ -83,6 +83,10 @@ public:
 
     Holder* findHoveredOnHolder(Widget* widget);
     Widget* findHoveredOnPilableWidget(Widget* widget); // This will return pile or widget if is it alone
+
+    Widget* getWidgetFromID(std::string id);
+
+    rapidjson::Document getStateDocument();
 
 private:
     static LayerManager* _instance;

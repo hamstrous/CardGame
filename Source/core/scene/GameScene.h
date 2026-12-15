@@ -58,12 +58,12 @@ private:
     ax::Rect safeArea;
     ax::Vec2 safeOrigin;
 
+    std::string _roomPath;
+
     GuiManager* _guiManager     = nullptr;
     InputManager* _inputManager = nullptr;
     LayerManager* _layerManager = nullptr;
     ModeManager* _modeManager = nullptr;
 
     ax::extension::ImGuiPresenter* _imGui = nullptr;
-
-    constant::Mode _mode = constant::Mode::EDIT;  // Reason that force inclusion of EventMode.h
 };
