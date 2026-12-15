@@ -8,7 +8,6 @@
 #include "utils/DrawNodeHelper.h"
 #include "utils/Collision.h"
 
-#include "core/event/EventCard.h"
 #include "core/const/GameConstants.h"
 
 #include "core/singleton/InputManager.h"

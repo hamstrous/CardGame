@@ -3,6 +3,12 @@
 #include "axmol.h"
 #include "ui/axmol-ui.h"
 
+#include <ixwebsocket/IXNetSystem.h>
+#include <ixwebsocket/IXWebSocket.h>
+#include <ixwebsocket/IXHttpServer.h>
+#include <ixwebsocket/IXHttpClient.h>
+#include <ixwebsocket/IXWebSocketServer.h>
+
 #include "ImGui/ImGuiPresenter.h"
 #include "Inspector/Inspector.h"
 

@@ -1,4 +1,3 @@
-#include "EventCard.h"
 #include "EventListenerMode.h"
 
 EventMode::EventMode(const Mode& mode, const std::set<Widget*>& selectedWidgets)

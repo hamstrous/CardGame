@@ -31,5 +31,7 @@ public:
     @brief  Called when the application reenters the foreground
     */
     void applicationWillEnterForeground() override;
+
+    void applicationWillQuit() override;
 };
 

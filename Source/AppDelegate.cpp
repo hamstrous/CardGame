@@ -67,6 +67,9 @@ bool AppDelegate::applicationDidFinishLaunching()
     FontFreeType::setShareDistanceFieldEnabled(true);
     FontFreeType::setGlobalSDFEnabled(true);
 
+    // Init ix websocket
+    ix::initNetSystem();
+
     // create a scene. it's an autorelease object
     auto scene = LobbyScene::create();
 
@@ -94,4 +97,10 @@ void AppDelegate::applicationWillEnterForeground()
 #if USE_AUDIO_ENGINE
     AudioEngine::resumeAll();
 #endif
+}
+
+void AppDelegate::applicationWillQuit()
+{
+    ix::uninitNetSystem();
+
 }

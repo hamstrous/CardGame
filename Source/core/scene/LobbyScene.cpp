@@ -48,6 +48,43 @@ using namespace std;
 
 bool LobbyScene::init()
 {
+    // Our websocket object
+    webSocket = new ix::WebSocket();
+
+    std::string url("wss://api.testingapis.com/ws/echo");
+    webSocket->setUrl(url);
+
+    // Optional heart beat, sent every 45 seconds when there is not any traffic
+    // to make sure that load balancers do not kill an idle connection.
+    webSocket->setPingInterval(45);
+
+    // Setup a callback to be fired when a message or an event (open, close, error) is received
+    webSocket->setOnMessageCallback([](const ix::WebSocketMessagePtr& msg) {
+        if (msg->type == ix::WebSocketMessageType::Message)
+        {
+            AXLOGD("Recieved: {}", msg->str);
+        }
+        else if (msg->type == ix::WebSocketMessageType::Error)
+        {
+            AXLOGD("Error: {}\n#retries: {}\nWait time(ms): {}\nHTTP Status: {}", msg->errorInfo.reason,
+                   msg->errorInfo.retries, msg->errorInfo.wait_time, msg->errorInfo.http_status);
+        }
+    });
+
+    // Now that our callback is setup, we can start our background thread and receive messages
+    webSocket->start();
+
+    //Send a message to the server (default to TEXT mode)
+    webSocket->send("hello world");
+
+    // The message can be sent in BINARY mode (useful if you send MsgPack data for example)
+    webSocket->sendBinary("some serialized binary data");
+
+    // ... finally ...
+
+    // Stop the connection
+    //webSocket.stop();
+
     // super init
     if (!Scene::init())
     {
@@ -382,11 +419,15 @@ void LobbyScene::onKeyPressed(EventKeyboard::KeyCode code, Event* event)
     auto renderViewImpl = static_cast<ax::RenderViewImpl*>(_director->getRenderView());
     if (code == EventKeyboard::KeyCode::KEY_F)
     {
-        renderViewImpl->setFullscreen();          
+        renderViewImpl->setFullscreen();
+    }
+    else if (code == EventKeyboard::KeyCode::KEY_W)
+    {
+        renderViewImpl->setWindowed(originSize.width, originSize.height);          
     }
     else
     {
-        renderViewImpl->setWindowed(originSize.width, originSize.height);          
+        webSocket->send("Hello");
     }
     
 }
