@@ -4,6 +4,7 @@
 
 #include <ixwebsocket/IXNetSystem.h>
 #include <ixwebsocket/IXWebSocketServer.h>
+#include <ixwebsocket/IXHttpServer.h>
 #include <rapidjson/document.h>
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
@@ -33,27 +34,49 @@ int main()
 {
     ix::initNetSystem();
 
-    print();
+    ix::HttpServer server(8080, "0.0.0.0");
 
-    ix::WebSocketServer server(8080, "0.0.0.0");
-    server.setOnClientMessageCallback(
-        [](std::shared_ptr<ix::ConnectionState>, ix::WebSocket& ws,
-           const ix::WebSocketMessagePtr& msg)
+    // HTTP requests
+    server.setOnConnectionCallback(
+        [](ix::HttpRequestPtr req, std::shared_ptr<ix::ConnectionState>) -> ix::HttpResponsePtr {
+        ix::WebSocketHttpHeaders headers;
+        headers["Content-Type"] = "application/json";
+
+        if (req->method == "GET" && req->uri == "/health")
         {
-            if (msg->type == ix::WebSocketMessageType::Message)
-                ws.send(makeReply(msg->str));
-        });
+            return std::make_shared<ix::HttpResponse>(200, "OK", ix::HttpErrorCode::Ok, headers, R"({"ok":true})");
+        }
 
-    const auto result = server.listen();
-    if (!result.first)
+        return std::make_shared<ix::HttpResponse>(404, "Not Found", ix::HttpErrorCode::Ok, headers,
+                                                  R"({"error":"not found"})");
+    });
+
+    // WebSocket messages
+    server.setOnClientMessageCallback(
+        [&server](std::shared_ptr<ix::ConnectionState> state, ix::WebSocket& ws, const ix::WebSocketMessagePtr& msg) {
+        if (msg->type == ix::WebSocketMessageType::Open)
+        {
+            std::cout << "open " << state->getId() << " " << msg->openInfo.uri << "\n";
+        }
+        else if (msg->type == ix::WebSocketMessageType::Message)
+        {
+            // broadcast to the other clients
+            for (auto&& client : server.getClients())
+            {
+                if (client.get() != &ws)
+                    client->send(msg->str);
+            }
+        }
+    });
+
+    auto res = server.listen();
+    if (!res.first)
     {
-        std::cerr << "Listen failed: " << result.second << '\n';
-        ix::uninitNetSystem();
+        std::cerr << res.second << "\n";
         return 1;
     }
 
     server.start();
-    std::cout << "Listening on ws://localhost:8080" << std::endl;
     server.wait();
 
     ix::uninitNetSystem();
