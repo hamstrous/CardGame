@@ -53,4 +53,5 @@ private:
     ax::Layer* _uiLayer = nullptr;
 
     ix::WebSocket* webSocket;
+    ix::WebSocketServer* server;
 };

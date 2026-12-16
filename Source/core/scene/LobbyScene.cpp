@@ -45,9 +45,64 @@ using namespace constant;
 using namespace ax;
 using namespace ax::ui;
 using namespace std;
+using namespace ix;
 
 bool LobbyScene::init()
 {
+    int port = 8008;
+    std::string host("0.0.0.0");  // If you need this server to be accessible on a different machine, use "0.0.0.0"
+    server = new WebSocketServer(port, host);
+
+    
+    server->setOnConnectionCallback(
+        [=](std::weak_ptr<ix::WebSocket> webSocket, std::shared_ptr<ix::ConnectionState> connectionState) {
+        AXLOGD("Remote ip: {}", connectionState->getRemoteIp());
+
+        auto ws = webSocket.lock();
+        if (ws)
+        {
+            ws->setOnMessageCallback([webSocket, connectionState](const ix::WebSocketMessagePtr& msg) {
+                if (msg->type == ix::WebSocketMessageType::Open)
+                {
+                    AXLOGD("New connection");
+                    AXLOGD("id: {}", connectionState->getId());
+                    AXLOGD("Uri: {}", msg->openInfo.uri);
+
+                    AXLOGD("Headers:");
+                    for (const auto& it : msg->openInfo.headers)
+                    {
+                        AXLOGD("{}: {}", it.first, it.second);
+                    }
+                }
+                else if (msg->type == ix::WebSocketMessageType::Message)
+                {
+                    auto ws = webSocket.lock();
+                    if (ws)
+                    {
+                        AXLOGD("Received message: {}", msg->str);
+                        ws->send(msg->str, msg->binary);
+                    }
+                }
+            });
+        }
+    });
+
+    auto res = server->listen();
+    if (!res.first)
+    {
+        // Error handling
+        return 1;
+    }
+
+    // Per message deflate connection is enabled by default. It can be disabled
+    // which might be helpful when running on low power devices such as a Rasbery Pi
+    server->disablePerMessageDeflate();
+
+    // Run the server in the background. Server can be stoped by calling server.stop()
+    server->start();
+
+
+
     // Our websocket object
     webSocket = new ix::WebSocket();
 
