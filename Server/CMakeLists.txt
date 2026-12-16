@@ -54,8 +54,11 @@ FetchContent_Declare(rapidjson
 FetchContent_MakeAvailable(rapidjson)
 
 # ---------- Server ----------
-file(GLOB_RECURSE SERVER_SRC CONFIGURE_DEPENDS src/*.cpp src/*.h)
-add_executable(GameServer ${SERVER_SRC})
+file(GLOB_RECURSE SOURCES
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
+)
+add_executable(GameServer ${SOURCES})
 target_include_directories(GameServer PRIVATE src "${rapidjson_SOURCE_DIR}/include")
 target_link_libraries(GameServer PRIVATE ixwebsocket)
 

@@ -8,6 +8,10 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 
+#include "lol.h"
+#include "hi.h"
+#include "wgwrg.h"
+
 // Replies with {"ok":true|false,"echo":"<what was received>"}
 static std::string makeReply(const std::string& text)
 {
@@ -28,6 +32,8 @@ static std::string makeReply(const std::string& text)
 int main()
 {
     ix::initNetSystem();
+
+    print();
 
     ix::WebSocketServer server(8080, "0.0.0.0");
     server.setOnClientMessageCallback(
