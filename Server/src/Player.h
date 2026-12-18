@@ -5,9 +5,18 @@
 class Player
 {
 public:
+    Player(ix::WebSocket* ws) : ws(ws) {};
+
+    void send(std::string message);
+
+    void broadcastToRoom(std::string message);
+
+public:
+    int sessionId;
+
     std::string name;
     std::string roomID;
 
-    std::shared_ptr<ix::WebSocket> ws;
+    ix::WebSocket* ws;
 
 };

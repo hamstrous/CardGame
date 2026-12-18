@@ -1,10 +1,13 @@
 #include "MessageRouter.h"
 
+#include "RoomManager.h"
+#include "PlayerManager.h"
+
 using namespace rapidjson;
 using namespace ix;
 using namespace std;
 
-void MessageRouter::routeMessage(ix::WebSocket& ws, const ix::WebSocketMessagePtr& msg)
+void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePtr& msg)
 {
     // Get message document
     Document message;
@@ -12,22 +15,70 @@ void MessageRouter::routeMessage(ix::WebSocket& ws, const ix::WebSocketMessagePt
 
     if (!message.HasMember("cmd") || !message["cmd"].IsString())
     {
-        ws.send(R"({"cmd":"error","arg":{"info":"Command is missing"}})");
+        ws->send(R"({"cmd":"error","arg":{"info":"Command is missing"}})");
         return;
     }
 
+    if (!message.HasMember("arg") || !message["arg"].IsObject())
+    {
+        ws->send(R"({"cmd":"error","arg":{"info":"Argument is missing"}})");
+        return;
+    }
+
+    rapidjson::StringBuffer sb;
+    rapidjson::Writer<rapidjson::StringBuffer> response(sb);
+    
+    std::string returnMessage = sb.GetString();
+
     string cmd = message["cmd"].GetString();
+    Value& argument = message["arg"].GetObj();
+
+    auto player = PlayerManager::getInstance().getPlayer(ws);
+    auto& roomManager = RoomManager::getInstance();
+
 
     if (cmd == "createRoom")
     {
+        
+        auto room = roomManager.createRoom();
+        room->addPlayer(player);
 
+
+        if (argument.HasMember("gameID"))
+        {
+
+        }
+        else if (argument.HasMember("state"))
+        {
+
+        }
+        else
+        {
+            // Empty room
+
+        }
+        response.StartObject();
+        response.Key("cmd");
+        response.String("room");
+        response.Key("arg");
+        response.StartObject();
+        response.Key("roomID");
+        response.String(room->roomID.c_str());
+        response.EndObject();
+        response.EndObject();
+        //auto returnMessage = std::format(R"({"cmd":"room","arg":{"roomID":"{}"}})", room->roomID);
+        ws->send(sb.GetString());
     }
     else if (cmd == "joinRoom")
     {
-
+        if (argument.HasMember("roomID") && argument["roomID"].IsString())
+        {
+            roomManager.joinRoom(argument["roomID"].GetString(), player);
+        }
     }
     else if (cmd == "delta")
     {
+        player->broadcastToRoom("delta send");
     }
     else if (cmd == "confirm")
     {
@@ -97,6 +148,6 @@ void MessageRouter::routeMessage(ix::WebSocket& ws, const ix::WebSocketMessagePt
     }
     else
     {
-        ws.send("no");
+        ws->send("no");
     }
 }

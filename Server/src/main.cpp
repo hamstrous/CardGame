@@ -1,8 +1,13 @@
 #include "header.h"
 
 #include "MessageRouter.h"
+#include "PlayerManager.h"
+#include "Player.h"
+#include "RoomManager.h"
 
 using namespace ix;
+using namespace rapidjson;
+using namespace std;
 
 // Replies with {"ok":true|false,"echo":"<what was received>"}
 static std::string makeReply(const std::string& text)
@@ -81,48 +86,28 @@ int main()
             ws->setOnMessageCallback([=](const ix::WebSocketMessagePtr& msg) {
                 if (msg->type == ix::WebSocketMessageType::Open)
                 {
-                    std::cout << "New connection" << std::endl;
-
-                    // A connection state object is available, and has a default id
-                    // You can subclass ConnectionState and pass an alternate factory
-                    // to override it. It is useful if you want to store custom
-                    // attributes per connection (authenticated bool flag, attributes, etc...)
+                    std::cout << "New connection --------------" << std::endl;
                     std::cout << "id: " << connectionState->getId() << std::endl;
+                    //std::cout << "Uri: " << msg->openInfo.uri << std::endl;
+                    //std::cout << "Headers:" << std::endl;
+                    //for (auto it : msg->openInfo.headers)
+                    //{
+                    //    std::cout << it.first << ": " << it.second << std::endl;
+                    //}
 
-                    // The uri the client did connect to.
-                    std::cout << "Uri: " << msg->openInfo.uri << std::endl;
-
-                    std::cout << "Headers:" << std::endl;
-                    for (auto it : msg->openInfo.headers)
-                    {
-                        std::cout << it.first << ": " << it.second << std::endl;
-                    }
-                    std::cout << "----------------------------" << std::endl;
+                    PlayerManager::getInstance().createPlayer(ws.get());
 
                 }
                 else if (msg->type == ix::WebSocketMessageType::Close)
                 {
-                    std::cout << "Closed connection" << std::endl;
+                    std::cout << "Closed connection ---------------" << std::endl;
 
-                    // A connection state object is available, and has a default id
-                    // You can subclass ConnectionState and pass an alternate factory
-                    // to override it. It is useful if you want to store custom
-                    // attributes per connection (authenticated bool flag, attributes, etc...)
                     std::cout << "id: " << connectionState->getId() << std::endl;
 
-                    // The uri the client did connect to.
-                    std::cout << "Uri: " << msg->openInfo.uri << std::endl;
-
-                    std::cout << "Headers:" << std::endl;
-                    for (auto it : msg->openInfo.headers)
-                    {
-                        std::cout << it.first << ": " << it.second << std::endl;
-                    }
-                    std::cout << "----------------------------" << std::endl;
                 }
                 else if (msg->type == ix::WebSocketMessageType::Message)
                 {
-                    MessageRouter::routeMessage(*ws, msg);
+                    MessageRouter::routeMessage(ws.get(), msg);
                 }
             });
         }
