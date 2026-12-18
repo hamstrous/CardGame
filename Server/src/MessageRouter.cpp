@@ -95,4 +95,8 @@ void MessageRouter::routeMessage(ix::WebSocket& ws, const ix::WebSocketMessagePt
     else if (cmd == "inputBlockAnswered")
     {
     }
+    else
+    {
+        ws.send("no");
+    }
 }

@@ -1,5 +1,7 @@
 #include "header.h"
 
+#include "MessageRouter.h"
+
 using namespace ix;
 
 // Replies with {"ok":true|false,"echo":"<what was received>"}
@@ -76,7 +78,7 @@ int main()
         auto ws = webSocket.lock();
         if (ws)
         {
-            ws->setOnMessageCallback([webSocket, connectionState, &webSocketServer](const ix::WebSocketMessagePtr& msg) {
+            ws->setOnMessageCallback([=](const ix::WebSocketMessagePtr& msg) {
                 if (msg->type == ix::WebSocketMessageType::Open)
                 {
                     std::cout << "New connection" << std::endl;
@@ -118,15 +120,12 @@ int main()
                     }
                     std::cout << "----------------------------" << std::endl;
                 }
+                else if (msg->type == ix::WebSocketMessageType::Message)
+                {
+                    MessageRouter::routeMessage(*ws, msg);
+                }
             });
         }
-    });
-
-
-    // WebSocket messages
-    server.setOnClientMessageCallback([&](std::shared_ptr<ix::ConnectionState> state, ix::WebSocket& ws,
-                                                const ix::WebSocketMessagePtr& msg) {
-            webSocketRouting(server, state, ws, msg);
     });
 
     auto res = server.listen();
