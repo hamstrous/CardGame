@@ -7,6 +7,12 @@ using namespace rapidjson;
 using namespace ix;
 using namespace std;
 
+MessageRouter& MessageRouter::getInstance()
+{
+    static MessageRouter messageRouter;
+    return messageRouter;
+}
+
 void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePtr& msg)
 {
     // Get message document
@@ -28,8 +34,6 @@ void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePt
     rapidjson::StringBuffer sb;
     rapidjson::Writer<rapidjson::StringBuffer> response(sb);
     
-    std::string returnMessage = sb.GetString();
-
     string cmd = message["cmd"].GetString();
     Value& argument = message["arg"].GetObj();
 
@@ -149,5 +153,56 @@ void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePt
     else
     {
         ws->send("no");
+    }
+}
+
+void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSocketMessagePtr& msg)
+{
+    // Get message document
+    Document message;
+    message.Parse(msg->str.c_str());
+
+    if (!message.HasMember("cmd") || !message["cmd"].IsString())
+    {
+        ws->send(R"({"cmd":"error","arg":{"info":"Command is missing"}})");
+        return;
+    }
+
+    if (!message.HasMember("arg") || !message["arg"].IsObject())
+    {
+        ws->send(R"({"cmd":"error","arg":{"info":"Argument is missing"}})");
+        return;
+    }
+
+    rapidjson::StringBuffer sb;
+    rapidjson::Writer<rapidjson::StringBuffer> response(sb);
+
+    std::string returnMessage = sb.GetString();
+
+    string cmd      = message["cmd"].GetString();
+    Value& argument = message["arg"].GetObj();
+
+    auto player       = PlayerManager::getInstance().getPlayer(ws);
+    auto& roomManager = RoomManager::getInstance();
+
+    if (_handlerCallbackMap.contains(cmd)) {
+        _handlerCallbackMap[cmd](argument, player);
+    }
+    else
+    {
+        ws->send(R"({"cmd":"error","arg":{"info":"No handler to deal with that command"}})");
+    }
+}
+
+void MessageRouter::addHandlerCallback(std::string cmd, HandlerCallback callback)
+{
+    if (!_handlerCallbackMap.contains(cmd))
+    {
+        cout << "Callback added" << endl;
+        _handlerCallbackMap[cmd] = callback;
+    }
+    else
+    {
+        cout << "Callback NOT added" << endl;
     }
 }

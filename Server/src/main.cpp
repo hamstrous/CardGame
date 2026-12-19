@@ -5,6 +5,8 @@
 #include "data/Player.h"
 #include "manager/RoomManager.h"
 
+#include "handler/Handler.h"
+
 using namespace ix;
 using namespace rapidjson;
 using namespace std;
@@ -66,6 +68,9 @@ int main()
 {
     ix::initNetSystem();
 
+    // create all handlers to deal with all commands
+    Handler::addAllHandlerCallback();
+
     ix::HttpServer server(8080, "0.0.0.0");
 
     // HTTP requests
@@ -108,7 +113,8 @@ int main()
                 }
                 else if (msg->type == ix::WebSocketMessageType::Message)
                 {
-                    MessageRouter::routeMessage(ws.get(), msg);
+                    //MessageRouter::getInstance().routeMessage(ws.get(), msg);
+                    MessageRouter::getInstance().routeMessageWithCallback(ws.get(), msg);
                 }
             });
         }
