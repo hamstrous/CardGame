@@ -1,7 +1,7 @@
 #include "MessageRouter.h"
 
-#include "RoomManager.h"
-#include "PlayerManager.h"
+#include "manager/RoomManager.h"
+#include "manager/PlayerManager.h"
 
 using namespace rapidjson;
 using namespace ix;

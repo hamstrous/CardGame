@@ -59,6 +59,12 @@ file(GLOB_RECURSE SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
 )
 add_executable(GameServer ${SOURCES})
+
+# Mirror the src/ folder tree in the IDE (Visual Studio filters, Xcode/CLion groups)
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src"
+             PREFIX "src"
+             FILES ${SOURCES})
+
 target_include_directories(GameServer PRIVATE src "${rapidjson_SOURCE_DIR}/include")
 target_link_libraries(GameServer PRIVATE ixwebsocket)
 
@@ -66,3 +72,8 @@ if(MSVC)
     target_compile_options(GameServer PRIVATE /utf-8)
     set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT GameServer)
 endif()
+
+# COMMAND
+#cmake -S . -B build
+#cmake --build build --config Debug
+#build\Debug\GameServer.exe

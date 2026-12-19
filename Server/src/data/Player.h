@@ -11,8 +11,10 @@ public:
 
     void broadcastToRoom(std::string message);
 
+    void leaveRoom();
+
 public:
-    int sessionId;
+    int sessionID;
 
     std::string name;
     std::string roomID;

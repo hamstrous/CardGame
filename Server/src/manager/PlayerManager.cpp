@@ -1,4 +1,5 @@
 #include "PlayerManager.h"
+#include "RoomManager.h"
 
 using namespace std;
 using namespace ix;
@@ -21,4 +22,21 @@ Player* PlayerManager::createPlayer(WebSocket* ws)
 Player* PlayerManager::getPlayer(WebSocket* ws)
 {
     return _playerMap[ws].get();
+}
+
+void PlayerManager::playerLeaveRoom(Player* player) {
+    RoomManager::getInstance().leaveRoom(player);
+}
+
+void PlayerManager::removePlayer(Player* player) {}
+
+void PlayerManager::playerExitGame(Player* player) {
+    playerLeaveRoom(player);
+    removePlayer(player);
+}
+
+void PlayerManager::playerExitGame(ix::WebSocket* ws)
+{
+    auto player = getPlayer(ws);
+    playerExitGame(player);
 }

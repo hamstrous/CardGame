@@ -1,9 +1,9 @@
 #include "header.h"
 
-#include "MessageRouter.h"
-#include "PlayerManager.h"
-#include "Player.h"
-#include "RoomManager.h"
+#include "manager/MessageRouter.h"
+#include "manager/PlayerManager.h"
+#include "data/Player.h"
+#include "manager/RoomManager.h"
 
 using namespace ix;
 using namespace rapidjson;
@@ -103,6 +103,7 @@ int main()
                     std::cout << "Closed connection ---------------" << std::endl;
 
                     std::cout << "id: " << connectionState->getId() << std::endl;
+                    PlayerManager::getInstance().playerExitGame(ws.get());
 
                 }
                 else if (msg->type == ix::WebSocketMessageType::Message)

@@ -1,7 +1,7 @@
-#include "MessageRouter.h"
 #include "Player.h"
 
-#include "RoomManager.h"
+#include "manager/MessageRouter.h"
+#include "manager/RoomManager.h"
 
 void Player::send(std::string message)
 {
@@ -11,4 +11,9 @@ void Player::send(std::string message)
 void Player::broadcastToRoom(std::string message)
 {
     RoomManager::getInstance().broadcastToRoom(roomID, message, this);
+}
+
+void Player::leaveRoom()
+{
+    
 }

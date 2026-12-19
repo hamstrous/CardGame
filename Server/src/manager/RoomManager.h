@@ -1,6 +1,6 @@
 #pragma once
 #include "header.h"
-#include "Room.h"
+#include "data/Room.h"
 
 class RoomManager
 {
@@ -11,6 +11,7 @@ public:
 public:
     Room* createRoom();
     void joinRoom(std::string roomID, Player* player);
+    void leaveRoom(Player* player);
     void broadcastToRoom(std::string roomID, std::string message, Player* except = nullptr);
 
 private:
