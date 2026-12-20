@@ -7,11 +7,11 @@ class RoomHandler : public Handler
 {
 public:
 
-    static void createCallback();
+    void addAllHandlerCallback() override;
 
-    static void addCreateRoom();
-    static void addJoinRoom();
-    static void addDelta();
+    bool createRoomCommand(rapidjson::Value& arg, Player* player);
+    bool joinRoomCommand(rapidjson::Value& arg, Player* player);
+    bool deltaCommand(rapidjson::Value& arg, Player* player);
 
 protected:
 

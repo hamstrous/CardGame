@@ -186,7 +186,9 @@ void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSoc
     auto& roomManager = RoomManager::getInstance();
 
     if (_handlerCallbackMap.contains(cmd)) {
-        _handlerCallbackMap[cmd](argument, player);
+        if (!_handlerCallbackMap[cmd](argument, player)) {
+            ws->send(R"({"cmd":"error","arg":{"info":"Handler failed to execute command"}})");
+        }
     }
     else
     {
@@ -198,11 +200,9 @@ void MessageRouter::addHandlerCallback(std::string cmd, HandlerCallback callback
 {
     if (!_handlerCallbackMap.contains(cmd))
     {
-        cout << "Callback added" << endl;
         _handlerCallbackMap[cmd] = callback;
     }
     else
     {
-        cout << "Callback NOT added" << endl;
     }
 }

@@ -2,10 +2,8 @@
 
 #include "manager/MessageRouter.h"
 #include "manager/PlayerManager.h"
-#include "data/Player.h"
 #include "manager/RoomManager.h"
-
-#include "handler/Handler.h"
+#include "manager/HandlerManager.h"
 
 using namespace ix;
 using namespace rapidjson;
@@ -69,7 +67,7 @@ int main()
     ix::initNetSystem();
 
     // create all handlers to deal with all commands
-    Handler::addAllHandlerCallback();
+    HandlerManager::getInstance().addAllHandlerCallback();
 
     ix::HttpServer server(8080, "0.0.0.0");
 

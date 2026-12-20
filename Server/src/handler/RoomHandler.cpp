@@ -2,83 +2,70 @@
 
 #include "manager/MessageRouter.h"
 #include "manager/RoomManager.h"
+#include "manager/PlayerManager.h"
 #include "data/Player.h"
 #include "data/Room.h"
 
-void RoomHandler::createCallback()
+using namespace std;
+using namespace rapidjson;
+using namespace ix;
+
+void RoomHandler::addAllHandlerCallback()
 {
-    addCreateRoom();
-    addJoinRoom();
-    addDelta();
+    MessageRouter::getInstance().addHandlerCallback("createRoom", bind(&RoomHandler::createRoomCommand, this, std::placeholders::_1, std::placeholders::_2));
+    MessageRouter::getInstance().addHandlerCallback("joinRoom", bind(&RoomHandler::joinRoomCommand, this, std::placeholders::_1, std::placeholders::_2));
+    MessageRouter::getInstance().addHandlerCallback("delta", bind(&RoomHandler::deltaCommand, this, std::placeholders::_1, std::placeholders::_2));
 }
 
-void RoomHandler::addCreateRoom()
+bool RoomHandler::createRoomCommand(Value& arg, Player* player)
 {
-    std::string cmd = "createRoom";
-    HandlerCallback callback = [](rapidjson::Value& arg, Player* player) -> bool
+    buffer.Clear();
+    response.Reset(buffer);
+
+    auto room = roomManager.createRoom();
+    room->addPlayer(player);
+
+    if (arg.HasMember("gameID"))
     {
-        auto& roomManager = RoomManager::getInstance();
-        rapidjson::StringBuffer sb;
-        rapidjson::Writer<rapidjson::StringBuffer> response(sb);
-
-        auto room = roomManager.createRoom();
-        room->addPlayer(player);
-
-        if (arg.HasMember("gameID"))
-        {
-        }
-        else if (arg.HasMember("state"))
-        {
-        }
-        else
-        {
-            // Empty room
-        }
-        response.StartObject();
-        response.Key("cmd");
-        response.String("room");
-        response.Key("arg");
-        response.StartObject();
-        response.Key("roomID");
-        response.String(room->roomID.c_str());
-        response.EndObject();
-        response.EndObject();
-        // auto returnMessage = std::format(R"({"cmd":"room","arg":{"roomID":"{}"}})", room->roomID);
-        player->ws->send(sb.GetString());
-        return true;
-    };
-
-    MessageRouter::getInstance().addHandlerCallback(cmd, callback);
+    }
+    else if (arg.HasMember("state"))
+    {
+    }
+    else
+    {
+        // Empty room
+    }
+    response.StartObject();
+    response.Key("cmd");
+    response.String("room");
+    response.Key("arg");
+    response.StartObject();
+    response.Key("roomID");
+    response.String(room->roomID.c_str());
+    response.EndObject();
+    response.EndObject();
+    // auto returnMessage = std::format(R"({"cmd":"room","arg":{"roomID":"{}"}})", room->roomID);
+    player->ws->send(buffer.GetString());
+    return true;
 }
 
-void RoomHandler::addJoinRoom()
+bool RoomHandler::joinRoomCommand(Value& arg, Player* player)
 {
-    std::string cmd = "joinRoom";
-    HandlerCallback callback = [](rapidjson::Value& arg, Player* player) -> bool {
-        auto& roomManager = RoomManager::getInstance();
-        rapidjson::StringBuffer sb;
-        rapidjson::Writer<rapidjson::StringBuffer> response(sb);
+    auto& roomManager = RoomManager::getInstance();
+    rapidjson::StringBuffer sb;
+    rapidjson::Writer<rapidjson::StringBuffer> response(sb);
 
-        if (arg.HasMember("roomID") && arg["roomID"].IsString())
-        {
-            roomManager.joinRoom(arg["roomID"].GetString(), player);
-        }
+    if (arg.HasMember("roomID") && arg["roomID"].IsString())
+    {
+        roomManager.joinRoom(arg["roomID"].GetString(), player);
+    }
 
-        return true;
+    return true;
 
-    };
-
-    MessageRouter::getInstance().addHandlerCallback(cmd, callback);
 }
 
-void RoomHandler::addDelta()
+bool RoomHandler::deltaCommand(Value& arg, Player* player)
 {
-    std::string cmd          = "delta";
-    HandlerCallback callback = [](rapidjson::Value& arg, Player* player) -> bool {
-        
-        player->broadcastToRoom("delta");
-        return false;
-    };
-
-    MessageRouter::getInstance().addHandlerCallback(cmd, callback);
+    player->broadcastToRoom("delta");
+    return true;
 }
