@@ -14,6 +14,12 @@ public:
     void leaveRoom(Player* player);
     void broadcastToRoom(std::string roomID, std::string message, Player* except = nullptr);
 
+    void addLocalPlayer(std::string roomID, std::string name);
+    void removeLocalPlayer(std::string roomID, std::string name);
+    void renameLocalPlayer(std::string roomID, std::string newName, std::string oldName);
+
+    Room* getRoom(std::string roomID);
+
 private:
-    std::unordered_map<std::string, std::unique_ptr<Room>> _roomMap;
+    std::map<std::string, std::unique_ptr<Room>> _roomMap;
 };

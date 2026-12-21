@@ -1,50 +1,55 @@
 #include "Player.h"
 
+#include "Room.h"
+
 #include "manager/MessageRouter.h"
 #include "manager/RoomManager.h"
 
-void Player::send(std::string message)
+using namespace std;
+
+Player::Player(ix::WebSocket* ws) : ws(ws) {}
+
+void Player::send(string message)
 {
     ws->send(message);
 }
 
-void Player::addLocalPlayer(std::string name)
+void Player::addLocalPlayer(string name)
 {
-    if (localNames.contains(name))
-    {
-        return;
-    }
-
-    localNames.emplace(name);
+    room->addLocalPlayer(name);
 }
 
-void Player::removeLocalPlayer(std::string name)
+void Player::removeLocalPlayer(string name)
 {
-    if (!localNames.contains(name))
-    {
-        return;
-    }
-
-    localNames.erase(name);
+    room->removeLocalPlayer(name);
 }
 
-void Player::changeName(std::string newName, std::string oldName)
+void Player::rename(string newName, string oldName)
 {
-    if (oldName == "" || name == oldName)
+    if (oldName == "")
     {
+        // Changing the active player name
         name = newName;
     }
+    else if (oldName == name)
+    {
+        // Swaping active player with an unactive player
+        name = newName;
 
-    if (localNames.contains(newName) || !localNames.contains(oldName))
-        return;
-
-    localNames.erase(oldName);
-    localNames.emplace(newName);
+        // Active player old name is inactive player new name
+        room->renameLocalPlayer(oldName, newName);
+    }
+    else
+    {
+        // Just renaming inactive player
+        room->renameLocalPlayer(oldName, newName);
+    }
 }
 
-void Player::broadcastToRoom(std::string message)
+void Player::broadcastToRoom(string message)
 {
-    RoomManager::getInstance().broadcastToRoom(roomID, message, this);
+    // Do not send back to itself
+    room->broadcast(message, this);
 }
 
 void Player::leaveRoom()

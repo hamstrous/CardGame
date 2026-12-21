@@ -2,17 +2,19 @@
 
 #include "header.h"
 
+class Room;
+
 class Player
 {
 public:
-    Player(ix::WebSocket* ws) : ws(ws) {};
+    Player(ix::WebSocket* ws);
 
     void send(std::string message);
 
     void addLocalPlayer(std::string name);
     void removeLocalPlayer(std::string name);
 
-    void changeName(std::string newName, std::string oldName = "");
+    void rename(std::string newName, std::string oldName = "");
 
     void broadcastToRoom(std::string message);
 
@@ -22,8 +24,8 @@ public:
     std::string sessionID;
 
     std::string name;
-    std::set<std::string> localNames;
-    std::string roomID;
+
+    Room* room;
 
     ix::WebSocket* ws;
 

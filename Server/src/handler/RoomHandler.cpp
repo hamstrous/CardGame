@@ -66,6 +66,27 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
         roomManager.joinRoom(args["roomID"].GetString(), player);
     }
 
+    string playerName;
+    string originName;
+
+    if (args.HasMember("playerName") && args["playerName"].IsString())
+    {
+        playerName = args["playerName"].GetString();
+    }
+    else
+    {
+        playerName = "Guest";
+    }
+
+    originName = playerName;
+    int i      = 0;
+    while (player->room->hasPlayerName(playerName))
+    {
+        playerName = originName + to_string(++i);
+    }
+
+
+    player->name = playerName;
     return true;
 
 }

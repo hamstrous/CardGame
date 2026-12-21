@@ -22,5 +22,5 @@ public:
     void playerExitGame(ix::WebSocket* ws);
 
 private:
-    std::unordered_map<ix::WebSocket*, std::unique_ptr<Player>> _playerMap;
+    std::map<ix::WebSocket*, std::unique_ptr<Player>> _playerMap;
 };

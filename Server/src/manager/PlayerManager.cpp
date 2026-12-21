@@ -28,7 +28,10 @@ void PlayerManager::playerLeaveRoom(Player* player) {
     RoomManager::getInstance().leaveRoom(player);
 }
 
-void PlayerManager::removePlayer(Player* player) {}
+void PlayerManager::removePlayer(Player* player)
+{
+    _playerMap.erase(player->ws);
+}
 
 void PlayerManager::playerExitGame(Player* player) {
     playerLeaveRoom(player);

@@ -34,11 +34,22 @@ void RoomManager::joinRoom(std::string roomID, Player* player)
 
 void RoomManager::leaveRoom(Player* player)
 {
-    if (player->roomID != "")
-        _roomMap[player->roomID]->removePlayer(player);
+    if (player->room)
+        player->room->removePlayer(player);
 }
 
 void RoomManager::broadcastToRoom(std::string roomID, std::string message, Player* except)
 {
     _roomMap[roomID]->broadcast(message, except);
+}
+
+Room* RoomManager::getRoom(std::string roomID)
+{
+    if (_roomMap.contains(roomID))
+    {
+        return _roomMap[roomID].get();
+    }
+
+    return nullptr;
+    
 }

@@ -32,13 +32,22 @@ bool PlayerHandler::renameCommand(Value& args, Player* player)
     if (args.HasMember("oldName") && args["oldName"].IsString())
     {
         string oldName = args["oldName"].GetString();
-        player->changeName(newName, oldName);
+        player->rename(newName, oldName);
+
+        // Rename the active player then notify them
+        if (player->name == newName)
+        {
+            player->send(std::format(R"({{"cmd":"rename","args":{{"newName":"{}"}}}})", newName));
+        }
     }
     else
     {
-        player->changeName(newName);
+        player->rename(newName);
+        player->send(std::format(R"({{"cmd":"rename","args":{{"newName":"{}"}}}})", newName));
     }
 
+    // Update players information to all room player
+    player->room->broadcastAllPlayersInformation();
     return true;
 }
 
@@ -59,7 +68,7 @@ bool PlayerHandler::addLocalPlayerCommand(rapidjson::Value& args, Player* player
     }
 
     player->addLocalPlayer(name);
-
+    player->room->broadcastAllPlayersInformation();
     return true;
 }
 
@@ -75,6 +84,6 @@ bool PlayerHandler::removeLocalPlayerCommand(rapidjson::Value& args, Player* pla
     }
 
     player->removeLocalPlayer(name);
-
+    player->room->broadcastAllPlayersInformation();
     return true;
 }
