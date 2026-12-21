@@ -91,15 +91,17 @@ int main()
                 {
                     std::cout << "New connection --------------" << std::endl;
                     std::cout << "id: " << connectionState->getId() << std::endl;
-                    //std::cout << "Uri: " << msg->openInfo.uri << std::endl;
-                    //std::cout << "Headers:" << std::endl;
-                    //for (auto it : msg->openInfo.headers)
+                    // std::cout << "Uri: " << msg->openInfo.uri << std::endl;
+                    // std::cout << "Headers:" << std::endl;
+                    // for (auto it : msg->openInfo.headers)
                     //{
-                    //    std::cout << it.first << ": " << it.second << std::endl;
-                    //}
+                    //     std::cout << it.first << ": " << it.second << std::endl;
+                    // }
 
-                    PlayerManager::getInstance().createPlayer(ws.get());
+                    auto newPlayer       = PlayerManager::getInstance().createPlayer(ws.get());
+                    newPlayer->sessionID = connectionState->getId();
 
+                    ws->send(std::format(R"({{"func":"serverStart","args":{{"sessionID":"{}"}}}})", newPlayer->sessionID));
                 }
                 else if (msg->type == ix::WebSocketMessageType::Close)
                 {

@@ -9,15 +9,20 @@ public:
 
     void send(std::string message);
 
+    void addLocalPlayer(std::string name);
+    void removeLocalPlayer(std::string name);
+
+    void changeName(std::string newName, std::string oldName = "");
+
     void broadcastToRoom(std::string message);
 
     void leaveRoom();
 
 public:
-    int sessionID;
+    std::string sessionID;
 
     std::string name;
-    std::vector<std::string> localNames;
+    std::set<std::string> localNames;
     std::string roomID;
 
     ix::WebSocket* ws;
