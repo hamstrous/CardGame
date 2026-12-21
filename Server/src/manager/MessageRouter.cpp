@@ -21,13 +21,13 @@ void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePt
 
     if (!message.HasMember("cmd") || !message["cmd"].IsString())
     {
-        ws->send(R"({"cmd":"error","arg":{"info":"Command is missing"}})");
+        ws->send(R"({"cmd":"error","args":{"info":"Command is missing"}})");
         return;
     }
 
-    if (!message.HasMember("arg") || !message["arg"].IsObject())
+    if (!message.HasMember("args") || !message["args"].IsObject())
     {
-        ws->send(R"({"cmd":"error","arg":{"info":"Argument is missing"}})");
+        ws->send(R"({"cmd":"error","args":{"info":"Argument is missing"}})");
         return;
     }
 
@@ -35,7 +35,7 @@ void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePt
     rapidjson::Writer<rapidjson::StringBuffer> response(sb);
     
     string cmd = message["cmd"].GetString();
-    Value& argument = message["arg"].GetObj();
+    Value& argument = message["args"].GetObj();
 
     auto player = PlayerManager::getInstance().getPlayer(ws);
     auto& roomManager = RoomManager::getInstance();
@@ -64,13 +64,13 @@ void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePt
         response.StartObject();
         response.Key("cmd");
         response.String("room");
-        response.Key("arg");
+        response.Key("args");
         response.StartObject();
         response.Key("roomID");
         response.String(room->roomID.c_str());
         response.EndObject();
         response.EndObject();
-        //auto returnMessage = std::format(R"({"cmd":"room","arg":{"roomID":"{}"}})", room->roomID);
+        //auto returnMessage = std::format(R"({"cmd":"room","args":{"roomID":"{}"}})", room->roomID);
         ws->send(sb.GetString());
     }
     else if (cmd == "joinRoom")
@@ -164,13 +164,13 @@ void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSoc
 
     if (!message.HasMember("cmd") || !message["cmd"].IsString())
     {
-        ws->send(R"({"cmd":"error","arg":{"info":"Command is missing"}})");
+        ws->send(R"({"cmd":"error","args":{"info":"Command is missing"}})");
         return;
     }
 
-    if (!message.HasMember("arg") || !message["arg"].IsObject())
+    if (!message.HasMember("args") || !message["args"].IsObject())
     {
-        ws->send(R"({"cmd":"error","arg":{"info":"Argument is missing"}})");
+        ws->send(R"({"cmd":"error","args":{"info":"Argument is missing"}})");
         return;
     }
 
@@ -180,19 +180,19 @@ void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSoc
     std::string returnMessage = sb.GetString();
 
     string cmd      = message["cmd"].GetString();
-    Value& argument = message["arg"].GetObj();
+    Value& arguments = message["args"].GetObj();
 
     auto player       = PlayerManager::getInstance().getPlayer(ws);
     auto& roomManager = RoomManager::getInstance();
 
     if (_handlerCallbackMap.contains(cmd)) {
-        if (!_handlerCallbackMap[cmd](argument, player)) {
-            ws->send(R"({"cmd":"error","arg":{"info":"Handler failed to execute command"}})");
+        if (!_handlerCallbackMap[cmd](arguments, player)) {
+            ws->send(R"({"cmd":"error","args":{"info":"Handler failed to execute command"}})");
         }
     }
     else
     {
-        ws->send(R"({"cmd":"error","arg":{"info":"No handler to deal with that command"}})");
+        ws->send(R"({"cmd":"error","args":{"info":"No handler to deal with that command"}})");
     }
 }
 

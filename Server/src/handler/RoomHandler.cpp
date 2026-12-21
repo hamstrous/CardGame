@@ -12,12 +12,12 @@ using namespace ix;
 
 void RoomHandler::addAllHandlerCallback()
 {
-    MessageRouter::getInstance().addHandlerCallback("createRoom", bind(&RoomHandler::createRoomCommand, this, std::placeholders::_1, std::placeholders::_2));
-    MessageRouter::getInstance().addHandlerCallback("joinRoom", bind(&RoomHandler::joinRoomCommand, this, std::placeholders::_1, std::placeholders::_2));
-    MessageRouter::getInstance().addHandlerCallback("delta", bind(&RoomHandler::deltaCommand, this, std::placeholders::_1, std::placeholders::_2));
+    //MessageRouter::getInstance().addHandlerCallback("createRoom", bind(&RoomHandler::createRoomCommand, this, std::placeholders::_1, std::placeholders::_2));
+    addCommand("createRoom", this, &RoomHandler::createRoomCommand);
+    addCommand("joinRoom", this, &RoomHandler::joinRoomCommand);
 }
 
-bool RoomHandler::createRoomCommand(Value& arg, Player* player)
+bool RoomHandler::createRoomCommand(Value& args, Player* player)
 {
     buffer.Clear();
     response.Reset(buffer);
@@ -25,10 +25,10 @@ bool RoomHandler::createRoomCommand(Value& arg, Player* player)
     auto room = roomManager.createRoom();
     room->addPlayer(player);
 
-    if (arg.HasMember("gameID"))
+    if (args.HasMember("gameID"))
     {
     }
-    else if (arg.HasMember("state"))
+    else if (args.HasMember("state"))
     {
     }
     else
@@ -38,34 +38,33 @@ bool RoomHandler::createRoomCommand(Value& arg, Player* player)
     response.StartObject();
     response.Key("cmd");
     response.String("room");
-    response.Key("arg");
+    response.Key("args");
     response.StartObject();
     response.Key("roomID");
     response.String(room->roomID.c_str());
     response.EndObject();
     response.EndObject();
-    // auto returnMessage = std::format(R"({"cmd":"room","arg":{"roomID":"{}"}})", room->roomID);
+    // auto returnMessage = std::format(R"({"cmd":"room","args":{"roomID":"{}"}})", room->roomID);
     player->ws->send(buffer.GetString());
     return true;
 }
 
-bool RoomHandler::joinRoomCommand(Value& arg, Player* player)
+bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 {
     auto& roomManager = RoomManager::getInstance();
     rapidjson::StringBuffer sb;
     rapidjson::Writer<rapidjson::StringBuffer> response(sb);
 
-    if (arg.HasMember("roomID") && arg["roomID"].IsString())
+    if (args.HasMember("roomID") && args["roomID"].IsString())
     {
-        roomManager.joinRoom(arg["roomID"].GetString(), player);
+        roomManager.joinRoom(args["roomID"].GetString(), player);
     }
 
     return true;
 
 }
 
-bool RoomHandler::deltaCommand(Value& arg, Player* player)
+bool RoomHandler::removeRoomCommand(rapidjson::Value& args, Player* player)
 {
-    player->broadcastToRoom("delta");
-    return true;
+    return false;
 }

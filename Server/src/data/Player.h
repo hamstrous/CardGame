@@ -17,6 +17,7 @@ public:
     int sessionID;
 
     std::string name;
+    std::vector<std::string> localNames;
     std::string roomID;
 
     ix::WebSocket* ws;

@@ -1,6 +1,8 @@
 #include "HandlerManager.h"
 
 #include "handler/RoomHandler.h"
+#include "handler/DeltaHandler.h"
+#include "handler/MouseHandler.h"
 
 using namespace std;
 
@@ -17,4 +19,12 @@ void HandlerManager::addAllHandlerCallback()
     auto roomHandler = make_unique<RoomHandler>();
     roomHandler->addAllHandlerCallback();
     _handlerList.push_back(std::move(roomHandler));
+
+    auto deltaHandler = make_unique<DeltaHandler>();
+    deltaHandler->addAllHandlerCallback();
+    _handlerList.push_back(std::move(deltaHandler));
+
+    auto mouseHandler = make_unique<MouseHandler>();
+    mouseHandler->addAllHandlerCallback();
+    _handlerList.push_back(std::move(mouseHandler));
 }

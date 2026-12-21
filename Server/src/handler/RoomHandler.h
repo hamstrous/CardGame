@@ -9,9 +9,9 @@ public:
 
     void addAllHandlerCallback() override;
 
-    bool createRoomCommand(rapidjson::Value& arg, Player* player);
-    bool joinRoomCommand(rapidjson::Value& arg, Player* player);
-    bool deltaCommand(rapidjson::Value& arg, Player* player);
+    bool createRoomCommand(rapidjson::Value& args, Player* player);
+    bool joinRoomCommand(rapidjson::Value& args, Player* player);
+    bool removeRoomCommand(rapidjson::Value& args, Player* player);
 
 protected:
 
