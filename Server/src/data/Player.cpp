@@ -6,6 +6,7 @@
 #include "manager/RoomManager.h"
 
 using namespace std;
+using namespace rapidjson;
 
 Player::Player(ix::WebSocket* ws) : ws(ws) {}
 
@@ -50,6 +51,16 @@ void Player::broadcastToRoom(string message)
 {
     // Do not send back to itself
     room->broadcast(message, this);
+}
+
+void Player::getStateFromRoom()
+{
+    room->sendPlayerState(this);
+}
+
+void Player::applyPlayerDeltaToRoom(Value& delta)
+{
+    room->applyDelta(delta);
 }
 
 void Player::leaveRoom()

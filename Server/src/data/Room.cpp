@@ -2,6 +2,17 @@
 
 using namespace rapidjson;
 
+bool Room::checkWidgetExist(std::string widgetID)
+{
+    return stateDocument.HasMember(widgetID.c_str()) && stateDocument[widgetID.c_str()].IsObject();
+}
+
+rapidjson::Value& Room::getWidget(std::string widgetID)
+{
+    // If call this then assume exist has been check
+    return stateDocument[widgetID.c_str()].GetObj();
+}
+
 bool Room::hasPlayerName(std::string name)
 {
     for (auto player : playerSet)
@@ -54,6 +65,28 @@ void Room::renameLocalPlayer(std::string newName, std::string oldName)
     localPlayerSet.emplace(newName);
 }
 
+void Room::applyDelta() {}
+
+void Room::sendPlayerState(Player* player)
+{
+    player->waitingForStateConfirmation = true;
+
+    Document message(kObjectType);
+    auto& alloc = message.GetAllocator();
+
+    message.AddMember("cmd", "state", alloc);
+    message.AddMember("args", stateDocument, alloc);  // moves, stateDocument is now null
+
+    StringBuffer buffer;
+    Writer<StringBuffer> writer(buffer);
+    message.Accept(writer);
+
+    // move the data back before message is destroyed
+    static_cast<Value&>(stateDocument).Swap(message["args"]);
+
+    player->send(buffer.GetString());
+}
+
 void Room::broadcastAllPlayersInformation()
 {
     Document doc;
@@ -81,7 +114,7 @@ void Room::broadcastAllPlayersInformation()
         players.AddMember(Value().SetString(StringRef(cname)), "No color yet", alloc);
     }
 
-    for (auto inactiveName : localPlayerSet)
+    for (auto& inactiveName : localPlayerSet)
     {
         players.AddMember(Value().SetString(StringRef(inactiveName.c_str())), "No color yet", alloc);
     }

@@ -4,6 +4,12 @@
 
 class Room;
 
+struct DeltaRecord
+{
+    int id;
+    rapidjson::Document changes;  
+};
+
 class Player
 {
 public:
@@ -18,6 +24,10 @@ public:
 
     void broadcastToRoom(std::string message);
 
+    void getStateFromRoom();
+
+    void applyPlayerDeltaToRoom(Value& delta);
+
     void leaveRoom();
 
 public:
@@ -28,5 +38,10 @@ public:
     Room* room;
 
     ix::WebSocket* ws;
+
+    // Syncing technique
+    int latestDeltaIDbyDifferentPlayer;
+    bool waitingForStateConfirmation = false;
+    std::deque<DeltaRecord> possiblyConflictingDeltas; 
 
 };

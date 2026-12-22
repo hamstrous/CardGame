@@ -36,9 +36,9 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
         // Empty room
     }
 
-    if (args.HasMember("playerName") && args["playerName"].IsString())
+    if (args.HasMember("player") && args["player"].IsString())
     {
-        player->name = args["playerName"].GetString();
+        player->name = args["player"].GetString();
     }
 
     response.StartObject();
