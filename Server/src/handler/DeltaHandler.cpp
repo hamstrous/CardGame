@@ -13,7 +13,7 @@ using namespace ix;
 void DeltaHandler::addAllHandlerCallback()
 {
     addCommand("delta", this, &DeltaHandler::deltaCommand);
-    addCommand("confirm", this, &DeltaHandler::deltaCommand);
+    addCommand("confirm", this, &DeltaHandler::confirmCommand);
 }
 
 bool DeltaHandler::conflictCheck(rapidjson::Value& oldDelta, rapidjson::Value& newDelta)
@@ -27,7 +27,7 @@ bool DeltaHandler::conflictCheck(rapidjson::Value& oldDelta, rapidjson::Value& n
         if (newDelta.HasMember(oldWidgetID))
         {
             // New delta also has that widget
-            Value& newWidgetDelta = newDelta["oldWidgetID"];
+            Value& newWidgetDelta = newDelta[oldWidgetID];
 
             // Both got deleted so is ok
             if (oldWidgetDelta.IsNull() && newWidgetDelta.IsNull())
@@ -77,13 +77,15 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
 
     bool hasConflict = false;
 
+    Room* playerRoom = player->room;
+
     // Extract all keys
-    Value changes, 
-    int id, deltaSendID;
+    Value changes;
+    int revision = 0, deltaSendID = 0;
     string description;
-    if (args.HasMember("id") && args["id"].IsInt())
+    if (args.HasMember("revision") && args["revision"].IsInt())
     {
-        id = args["id"].GetInt();
+        revision = args["revision"].GetInt();
     }
     if (args.HasMember("deltaSendID") && args["deltaSendID"].IsInt())
     {
@@ -102,11 +104,11 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
 
     auto& deltaDeque = player->possiblyConflictingDeltas;
    
-    if (id < player->latestDeltaIDbyDifferentPlayer)
+    if (revision < player->latestDeltaIDbyDifferentPlayer)
     {
         // Clear old peer deltas before this because no conflict can happen
         // Only old peer delta but was suppose to process after this delta remain
-        while (!deltaDeque.empty() && deltaDeque.front().id <= id)
+        while (!deltaDeque.empty() && deltaDeque.front().revision <= revision)
         {
             deltaDeque.pop_front();
         }
@@ -129,13 +131,13 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
     // Now check if edit non exist widgets
     for (auto& widget : changes.GetObj())
     {
-        auto widgetID = widget.name.GetString();
+        string widgetID = widget.name.GetString();
         Value& widgetDelta = widget.value;
 
         if (widgetDelta.IsNull())
             continue;
 
-        if (player->room->checkWidgetExist(widgetID))
+        if (playerRoom->checkWidgetExist(widgetID))
             continue;
 
         // Widget not exist then if not creation then conflict
@@ -147,6 +149,8 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
         break;
     }
 
+    
+
     if (hasConflict)
     {
         player->getStateFromRoom();
@@ -154,8 +158,42 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
     }
     else
     {
+        // Make sure to not modify changes value when apply delta
+        player->applyPlayerDeltaToRoom(changes);
 
+        // confirm to player the delta
+        player->send(std::format(R"({{"cmd":"deltaConfirm","args":{{"deltaSendID":"{}"}}}})", deltaSendID));
 
+        // Store possible conflict to other players
+        for (auto playerInRoom : playerRoom->playerSet)
+        {
+            if (playerInRoom == player)
+                continue;
+            playerInRoom->latestDeltaIDbyDifferentPlayer = playerRoom->revision;
+            // Create new record for each player because of the document does not use copy constructor
+            rapidjson::Document recordChanges;
+            recordChanges.CopyFrom(changes, recordChanges.GetAllocator());
+            playerInRoom->possiblyConflictingDeltas.emplace_back(playerRoom->revision, move(recordChanges));
+        }
+
+        // broadcast the delta
+        Document broadcast(kObjectType);
+        auto& alloc = broadcast.GetAllocator();
+        broadcast.AddMember("cmd", "delta", alloc);
+        Value deltaArgs(kObjectType);
+        deltaArgs.AddMember("changes", changes, alloc);
+        deltaArgs.AddMember("description", Value().SetString(description.c_str(), alloc), alloc);
+        deltaArgs.AddMember("revision", playerRoom->revision, alloc);
+        broadcast.AddMember("args", deltaArgs, alloc);
+
+        StringBuffer buffer;
+        Writer<StringBuffer> writer(buffer);
+        broadcast.Accept(writer);
+
+        player->broadcastToRoom(buffer.GetString());
+
+        // move the data back before message is destroyed
+        //static_cast<Value&>(changes).Swap(broadcast["args"]["changes"])
     }
 
     return true;

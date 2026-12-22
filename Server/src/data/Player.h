@@ -6,8 +6,9 @@ class Room;
 
 struct DeltaRecord
 {
-    int id;
-    rapidjson::Document changes;  
+    int revision;
+    rapidjson::Document changes;
+
 };
 
 class Player
@@ -26,7 +27,7 @@ public:
 
     void getStateFromRoom();
 
-    void applyPlayerDeltaToRoom(Value& delta);
+    void applyPlayerDeltaToRoom(rapidjson::Value& delta);
 
     void leaveRoom();
 

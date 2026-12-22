@@ -1,6 +1,7 @@
 #include "Room.h"
 
 using namespace rapidjson;
+using namespace std;
 
 bool Room::checkWidgetExist(std::string widgetID)
 {
@@ -65,7 +66,50 @@ void Room::renameLocalPlayer(std::string newName, std::string oldName)
     localPlayerSet.emplace(newName);
 }
 
-void Room::applyDelta() {}
+void Room::applyDeltaRecursive(Value& currentState, Value& currentDelta)
+{
+    // decta must be objecy
+    if (!currentDelta.IsObject())
+    {
+        return;
+    }
+
+    auto& alloc = stateDocument.GetAllocator();
+
+    for (auto& property : currentDelta.GetObj())
+    {
+        auto key = property.name.GetString();
+        Value value;
+        value.CopyFrom(property.value, alloc);
+
+        if (value.IsObject())
+        {
+            if (!currentState.HasMember(key))
+            {
+                currentState.AddMember(Value().SetString(key, alloc), Value(kObjectType).Move(), alloc);
+            }
+            applyDeltaRecursive(currentState[key], currentDelta[key]);
+        }
+        else
+        {
+            if (currentState.HasMember(key))
+            {
+                currentState[key].Swap(value);
+            }
+            else
+            {
+                currentState.AddMember(Value().SetString(key, alloc), value, alloc);
+            }
+
+        }
+    }
+}
+
+void Room::applyDelta(Value& delta)
+{
+    applyDeltaRecursive(stateDocument, delta);
+    revision++;
+}
 
 void Room::sendPlayerState(Player* player)
 {
@@ -74,34 +118,35 @@ void Room::sendPlayerState(Player* player)
     Document message(kObjectType);
     auto& alloc = message.GetAllocator();
 
+    Value args(kObjectType);
+    args.AddMember("state", stateDocument, alloc);
+    args.AddMember("playersInformation", getPlayersInformationValue(alloc), alloc);
+
     message.AddMember("cmd", "state", alloc);
-    message.AddMember("args", stateDocument, alloc);  // moves, stateDocument is now null
+    message.AddMember("args", args, alloc);
 
     StringBuffer buffer;
     Writer<StringBuffer> writer(buffer);
     message.Accept(writer);
 
     // move the data back before message is destroyed
-    static_cast<Value&>(stateDocument).Swap(message["args"]);
+    static_cast<Value&>(stateDocument).Swap(message["args"]["state"]);
 
     player->send(buffer.GetString());
+
+    cout << buffer.GetString() << endl;
 }
 
-void Room::broadcastAllPlayersInformation()
+rapidjson::Value Room::getPlayersInformationValue(Value::AllocatorType& alloc)
 {
-    Document doc;
-    auto alloc = doc.GetAllocator();
-    doc.SetObject();
-
-    doc.AddMember("cmd", "playersInformation", alloc);
-
-    Value args(kObjectType);
+    Value playerInfo;
+    playerInfo.SetObject();
 
     Value sessions(kArrayType), activePlayers(kArrayType), players(kObjectType);
 
     for (auto player : playerSet)
     {
-        auto cname = player->name.c_str();
+        auto cname     = player->name.c_str();
         auto sessionID = player->sessionID.c_str();
 
         Value sessionObject(kObjectType);
@@ -119,11 +164,20 @@ void Room::broadcastAllPlayersInformation()
         players.AddMember(Value().SetString(StringRef(inactiveName.c_str())), "No color yet", alloc);
     }
 
-    args.AddMember("players", players, alloc);
-    args.AddMember("activePlayers", activePlayers, alloc);
-    args.AddMember("sessions", sessions, alloc);
+    playerInfo.AddMember("players", players, alloc);
+    playerInfo.AddMember("activePlayers", activePlayers, alloc);
+    playerInfo.AddMember("sessions", sessions, alloc);
 
-    doc.AddMember("args", args, alloc);
+    return move(playerInfo);
+}
+
+void Room::broadcastAllPlayersInformation()
+{
+    Document doc;
+    auto& alloc = doc.GetAllocator();
+
+    doc.AddMember("cmd", "playerInformation", alloc);
+    doc.AddMember("args", getPlayersInformationValue(alloc), alloc);
 
     StringBuffer buffer;
     Writer<StringBuffer> response(buffer);
