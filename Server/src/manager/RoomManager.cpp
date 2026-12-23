@@ -2,6 +2,11 @@
 
 using namespace std;
 
+RoomManager::RoomManager()
+{
+    // Load room data from file
+}
+
 RoomManager& RoomManager::getInstance()
 {
     static RoomManager roomManager;

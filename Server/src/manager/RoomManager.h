@@ -5,6 +5,7 @@
 class RoomManager
 {
 public:
+    RoomManager();
     // Singleton
     static RoomManager& getInstance();
 

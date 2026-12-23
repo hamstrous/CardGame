@@ -10,6 +10,8 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 #include "rapidjson/prettywriter.h"
+#include "rapidjson/filereadstream.h"
+#include "rapidjson/filewritestream.h"
 
 #include <iostream>
 #include <memory>
@@ -17,6 +19,7 @@
 #include <filesystem>
 #include <random>
 #include <algorithm>
+#include <cstdio>
 #include <bitset>
 #include <complex>
 #include <deque>
