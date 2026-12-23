@@ -1,5 +1,8 @@
 #pragma once
 
+// to use rapidjson with std string directly
+#define RAPIDJSON_HAS_STDSTRING 1
+
 #include <ixwebsocket/IXNetSystem.h>
 #include <ixwebsocket/IXWebSocketServer.h>
 #include <ixwebsocket/IXHttpServer.h>

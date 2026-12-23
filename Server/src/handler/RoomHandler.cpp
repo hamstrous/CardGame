@@ -65,6 +65,8 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
     {
         roomManager.joinRoom(args["roomID"].GetString(), player);
     }
+    else
+        return false;
 
     string playerName;
     string originName;

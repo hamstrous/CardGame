@@ -2,6 +2,7 @@
 
 #include "manager/RoomManager.h"
 #include "manager/PlayerManager.h"
+#include "data/Message.h"
 
 using namespace rapidjson;
 using namespace ix;
@@ -160,24 +161,24 @@ void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSoc
 {
     // Get message document
     Document message;
+    Message response;
     message.Parse(msg->str.c_str());
 
     if (!message.HasMember("cmd") || !message["cmd"].IsString())
     {
-        ws->send(R"({"cmd":"error","args":{"info":"Command is missing"}})");
+        // ws->send(R"({"cmd":"error","args":{"info":"Command is missing"}})");
+        response.errorMessage("command_missing", "Command is missing");
+        response.send(ws);
         return;
     }
 
     if (!message.HasMember("args") || !message["args"].IsObject())
     {
-        ws->send(R"({"cmd":"error","args":{"info":"Argument is missing"}})");
+        // ws->send(R"({"cmd":"error","args":{"info":"Argument is missing"}})");
+        response.errorMessage("args_missing", "Arguments is missing");
+        response.send(ws);
         return;
     }
-
-    rapidjson::StringBuffer sb;
-    rapidjson::Writer<rapidjson::StringBuffer> response(sb);
-
-    std::string returnMessage = sb.GetString();
 
     string cmd      = message["cmd"].GetString();
     Value& arguments = message["args"].GetObj();
@@ -187,12 +188,14 @@ void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSoc
 
     if (_handlerCallbackMap.contains(cmd)) {
         if (!_handlerCallbackMap[cmd](arguments, player)) {
-            ws->send(R"({"cmd":"error","args":{"info":"Handler failed to execute command"}})");
+            response.errorMessage("server", "Invalid arguments");
+            response.send(ws);
         }
     }
     else
     {
-        ws->send(R"({"cmd":"error","args":{"info":"No handler to deal with that command"}})");
+        response.errorMessage("server", "Invalid commands");
+        response.send(ws);
     }
 }
 

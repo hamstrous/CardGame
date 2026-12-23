@@ -87,10 +87,14 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
     {
         revision = args["revision"].GetInt();
     }
+    else
+        return false;
     if (args.HasMember("deltaSendID") && args["deltaSendID"].IsInt())
     {
         deltaSendID = args["deltaSendID"].GetInt();
     }
+    else
+        return false;
     if (args.HasMember("description") && args["description"].IsString())
     {
         description = args["description"].GetString();
@@ -99,6 +103,8 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
     {
         changes = args["changes"];
     }
+    else
+        return false;
 
     //current state for this client is stale
 
@@ -182,7 +188,7 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
         broadcast.AddMember("cmd", "delta", alloc);
         Value deltaArgs(kObjectType);
         deltaArgs.AddMember("changes", changes, alloc);
-        deltaArgs.AddMember("description", Value().SetString(description.c_str(), alloc), alloc);
+        deltaArgs.AddMember("description", description, alloc);
         deltaArgs.AddMember("revision", playerRoom->revision, alloc);
         broadcast.AddMember("args", deltaArgs, alloc);
 

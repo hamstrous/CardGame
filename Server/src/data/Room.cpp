@@ -133,8 +133,6 @@ void Room::sendPlayerState(Player* player)
     static_cast<Value&>(stateDocument).Swap(message["args"]["state"]);
 
     player->send(buffer.GetString());
-
-    cout << buffer.GetString() << endl;
 }
 
 rapidjson::Value Room::getPlayersInformationValue(Value::AllocatorType& alloc)
@@ -167,6 +165,7 @@ rapidjson::Value Room::getPlayersInformationValue(Value::AllocatorType& alloc)
     playerInfo.AddMember("players", players, alloc);
     playerInfo.AddMember("activePlayers", activePlayers, alloc);
     playerInfo.AddMember("sessions", sessions, alloc);
+    playerInfo.AddMember("revision", revision, alloc);
 
     return move(playerInfo);
 }
