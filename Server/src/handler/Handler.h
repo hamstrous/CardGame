@@ -7,6 +7,8 @@ class PlayerManager;
 class Room;
 class RoomManager;
 class MessageRouter;
+class GameManager;
+class Game;
 
 using HandlerCallback = std::function<bool(rapidjson::Value& args, Player* player)>;
 
@@ -37,4 +39,5 @@ protected:
     RoomManager& roomManager;
     PlayerManager& playerManager;
     MessageRouter& messageRouter;
+    GameManager& gameManager;
 };

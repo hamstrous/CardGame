@@ -3,8 +3,10 @@
 #include "manager/MessageRouter.h"
 #include "manager/RoomManager.h"
 #include "manager/PlayerManager.h"
+#include "manager/GameManager.h"
 #include "data/Player.h"
 #include "data/Room.h"
+#include "data/Game.h"
 
 using namespace std;
 using namespace rapidjson;
@@ -19,21 +21,18 @@ void RoomHandler::addAllHandlerCallback()
 
 bool RoomHandler::createRoomCommand(Value& args, Player* player)
 {
-    buffer.Clear();
-    response.Reset(buffer);
+    cleanResponse();
 
     auto room = roomManager.createRoom();
     room->addPlayer(player);
 
-    if (args.HasMember("gameID"))
+    if (args.HasMember("gameID") && args["gameID"].IsString())
     {
+        room->stateDocument.CopyFrom(gameManager.getGame(args["gameID"].GetString())->stateDocument, room->stateDocument.GetAllocator());
     }
     else if (args.HasMember("state"))
     {
-    }
-    else
-    {
-        // Empty room
+        room->stateDocument.CopyFrom(args["state"], room->stateDocument.GetAllocator());
     }
 
     if (args.HasMember("player") && args["player"].IsString())

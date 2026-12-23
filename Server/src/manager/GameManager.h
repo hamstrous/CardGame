@@ -6,9 +6,17 @@ class GameManager
 {
 public:
     GameManager();
+    ~GameManager();
 
     // Singleton
     static GameManager& getInstance();
+
+    Game* getGame(std::string gameID);
+
+    bool createGame(rapidjson::Value& doc);
+    bool updateGame(rapidjson::Value& doc);
+    bool deleteGame(std::string gameID);
+    rapidjson::Document getAllGames();
 
 public:
 

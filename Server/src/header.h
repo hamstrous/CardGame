@@ -12,6 +12,7 @@
 #include "rapidjson/prettywriter.h"
 #include "rapidjson/filereadstream.h"
 #include "rapidjson/filewritestream.h"
+#include "rapidjson/error/en.h"
 
 #include <iostream>
 #include <memory>
@@ -20,6 +21,8 @@
 #include <random>
 #include <algorithm>
 #include <cstdio>
+#include <utility>
+#include <fstream>
 #include <bitset>
 #include <complex>
 #include <deque>
@@ -45,7 +48,6 @@
 #include <stdexcept>
 #include <streambuf>
 #include <typeinfo>
-#include <utility>
 #include <valarray>
 #include <vector>
 #include <unordered_map>

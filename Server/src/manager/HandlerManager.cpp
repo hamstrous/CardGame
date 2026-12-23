@@ -4,6 +4,7 @@
 #include "handler/DeltaHandler.h"
 #include "handler/MouseHandler.h"
 #include "handler/PlayerHandler.h"
+#include "handler/GameHandler.h"
 
 using namespace std;
 
@@ -32,4 +33,8 @@ void HandlerManager::addAllHandlerCallback()
     auto playerHandler = make_unique<PlayerHandler>();
     playerHandler->addAllHandlerCallback();
     _handlerList.push_back(std::move(playerHandler));
+
+    auto gameHandler = make_unique<GameHandler>();
+    gameHandler->addAllHandlerCallback();
+    _handlerList.push_back(std::move(gameHandler));
 }

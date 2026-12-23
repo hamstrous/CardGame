@@ -71,6 +71,7 @@ target_link_libraries(GameServer PRIVATE ixwebsocket)
 if(MSVC)
     target_compile_options(GameServer PRIVATE /utf-8)
     set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT GameServer)
+    set_target_properties(GameServer PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
 # COMMAND

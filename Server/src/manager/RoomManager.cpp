@@ -7,6 +7,8 @@ RoomManager::RoomManager()
     // Load room data from file
 }
 
+RoomManager::~RoomManager() {}
+
 RoomManager& RoomManager::getInstance()
 {
     static RoomManager roomManager;

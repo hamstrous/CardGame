@@ -45,11 +45,11 @@ void Message::baseMessage()
     message.AddMember("args", args, message.GetAllocator());
 }
 
-void Message::newMessage(rapidjson::Document& document)
+void Message::newMessage(rapidjson::Value& value)
 {
     clear();
 
-    message.CopyFrom(document, message.GetAllocator());
+    message.CopyFrom(value, message.GetAllocator());
 }
 
 void Message::send(ix::WebSocket* ws)

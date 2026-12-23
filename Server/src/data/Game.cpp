@@ -3,7 +3,7 @@
 using namespace rapidjson;
 using namespace std;
 
-Game::Game(rapidjson::Document& gameJson)
+Game::Game(const rapidjson::Value& gameJson)
 {
     if (gameJson.HasMember("name") && gameJson["name"].IsString())
     {
@@ -13,17 +13,17 @@ Game::Game(rapidjson::Document& gameJson)
     {
         gameID = gameJson["gameID"].GetString();
     }
-    if (gameJson.HasMember("stateDocument") && gameJson["stateDocument"].IsObject())
+    if (gameJson.HasMember("state") && gameJson["state"].IsObject())
     {
-        stateDocument.CopyFrom(gameJson["stateDocument"], stateDocument.GetAllocator());
+        stateDocument.CopyFrom(gameJson["state"], stateDocument.GetAllocator());
     }
-    if (gameJson.HasMember("xmlDescription") && gameJson["xmlDescription"].IsObject())
+    if (gameJson.HasMember("xmlDescription") && gameJson["xmlDescription"].IsString())
     {
         xmlDescription = gameJson["xmlDescription"].GetString();
     }
 }
 
-void Game::initState(rapidjson::Document& state)
+void Game::initState(rapidjson::Value& state)
 {
     if (state.IsObject())
     {
@@ -31,22 +31,33 @@ void Game::initState(rapidjson::Document& state)
     }
 }
 
-void Game::update(rapidjson::Document& gameJson)
+void Game::update(rapidjson::Value& gameJson)
 {
+    // Cannot change id after created
     if (gameJson.HasMember("name") && gameJson["name"].IsString())
     {
         name = gameJson["name"].GetString();
     }
-    if (gameJson.HasMember("gameID") && gameJson["gameID"].IsString())
+    if (gameJson.HasMember("state") && gameJson["state"].IsObject())
     {
-        gameID = gameJson["gameID"].GetString();
+        stateDocument.CopyFrom(gameJson["state"], stateDocument.GetAllocator());
     }
-    if (gameJson.HasMember("stateDocument") && gameJson["stateDocument"].IsObject())
-    {
-        stateDocument.CopyFrom(gameJson["stateDocument"], stateDocument.GetAllocator());
-    }
-    if (gameJson.HasMember("xmlDescription") && gameJson["xmlDescription"].IsObject())
+    if (gameJson.HasMember("xmlDescription") && gameJson["xmlDescription"].IsString())
     {
         xmlDescription = gameJson["xmlDescription"].GetString();
     }
+}
+
+rapidjson::Value Game::getValue(rapidjson::Value::AllocatorType& alloc)
+{
+    Value state;
+    state.CopyFrom(stateDocument, alloc);
+
+    Value game(kObjectType);
+    game.AddMember("name", name, alloc);
+    game.AddMember("gameID", gameID, alloc);
+    game.AddMember("state", state, alloc);
+    game.AddMember("xmlDescription", xmlDescription, alloc);
+
+    return move(game);
 }

@@ -4,10 +4,13 @@
 class Game
 {
 public:
-    Game(rapidjson::Document& gameJson);
+    Game() = default;
+    Game(const rapidjson::Value& gameJson);
 
-    void initState(rapidjson::Document& state);
-    void update(rapidjson::Document& gameJson);
+    void initState(rapidjson::Value& state);
+    void update(rapidjson::Value& gameJson);
+
+    rapidjson::Value getValue(rapidjson::Value::AllocatorType& alloc);
 
 public:
 
