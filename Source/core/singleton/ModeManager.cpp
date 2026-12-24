@@ -1,9 +1,11 @@
+#include "pch.h"
 #include "ModeManager.h"
 
 using namespace ax;
 using namespace std;
 
 ModeManager* ModeManager::_instance = nullptr;
+Mode ModeManager::currentMode = Mode::EDIT;
 
 ModeManager::ModeManager()
 {

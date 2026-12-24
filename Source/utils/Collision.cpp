@@ -1,5 +1,8 @@
+#include "pch.h"
 #include "Collision.h"
+
 #include "helper.h"
+
 
 bool Collision::overlap(Polygon polygon1, Polygon polygon2, ax::Vec2& minimumTranslationVector)
 {
@@ -45,7 +48,7 @@ bool Collision::overlap(Polygon polygon1, Polygon polygon2, ax::Vec2& minimumTra
 
             if (overlap < minimumOverlap)
             {
-                overlap     = minimumOverlap;
+                minimumOverlap = overlap;
                 minimumAxis = axis;
             }
         }

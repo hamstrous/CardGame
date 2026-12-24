@@ -1,9 +1,6 @@
 #pragma once
 
-#include <axmol.h>
-
-#include <vector>
-#include <string>
+#include "pch.h"
 
 using Axis = ax::Vec2;
 

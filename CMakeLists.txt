@@ -81,9 +81,24 @@ include(AXGameTargetSetup)
 ax_setup_app_config(${APP_NAME})
 
 # Add any libraries you need to link to the project after this point
+# ---- ixwebsocket ----
+include(FetchContent)
+# Enable TLS and select a backend before declaring/adding IXWebSocket
+set(USE_TLS ON CACHE BOOL "Enable TLS" FORCE)
+set(USE_OPEN_SSL ON CACHE BOOL "Use OpenSSL" FORCE) # Use USE_MBED_TLS or USE_SECURE_TRANSPORT if preferredset(USE_ZLIB  OFF CACHE BOOL "" FORCE)  # skips find_package(ZLIB); Axmol bundles its own zlib
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+# set(CMAKE_POLICY_VERSION_MINIMUM 3.5)  # uncomment only if CMake 4.x complains
+FetchContent_Declare(ixwebsocket
+    GIT_REPOSITORY https://github.com/machinezone/IXWebSocket.git
+    GIT_TAG        v12.1.0
+    GIT_SHALLOW    TRUE)
+FetchContent_MakeAvailable(ixwebsocket)
+
+target_link_libraries(${APP_NAME} ixwebsocket)
 
 # Default Platform-specific setup
 include(AXGamePlatformSetup)
 
 # Make sure the AXGameFinalSetup is included at the end of this file
 include(AXGameFinalSetup)
+

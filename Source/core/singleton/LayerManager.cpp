@@ -1,9 +1,11 @@
+#include "pch.h"
 #include "LayerManager.h"
 
 #include "utils/ScreenHelper.h"
 
 #include "InputManager.h"
 #include "ModeManager.h"
+#include "core/ui/GuiManager.h"
 #include "ImGui/ImGuiPresenter.h"
 
 #include "core/object/Widget.h"
@@ -42,21 +44,80 @@ LayerManager::LayerManager()
     _collectionLayer = Node::create();
     _interactiveLayer = Node::create();
     _nonInteractiveLayer = Node::create();
+    _pileLayer = Node::create();
 
-    this->addChild(_objectLayer, 3);
-    this->addChild(_collectionLayer, 2);
-    this->addChild(_interactiveLayer, 1);
+    maxZMap[_objectLayer]         = 0;
+    maxZMap[_collectionLayer]     = 0;
+    maxZMap[_interactiveLayer]    = 0;
+    maxZMap[_nonInteractiveLayer] = 0;
+    maxZMap[_pileLayer]           = 0;
+
+    this->addChild(_objectLayer, 4);
+    this->addChild(_pileLayer, 3);  // Render before object
+    this->addChild(_interactiveLayer, 2);
+    this->addChild(_collectionLayer, 1);
     this->addChild(_nonInteractiveLayer, 0);
 
-    _layerList.push_back(_objectLayer);
-    _layerList.push_back(_collectionLayer);
-    _layerList.push_back(_interactiveLayer);
-    _layerList.push_back(_nonInteractiveLayer);
+    _layerList.pushBack(_objectLayer);
+    _layerList.pushBack(_pileLayer);
+    _layerList.pushBack(_collectionLayer);
+    _layerList.pushBack(_interactiveLayer);
+    _layerList.pushBack(_nonInteractiveLayer);
 
     _enlargeSprite = Sprite::create();
     _enlargeSprite->setGlobalZOrder(helper::enumToNum(constant::ZOrder::TOP_MOST));
     _enlargeSprite->setVisible(false);
     this->addChild(_enlargeSprite);
+
+    GuiManager::getInstance()->addCallbackToImGuiDrawLoop(
+        [this](){
+        ImGui::Begin("Layer");
+
+        auto drawHeader = [](const char* text) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+            ImGui::PushFont(NULL, 20.0f);
+            ImGui::Text("%s", text);
+            ImGui::PopFont();
+            ImGui::PopStyleColor();
+        };
+
+        sortAllLayersChildren();
+
+        drawHeader("Object");
+        auto children = _objectLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        drawHeader("Interactive");
+        children = _interactiveLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        drawHeader("Collection");
+        children = _collectionLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        drawHeader("Non Interactive");
+        children = _nonInteractiveLayer->getChildren();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+        {
+            auto widget = static_cast<Widget*>(*it);
+            ImGui::Text("%s", widget->getId().c_str());
+        }
+
+        ImGui::End();
+        }
+    );
 }
 
 LayerManager* LayerManager::getInstance()
@@ -126,7 +187,7 @@ void LayerManager::enlargeWidget(Widget* widget)
     }
 
     // Only for play mode
-    if (widget->getEnlargeRatio() == 0 || ModeManager::getInstance()->getCurrentMode() != Mode::PLAY || !widget->haveActiveFace())
+    if (widget->getEnlargeRatio() == 0 || ModeManager::currentMode != Mode::PLAY || !widget->haveActiveFace())
         return;
 
     helper::spriteSetUpWithFileName(_enlargeSprite, widget->getActiveFaceFileLink(), Vec2(0.5, 0.5f));
@@ -151,24 +212,58 @@ void LayerManager::disruptEnlargeWidget()
     }
 }
 
-void LayerManager::addNodeToObjectLayer(Node* widget)
+ax::Vector<Node*>& LayerManager::getObjectLayerNode() const
 {
-    _objectLayer->addChild(widget, _objectLayer->getChildrenCount());
+    return _objectLayer->getChildren();
 }
 
-void LayerManager::addNodeToCollectionLayer(Node* widget)
+int LayerManager::getObjectLayerCount() const
 {
-    _collectionLayer->addChild(widget, _collectionLayer->getChildrenCount());
+    return _objectLayer->getChildrenCount();
 }
 
-void LayerManager::addNodeToInteractiveLayer(Node* widget)
+ax::Vector<Node*>& LayerManager::getWidgetLayerChildren(Widget* widget) const
 {
-    _interactiveLayer->addChild(widget, _interactiveLayer->getChildrenCount());
+    return widget->getParent()->getChildren();
 }
 
-void LayerManager::addNodeToNonInteractiveLayer(Node* widget)
+int LayerManager::getWidgetLayerChildrenCount(Widget* widget) const
 {
-    _nonInteractiveLayer->addChild(widget, _nonInteractiveLayer->getChildrenCount());
+    return widget->getParent()->getChildren().size();
+}
+
+int LayerManager::getIndexInLayer(Widget* widget)
+{
+    return getWidgetLayerChildren(widget).getIndex(widget);
+}
+
+void LayerManager::addWidgetToPileLayer(Widget* widget)
+{
+    _pileLayer->addChild(widget, ++maxZMap[_pileLayer]);
+    widgetMap[widget->getId()] = widget;
+}
+
+void LayerManager::addWidgetToObjectLayer(Widget* widget)
+{
+    _objectLayer->addChild(widget, ++maxZMap[_objectLayer]);
+    widgetMap[widget->getId()] = widget;
+}
+
+void LayerManager::addWidgetToCollectionLayer(Widget* widget)
+{
+    _collectionLayer->addChild(widget, ++maxZMap[_collectionLayer]);
+    widgetMap[widget->getId()] = widget;
+}
+
+void LayerManager::addWidgetToInteractiveLayer(Widget* widget)
+{
+    _interactiveLayer->addChild(widget, ++maxZMap[_interactiveLayer]);
+    widgetMap[widget->getId()] = widget;
+}
+
+void LayerManager::addWidgetToNonInteractiveLayer(Widget* widget)
+{
+    _nonInteractiveLayer->addChild(widget, ++maxZMap[_nonInteractiveLayer]);
 }
 
 void LayerManager::removeWidgetFromObjectLayer(Widget* widget)
@@ -206,8 +301,24 @@ bool LayerManager::isWidgetInLayer(Widget* widget)
            parent == _nonInteractiveLayer;
 }
 
+void LayerManager::bringWidgetToFront(Widget* widget) {
+    AXASSERT(isWidgetInLayer(widget), "Widget bring to front not in layer");
+    widget->setLocalZOrder(++maxZMap[widget->getParent()]);
+}
+
+void LayerManager::bringWidgetsToFront(ax::Vector<Widget*> widgets)
+{
+    sort(widgets.begin(), widgets.end(),
+         [](Widget* a, Widget* b) { return a->getLocalZOrder() < b->getLocalZOrder(); });
+
+    for (auto widget : widgets)
+    {
+        widget->setLocalZOrder(++maxZMap[widget->getParent()]);
+    }
+}
+
 void LayerManager::moveWidgetToFront(Widget* widget) {
-    moveWidgetToSpecificOrder(widget, widget->getParent()->getChildrenCount() - 1);
+    moveWidgetToSpecificOrder(widget, getWidgetLayerChildrenCount(widget) - 1);
 }
 
 void LayerManager::moveWidgetToBack(Widget* widget) {
@@ -215,84 +326,73 @@ void LayerManager::moveWidgetToBack(Widget* widget) {
 }
 
 void LayerManager::moveWidgetForward(Widget* widget) {
-    moveWidgetToSpecificOrder(widget, widget->getLocalZOrder() + 1);
+    moveWidgetToSpecificOrder(widget, getWidgetLayerChildren(widget).getIndex(widget) + 1);
 }
 
 void LayerManager::moveWidgetBackward(Widget* widget) {
-    moveWidgetToSpecificOrder(widget, widget->getLocalZOrder() - 1);
+    moveWidgetToSpecificOrder(widget, getWidgetLayerChildren(widget).getIndex(widget) - 1);
 }
 
-void LayerManager::moveWidgetToSpecificOrder(Widget* widget, int order) {
+void LayerManager::moveWidgetToSpecificOrder(Widget* widget, int newIndex) {
+    // Z order (or just z) is the actual value which can be any
+    // Index is where it is in the layer, range from 0 to count - 1
+
+    AXASSERT(isWidgetInLayer(widget), "Widget has no parent layer");
+
     // Change zorder of the widget
     Node* layer = widget->getParent();
     layer->sortAllChildren();  // Ensure children are sorted so the algo correct
-    AXASSERT(layer != nullptr, "Widget has no parent layer");
 
     int count = layer->getChildrenCount();
     auto& children = layer->getChildren();
     
-    int currentOrder = widget->getLocalZOrder();
-
     // make sure order is within bounds
-    if (order < 0) order = 0;
-    if (order >= count) order = count - 1;
+    if (newIndex < 0) newIndex = 0;
+    if (newIndex >= count) newIndex = count - 1;
 
-    if (currentOrder == order) return;
+    int currentIndex = children.getIndex(widget);
+    int offset       = newIndex > currentIndex ? 1 : -1;
 
-    for (int i = 0; i < count; ++i)
+    while (currentIndex != newIndex)
     {
-        if (children.at(i) == widget)
-        {
-            AXASSERT(i == currentOrder, "Widget order must equal its index when sorted");
-            widget->setLocalZOrder(order);
-            int offset = (order > i) ? 1 : -1;
-            // Adjust the z-order of other widgets in the layer
-            for (int j = i + offset; j >= 0 && j < count; j += offset)
-            {
-                auto child = children.at(j);
-                if (child != widget)
-                {
-                    child->setLocalZOrder(child->getLocalZOrder() - offset);
-                }
-                // We only move offseted amount to shift necessary widget order
-                if (order - currentOrder == j - i)
-                    return;
-            }
+        auto widget1 = children[currentIndex];
+        auto widget2 = children[currentIndex + offset];
 
-            break;
-        }
+        // Swap the order, not the object at index
+        int tempZ = widget1->getLocalZOrder();
+        widget1->setLocalZOrder(widget2->getLocalZOrder());
+        widget2->setLocalZOrder(tempZ);
+
+        currentIndex += offset;
     }
 
 }
 
-void LayerManager::moveWidgetsToFront(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsToFront(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 0);
 }
 
-void LayerManager::moveWidgetsToBack(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsToBack(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 2);
 }
 
-void LayerManager::moveWidgetsForward(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsForward(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 1);
 }
 
-void LayerManager::moveWidgetsBackward(std::set<Widget*>& widgets) {
+void LayerManager::moveWidgetsBackward(Vector<Widget*>& widgets) {
     moveWidgetsByOffsetPreparation(widgets, 3);
 }
 
-void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, int type) {
-    // If widgets is in holder then the holder manage their order
-    //set<Widget*> heldWidgets;
-    //for (auto& widget : widgets)
-    //{
-    //    if (widget->isHeld())
-    //        heldWidgets.insert(widget);
+void LayerManager::moveWidgetsByOffset(ax::Vector<Widget*>& widgets, int offset)
+{
+    moveWidgetsByOffsetPreparation(widgets, -1, offset);
+}
 
-    //}
+void LayerManager::moveWidgetsByOffsetPreparation(Vector<Widget*>& widgets, int type, int offset) {
 
     sortAllLayersChildren();
-    map<Node*, vector<Widget*>> needMovingWidgets;
+    map<Node*, Vector<Widget*>> needMovingWidgets;
     map<Node*, Vector<Node*>> layerChildren;
 
     for (auto& layer : _layerList)
@@ -302,36 +402,39 @@ void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, in
 
     for (auto& [layer, children] : layerChildren)
     {
-        needMovingWidgets[layer] = vector<Widget*>();
+        needMovingWidgets[layer] = Vector<Widget*>();
         for (auto& child : children)
         {
-            if (widgets.contains(static_cast<Widget*>(child)))// && !heldWidgets.contains(static_cast<Widget*>(child)))
+            if (widgets.contains(static_cast<Widget*>(child)))
             {
-                needMovingWidgets[layer].push_back(static_cast<Widget*>(child));
+                needMovingWidgets[layer].pushBack(static_cast<Widget*>(child));
             }
         }
 
         if (needMovingWidgets[layer].empty())
             continue;
 
-        long long minOrder, maxOrder, offset = 0;
-        minOrder = needMovingWidgets[layer].front()->getLocalZOrder();
-        maxOrder = needMovingWidgets[layer].back()->getLocalZOrder();
-        if (type == 0)  // move to front
+        long long minIndex, maxIndex;
+        minIndex = children.getIndex(needMovingWidgets[layer].front());
+        maxIndex = children.getIndex(needMovingWidgets[layer].back());
+        if(offset == 0)
         {
-            offset = max(layer->getChildrenCount() - 1 - maxOrder, 1LL);
-        }
-        else if (type == 1)  // move forward
-        {
-            offset = 1;
-        }
-        else if (type == 2)  // move to back
-        {
-            offset = min(-minOrder, -1LL);
-        }
-        else if (type == 3)  // move backward
-        {
-            offset = -1;
+            if (type == 0)  // move to front
+            {
+                offset = max(layer->getChildrenCount() - 1 - maxIndex, 1LL);
+            }
+            else if (type == 1)  // move forward
+            {
+                offset = 1;
+            }
+            else if (type == 2)  // move to back
+            {
+                offset = min(-minIndex, -1LL);
+            }
+            else if (type == 3)  // move backward
+            {
+                offset = -1;
+            }
         }
         moveWidgetsOnSpecificLayerByOffset(layerChildren[layer], needMovingWidgets[layer], offset);
 
@@ -341,18 +444,25 @@ void LayerManager::moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, in
 }
 
 void LayerManager::moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren,
-                                                      std::vector<Widget*>& needMovingWidgets,
+                                                      ax::Vector<Widget*>& needMovingWidgets,
                                                       long long offset)
 {
+    // Direction of moving (forward or backward)
     int increment  = (offset > 0) ? 1 : -1;
 
-    int bound = (offset > 0) ? min(layerChildren.size() - 1, needMovingWidgets.back()->getLocalZOrder() + offset)
-                             : max(0LL, needMovingWidgets.front()->getLocalZOrder() + offset);
+    // Final index
+    int bound = (offset > 0) ? min(layerChildren.size() - 1, layerChildren.getIndex(needMovingWidgets.back()) + offset)
+                             : max(0LL, layerChildren.getIndex(needMovingWidgets.front()) + offset);
 
-    int startIndex = (offset > 0) ? needMovingWidgets.front()->getLocalZOrder() : needMovingWidgets.back()->getLocalZOrder();
+    int startIndex = (offset > 0) ? layerChildren.getIndex(needMovingWidgets.front())
+                                  : layerChildren.getIndex(needMovingWidgets.back());
+    int lowIndex = startIndex;
+    int highIndex = bound + increment * (-needMovingWidgets.size() + 1);
 
-    int lowOrder = startIndex;
-    int highOrder = bound + increment * (-needMovingWidgets.size() + 1);
+    // Store previous order to update new order
+    std::vector<int> previousOrderList;
+    for (auto child : layerChildren)
+        previousOrderList.push_back(child->getLocalZOrder());
 
     for (int i = startIndex; (offset > 0) ? (i <= bound) : (i >= bound); i += increment)
     {
@@ -360,30 +470,28 @@ void LayerManager::moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerCh
         AXASSERT(child != nullptr, "Layer child is null");
         if (std::find(needMovingWidgets.begin(), needMovingWidgets.end(), child) != needMovingWidgets.end())
         {
-            child->setLocalZOrder(highOrder);
-            highOrder += increment;
+            child->setLocalZOrder(previousOrderList[highIndex]);
+            highIndex += increment;
         }
         else
         {
-            child->setLocalZOrder(lowOrder);
-            lowOrder += increment;
+            child->setLocalZOrder(previousOrderList[lowIndex]);
+            lowIndex += increment;
         }
     }
 }
 
 void LayerManager::hideWidget(Widget* widget)
 {
-    widget->pause();
-    widget->setVisible(false);
+    widget->hide();
 }
 
 void LayerManager::showWidget(Widget* widget)
 {
-    widget->resume();
-    widget->setVisible(true);
+    widget->show();
 }
 
-void LayerManager::deleteWidgets(set<Widget*>& widgets) {
+void LayerManager::deleteWidgets(Vector<Widget*>& widgets) {
     auto inputManager = InputManager::getInstance();
     AXASSERT(inputManager != nullptr, "InputManager instance is null");
     for (auto widget : widgets)
@@ -392,10 +500,6 @@ void LayerManager::deleteWidgets(set<Widget*>& widgets) {
     }
     // Dont use the clearSelectedWidgets() function here,
     // because it will clear the visuals of the widgets, which are already deleted
-    if (inputManager->isWidgetSelected(inputManager->getSelectedAloneWidget()))
-    {
-        inputManager->setSelectedAloneWidget(nullptr);
-    }
     if (inputManager->isWidgetSelected(inputManager->getHoveringWidget()))
     {
         inputManager->setHoveringWidget(nullptr);
@@ -403,10 +507,10 @@ void LayerManager::deleteWidgets(set<Widget*>& widgets) {
     widgets.clear();
 }
 
-void LayerManager::duplicateWidgets(set<Widget*>& widgets) {
+void LayerManager::duplicateWidgets(Vector<Widget*>& widgets) {
     // Sort the widgets by their z-order to maintain the order when duplicating
-    std::vector<Widget*> sortedWidgets(widgets.begin(), widgets.end());
-    vector<Widget*> newWidgets;
+    ax::Vector<Widget*> sortedWidgets = widgets;
+    Vector<Widget*> newWidgets;
     std::sort(sortedWidgets.begin(), sortedWidgets.end(),
               [](Widget* a, Widget* b) { return a->getLocalZOrder() < b->getLocalZOrder(); }
     );
@@ -414,7 +518,7 @@ void LayerManager::duplicateWidgets(set<Widget*>& widgets) {
     {
         Widget* newWidget = widget->clone();
         newWidget->addToLayer();
-        newWidgets.push_back(newWidget);
+        newWidgets.pushBack(newWidget);
     }
     // The newly duplicated widgets should be selected
     // And the previous selection should be cleared
@@ -455,4 +559,43 @@ Holder* LayerManager::findHoveredOnHolder(Widget* widget)
         }
     }
     return bestFitHolder;
+}
+
+Widget* LayerManager::getWidgetFromID(std::string id)
+{
+    if (widgetMap.contains(id))
+    {
+        return widgetMap[id];
+    }
+    return nullptr;
+}
+
+rapidjson::Document LayerManager::getStateDocument()
+{
+    Document doc;
+    doc.SetObject();
+    auto& alloc = doc.GetAllocator();
+
+    //for (auto layer : _layerList)
+    //{
+    for (auto node : _objectLayer->getChildren())
+        {
+            auto widget = dynamic_cast<Widget*>(node);
+            if (!widget)
+                continue;
+
+            auto widgetValue = widget->getValue(alloc);
+            AXLOGD("{}", widget->getJsonString());
+
+            //value.CopyFrom(widgetDoc, alloc);
+
+            doc.AddMember(rapidjson::Value(widget->getId().c_str(), alloc), widgetValue, alloc);
+        }
+    //}
+        StringBuffer buffer;
+        PrettyWriter<StringBuffer> writer(buffer);
+        doc.Accept(writer);
+
+    AXLOGD("{}", buffer.GetString());
+    return doc;
 }

@@ -1,16 +1,21 @@
+#include "pch.h"
 #include "Widget.h"
-#include "utils/helper.h"
+
+#include "utils/helper.h"  
 #include "utils/ScreenHelper.h"
 #include "utils/Collision.h"
 
-#include "core/const/GameConstants.h"
-#include "core/object/Holder.h"
+#include "core/const/GameConstants.h" 
+#include "core/object/Holder.h" 
+#include "core/object/Pile.h" 
 
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
 
-#include "ImGui/ImGuiPresenter.h"
+#include "core/model/DefaultModel.h"
+#include "core/model/WidgetModel.h"
+ 
 USING_NS_AX_EXT;
 using namespace helper;
 using namespace ax;
@@ -26,14 +31,123 @@ Widget* Widget::create()
         widget->autorelease();
         return widget;
     }
-    AX_SAFE_DELETE(widget);
+    AX_SAFE_DELETE(widget); 
     return nullptr;
+}
+
+WidgetModel Widget::getLoadedModel()
+{
+    WidgetModel constructModel;
+
+    constructModel.id = getId();
+
+    // Transform
+    constructModel.x            = _position.x;
+    constructModel.y            = _position.y;
+    constructModel.z            = _localZOrder;
+    constructModel.width        = _contentSize.width;
+    constructModel.height       = _contentSize.height;
+    constructModel.rotation     = _rotationX;
+    constructModel.enlargeRatio = _enlargeRatio;
+
+    // Face
+    constructModel.faceImageLinkList = _faceImageLinkList;
+    constructModel.activeFace        = _activeFace;
+    constructModel.faceCycle         = _faceCycle;
+
+    // Rotation
+    constructModel.allowedRotation = _allowedRotation;
+
+    // Click & Drag
+    constructModel.clickable = _clickable;
+    constructModel.draggable = _draggable;
+    constructModel.rotatable = _rotatable;
+    constructModel.scalable  = _scalable;
+
+    // Hierarchy
+    for (auto child : _children)
+    {
+        constructModel.children.push_back(child->getId());
+    }
+
+    constructModel.holderParent = _holderParent ? _holderParent->getId() : "";
+    constructModel.pileParent   = _pileParent ? _pileParent->getId() : "";
+
+    return constructModel;
+}
+
+void Widget::constructFieldFromDocument(rapidjson::Document& doc)
+{
+    WidgetModel constructModel;
+    constructModel.deserialize(doc);
+
+    _id = constructModel.id;
+
+    // Transform
+    setPosition(constructModel.x, constructModel.y);
+    setContentSize(Vec2(constructModel.width, constructModel.height));
+    setRotation(constructModel.rotation);
+    _enlargeRatio = constructModel.enlargeRatio;
+
+    // Face
+    for (auto face : constructModel.faceImageLinkList)
+    {
+        addFace(face);
+    }
+    _activeFace        = constructModel.activeFace;
+    _faceCycle         = constructModel.faceCycle;
+
+    // Rotation
+    _allowedRotation = constructModel.allowedRotation;
+
+    // Click & Drag
+    _clickable = constructModel.clickable;
+    _draggable = constructModel.draggable;
+    _rotatable = constructModel.rotatable;
+    _scalable  = constructModel.scalable;
+
+    addToLayer();
+}
+
+void Widget::constructRelationFromDocument(rapidjson::Document& doc)
+{
+    // Hierarchy
+    // Expect all widget have been created
+    WidgetModel relationModel;
+    relationModel.deserialize(doc);
+
+    for (auto strId : relationModel.children)
+    {
+        _children.pushBack(_layerManager->getWidgetFromID(strId));
+    }
+    if (!relationModel.holderParent.empty())
+        // The id must be holder
+        _holderParent = static_cast<Holder*>(_layerManager->getWidgetFromID(relationModel.holderParent));
+
+    if (!relationModel.pileParent.empty())
+        // The id must be pile
+        _pileParent = static_cast<Pile*>(_layerManager->getWidgetFromID(relationModel.pileParent));
+}
+
+rapidjson::Document Widget::getDocument()
+{
+    return getLoadedModel().getParsedDocument();
+}
+
+rapidjson::Value Widget::getValue(Document::AllocatorType& alloc)
+{
+    return getLoadedModel().getValue(alloc);
+}
+
+std::string Widget::getJsonString()
+{
+    return getLoadedModel().getSerializeString();
 }
 
 // The layer that widget get added to is deterministic
 void Widget::addToLayer()
 {
-    LayerManager::getInstance()->addNodeToObjectLayer(this);
+    _layerManager->addWidgetToObjectLayer(this);
 }
 
 bool Widget::init()
@@ -49,6 +163,13 @@ bool Widget::init()
     _mouseListener->setSwallowMouse(true);
     _eventDispatcher->addEventListenerWithSceneGraphPriority(_mouseListener, this);
 
+    // Set up shadow for holder
+    _shadow = Sprite::create();
+    _shadow->setVisible(false);
+    // Turn dark
+    _shadow->setColor(Color3B::BLACK);
+    _shadow->setOpacity(128);
+
     setUpMainVisual();  //Before effect
     setUpInteractEffect();
 
@@ -56,15 +177,28 @@ bool Widget::init()
 
     _inspectorData = createInspectorData();
 
-    _id = _count++;
+    _id = getType() + to_string((_count++));
     this->setName(getId());
 
-    addAllowedRotation(0);
-    addAllowedRotation(90);
-    addAllowedRotation(180);
-    addAllowedRotation(270);
-
     _faceCycle = 1;
+
+    // Shadow is behind widget but in front of every previous widget
+    _shadow->setLocalZOrder(-1);
+    this->addChild(_shadow);
+
+    _inputManager = InputManager::getInstance();
+    _layerManager = LayerManager::getInstance();
+
+    // Pilable widget automatically have pile of itself
+    if (isPilable())
+    {
+        _pileParent = Pile::create();
+        _pileParent->addToLayer();
+        // assume same world space
+        _pileParent->setPosition(this->getPosition());
+        _pileParent->addWidgetChildren(this);
+        
+    }
 
     return true;
 }
@@ -79,19 +213,44 @@ Widget* Widget::clone() const
     return widget;
 }
 
+void Widget::deleteFromAll()
+{
+    // TODO: implent widget vector that track all reference
+    // Then at the end of frame check if widget is marked then call total removal
+   
+    //Temp
+    removeFromParentAndCleanup(true);
+}
+
 void Widget::update(float delta) {
-    InputManager* inputManager = InputManager::getInstance();
-    inputManager->isWidgetIntersectingRubberBand(this);
+    // Rubberband is mouse input, so only check when visible
+    if (isVisible())
+    {
+        _inputManager->isWidgetIntersectingRubberBand(this);
+    }
+
+    // Always check to find it holder parent, but the logic is on holder
+    _holderParent = _layerManager->findHoveredOnHolder(this);
 }
 
 void Widget::setContentSize(const ax::Size& contentSize) {
     Node::setContentSize(contentSize);
     if (_image) {
         _image->setContentSize(contentSize);
+        _shadow->setContentSize(contentSize);
     }
 }
 
-void Widget::setUpInteractEffect() {
+void Widget::setDefaultContentSize(const ax::Size& contentSize)
+{
+    auto orignalAnchor = this->getAnchorPoint();
+    setNodeAnchorPointPreservePosition(this, Vec2::ANCHOR_TOP_LEFT);
+    setContentSize(contentSize);
+    setNodeAnchorPointPreservePosition(this, orignalAnchor);
+}
+
+void Widget::setUpInteractEffect()
+{
     this->setAnchorPoint(Vec2(0.5f, 0.5f));
 
     _hoverVisual = ax::DrawNode::create();
@@ -110,6 +269,7 @@ void Widget::setUpInteractEffect() {
     _rotatableCircleVisual->properties.setDrawOrder(true);
     this->addChild(_rotatableCircleVisual);
 
+    // Allow changing opacity and will affect children
     setCascadeOpacityEnabled(true);
 }
 
@@ -122,13 +282,11 @@ void Widget::setUpMainVisual() {
     _image = Sprite::create();
     this->addChild(_image);
 
-    addFace("card/2B.png");
-
     schedule([this](float delta) {
         _drawNodeVisual->clear();
-        _drawNodeVisual->drawRect(ax::Vec2(0, 0), this->getContentSize(), ax::Color4F::BLACK, 4.f);
-        _drawNodeVisual->drawDot(this->getAnchorPointInPoints(), 5.f, ax::Color4F::RED);
-    }, "placeholder_visual");
+        _drawNodeVisual->drawRect(ax::Vec2(0, 0), this->getContentSize(), ax::Color4F::BLACK, 1.f);
+        _drawNodeVisual->drawDot(this->getAnchorPointInPoints(), 1.f, ax::Color4F::RED);
+    }, getId() + "_visual");
 }
 
 bool Widget::onMouseDown(ax::Event* event)
@@ -143,14 +301,14 @@ bool Widget::onMouseDown(ax::Event* event)
     auto borderPos = isPointOnBorder(mousePos, 10);
     if (!isRightMouseButton && borderPos != BorderPosition::NONE)
     {
-        if(InputManager::getInstance()->justClickedOnWidgetBorder(this, _borderPointsNormalized[borderPos]))
+        if(_inputManager->justClickedOnWidgetBorder(this, _borderPointsNormalized[borderPos]))
             return true;
     }
 
     // If click on rotatable circle and in select mode alone then rotate
     if (!isRightMouseButton && isPointOnRotatableCircle(mousePos, 10))
     {
-        if (InputManager::getInstance()->justClickedOnWidgetCircle(this))
+        if (_inputManager->justClickedOnWidgetCircle(this))
             return true;
     }
 
@@ -159,7 +317,7 @@ bool Widget::onMouseDown(ax::Event* event)
     if (this->hitTest(mousePos))
     {
         //AXLOGD("Widget clicked");
-        InputManager::getInstance()->justMouseDownInsideWidget(this);
+        _inputManager->justMouseDownInsideWidget(this);
         return true;  // Event swallowed
     }
     return false;  // Propagate to other listeners
@@ -171,7 +329,7 @@ bool Widget::onMouseMove(ax::Event* event)
     auto mousePos     = ScreenHelper::convertScreenPositionToWorld(ax::Vec2(e->getCursorX(), e->getCursorY()));
     if (Collision::overlap(this, mousePos))  // containPoint(this,mousePos))
     {
-        InputManager::getInstance()->hoveringInsideWidget(this);
+        _inputManager->hoveringInsideWidget(this);
         return true;  // Event swallowed
     }
     return false;  // Propagate to other listeners
@@ -285,7 +443,7 @@ void Widget::drawScalableBorder() {
     if (_scalableBorderVisual == nullptr)
         return;
 
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::EDIT)
+    if (ModeManager::currentMode != Mode::EDIT)
         return;
 
     _scalableBorderVisualActive = true;
@@ -496,60 +654,16 @@ void Widget::removeFace(int index)
 
 void Widget::setActiveFace(int index)
 {
-    _image->setTexture(_faceImageLinkList[index]);
-    _image->setStretchEnabled(true);
-    _image->getTexture()->setAliasTexParameters();
-    _image->setAnchorPoint(Vec2(0.f, 0.f));
-    _image->setContentSize(this->getContentSize());
+
+    helper::spriteSetUpWithFileName(_image, this->getActiveFaceFileLink(), Vec2(0.f, 0.f), getContentSize());
+    helper::spriteSetUpWithFileName(_shadow, this->getActiveFaceFileLink(), Vec2(0.5f, 0.5f), getContentSize());
+    _shadow->setVisible(false);
 }
 
-void Widget::draggingAlone()
+void Widget::addWidgetChildren(Widget* widget)
 {
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::PLAY)
-        return;
-
-    if (_holderParent != nullptr)
-    {
-        _holderParent->onWidgetLeave(this);
-        _holderParent = nullptr;
-        // If leave then stop cant also hover on the same frame
-        return;
-    }
-
-    auto hoveredOnHolder = LayerManager::getInstance()->findHoveredOnHolder(this);
-
-    // If the currently hover on different from before mean we left it
-    if (_hoverParent != hoveredOnHolder && _hoverParent != nullptr)
-    {
-        _hoverParent->otherStopHoveringOnAbove(this);
-        this->otherStopHoveringDownBelow(_hoverParent);
-
-    }
-    // If hovering on something constantly call it
-    if (hoveredOnHolder != nullptr)
-    {
-        hoveredOnHolder->otherHoveringOnAbove(this);
-        this->otherHoveringDownBelow(hoveredOnHolder);
-
-    }
-}
-
-void Widget::droppedAlone()
-{
-    if (_hoverParent == nullptr)
-        return;
-
-    auto holder = dynamic_cast<Holder*>(_hoverParent);
-    this->setHoverParent(nullptr);
-    if (holder == nullptr)
-        return;
-    holder->onWidgetEnter(this);
-    _holderParent = holder;
-}
-
-void Widget::otherHoveringDownBelow(Widget* widget)
-{
-    this->setHoverParent(widget);
+    if (!_children.contains(widget))
+        _children.pushBack(widget);
 }
 
 // assume that we want to set the anchor in the oposite direction
@@ -557,12 +671,23 @@ void Widget::otherHoveringDownBelow(Widget* widget)
 ax::Vec2 Widget::getPositionOffsetByDirection(Vec2 position, Vec2 offsetDirection)
 {
     offsetDirection.normalize();
-    return position + _contentSize/2 * offsetDirection;
+    return position + _contentSize / 2 * offsetDirection;
+}
+
+void Widget::setPileParent(Pile* pile)
+{
+    if (_pileParent == pile)
+        return;
+   
+    _pileParent = pile;
+    
 }
 
 Widget::BorderPosition Widget::isPointOnBorder(const Vec2& point, float threshold) const
 {
-    if (ModeManager::getInstance()->getCurrentMode() != Mode::EDIT)
+    if (ModeManager::currentMode != Mode::EDIT)
+        return BorderPosition::NONE;
+    if (!_scalable)
         return BorderPosition::NONE;
 
     float width = this->getContentSize().width;
@@ -584,6 +709,8 @@ Widget::BorderPosition Widget::isPointOnBorder(const Vec2& point, float threshol
 
 bool Widget::isPointOnRotatableCircle(const Vec2& point, float threshold) const
 {
+    if (!_rotatable)
+        return false;
     auto circleCenterLocal = _rotatableCirclePosition * Vec2(this->getContentSize().x, 1);
     Vec2 circleCenter = this->convertToWorldSpace(circleCenterLocal);
     return point.distance(circleCenter) <= threshold;
@@ -628,4 +755,18 @@ Vec2 Widget::getBorderPoint(BorderPosition position, float offset) const
         break;
     }
     return point + Vec2(offset, offset);
+}
+
+// hide mean widget not visible and not interactable via mouse
+// but still exist and other can interact with it
+void Widget::hide()
+{
+    _eventDispatcher->removeEventListener(_mouseListener);
+    setVisible(false);
+}
+
+void Widget::show()
+{
+    _eventDispatcher->addEventListenerWithSceneGraphPriority(_mouseListener, this);
+    setVisible(true);
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "axmol.h"
+#include "pch.h"
 
 class Widget;
 class Holder;
@@ -8,7 +8,8 @@ class EventListenerMode;
 class EventMode;
 // This class organize the order each widget appear on screen
 // object -> collection -> interactive -> non interactive
-// Ensure the order of each widget is from 0 to count, with no gap or duplicate
+// For move operation, the z order will be swap
+// For move a single or multiple widgets to front when click normally use max z
 
 class LayerManager : public ax::Node
 {
@@ -31,11 +32,19 @@ public:
     void stopEnlargeWidget();
     void disruptEnlargeWidget();
 
+    ax::Vector<Node*>& getObjectLayerNode() const;
+    int getObjectLayerCount() const;
 
-    void addNodeToObjectLayer(Node* widget);
-    void addNodeToCollectionLayer(Node* widget);
-    void addNodeToInteractiveLayer(Node* widget);
-    void addNodeToNonInteractiveLayer(Node* widget);
+    ax::Vector<Node*>& getWidgetLayerChildren(Widget* widget) const;
+    int getWidgetLayerChildrenCount(Widget* widget) const;
+
+    int getIndexInLayer(Widget* widget);
+
+    void addWidgetToPileLayer(Widget* widget);
+    void addWidgetToObjectLayer(Widget* widget);
+    void addWidgetToCollectionLayer(Widget* widget);
+    void addWidgetToInteractiveLayer(Widget* widget);
+    void addWidgetToNonInteractiveLayer(Widget* widget);
 
     void removeWidgetFromObjectLayer(Widget* widget);
     void removeWidgetFromCollectionLayer(Widget* widget);
@@ -46,29 +55,38 @@ public:
     
     bool isWidgetInLayer(Widget* widget);
 
+    void bringWidgetToFront(Widget* widget);
+    void bringWidgetsToFront(ax::Vector<Widget*> widgets);
+
     void moveWidgetToFront(Widget* widget);
     void moveWidgetToBack(Widget* widget);
     void moveWidgetForward(Widget* widget);
     void moveWidgetBackward(Widget* widget);
     void moveWidgetToSpecificOrder(Widget* widget, int order);
 
-    void moveWidgetsToFront(std::set<Widget*>& widgets);
-    void moveWidgetsToBack(std::set<Widget*>& widgets);
-    void moveWidgetsForward(std::set<Widget*>& widgets);
-    void moveWidgetsBackward(std::set<Widget*>& widgets);
+    void moveWidgetsToFront(ax::Vector<Widget*>& widgets);
+    void moveWidgetsToBack(ax::Vector<Widget*>& widgets);
+    void moveWidgetsForward(ax::Vector<Widget*>& widgets);
+    void moveWidgetsBackward(ax::Vector<Widget*>& widgets);
+    void moveWidgetsByOffset(ax::Vector<Widget*>& widgets, int offset);
 
-    void moveWidgetsByOffsetPreparation(std::set<Widget*>& widgets, int type); //0 : front, 1: forward, 2: back, 3: backward
-    void moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren, std::vector<Widget*>& needMovingWidgets, long long offset);
+    void moveWidgetsByOffsetPreparation(ax::Vector<Widget*>& widgets, int type, int offset = 0); //type 0 : front, 1: forward, 2: back, 3: backward
+    void moveWidgetsOnSpecificLayerByOffset(ax::Vector<Node*>& layerChildren, ax::Vector<Widget*>& needMovingWidgets, long long offset);
 
     void hideWidget(Widget* widget);
     void showWidget(Widget* widget);
 
-    void deleteWidgets(std::set<Widget*>& widgets);
-    void duplicateWidgets(std::set<Widget*>& widgets);
+    void deleteWidgets(ax::Vector<Widget*>& widgets);
+    void duplicateWidgets(ax::Vector<Widget*>& widgets);
 
     void sortAllLayersChildren();
 
     Holder* findHoveredOnHolder(Widget* widget);
+    Widget* findHoveredOnPilableWidget(Widget* widget); // This will return pile or widget if is it alone
+
+    Widget* getWidgetFromID(std::string id);
+
+    rapidjson::Document getStateDocument();
 
 private:
     static LayerManager* _instance;
@@ -77,12 +95,17 @@ private:
     ax::Node* _collectionLayer     = nullptr;
     ax::Node* _interactiveLayer    = nullptr;
     ax::Node* _nonInteractiveLayer = nullptr;
+    ax::Node* _pileLayer           = nullptr; // For storing temporary pile
+
+    std::map<Node*, int> maxZMap;
+
+    std::map<std::string, Widget*> widgetMap;
 
     bool _enlarging            = false;
     ax::Sprite* _enlargeSprite = nullptr;
     Widget* _hoverWidget       = nullptr;
 
-    std::vector<ax::Node*> _layerList;
+    ax::Vector<ax::Node*> _layerList;
 
     // Event
     ax::EventListenerCustom* _customListener = nullptr;

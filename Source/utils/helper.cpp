@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "helper.h"
 
 namespace helper
@@ -87,6 +88,13 @@ ax::Rect getNodeWorldBoundingBox(ax::Node* node)
     auto& contentSize = node->getContentSize();
     ax::Rect rect     = ax::Rect(0, 0, contentSize.width, contentSize.height);
     return ax::RectApplyTransform(rect, node->getNodeToWorldTransform());
+}
+
+bool isBothNodeOverlapping(ax::Node* nodeA, ax::Node* nodeB)
+{
+    ax::Rect boxA = helper::getNodeWorldBoundingBox(nodeA);
+    ax::Rect boxB = helper::getNodeWorldBoundingBox(nodeB);
+    return boxA.intersectsRect(boxB);
 }
 
 void moveNodeToFront(ax::Node* node)
@@ -265,13 +273,16 @@ ax::Vec2 getSolutionForLineIntersection(const ax::Vec3& line1, const ax::Vec3& l
     return ax::Vec2(x, y);
 }
 
-void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 anchorPoint)
+void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 anchorPoint, ax::Vec2 size)
 {
     AXASSERT(sprite != nullptr, "Sprite is null");
     sprite->setTexture(filename);
     sprite->setStretchEnabled(true);
     sprite->getTexture()->setAliasTexParameters();
     sprite->setAnchorPoint(anchorPoint);
+    sprite->setCascadeOpacityEnabled(true);
+    if (size != ax::Vec2::ZERO)
+        sprite->setContentSize(size);
 }
 
 }  // namespace helper

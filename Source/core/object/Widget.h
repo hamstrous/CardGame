@@ -1,11 +1,15 @@
 #pragma once
 
-#include "axmol.h"
+#include "pch.h"
 
 #include "core/ui/data/InspectorData.h"
 #include "core/ui/data/ContextMenuData.h"
-
+#include "core/model/WidgetModel.h"
+ 
 class Holder;
+class Pile;
+class InputManager;
+class LayerManager;
 
 class Widget : public ax::Node
 {
@@ -27,9 +31,23 @@ public:
 
     // Factory method
     static Widget* create();
-    void addToLayer();
+
+    WidgetModel getLoadedModel();
+
+    virtual void constructFieldFromDocument(rapidjson::Document& doc);
+    virtual void constructRelationFromDocument(rapidjson::Document& doc);
+
+    virtual rapidjson::Document getDocument();
+    virtual rapidjson::Value getValue(Document::AllocatorType& alloc);
+    virtual std::string getJsonString();
+
+    void updateFromDelta(rapidjson::Document& doc);
+
+    virtual void addToLayer();
     bool init();
     virtual Widget* clone() const;
+
+    void deleteFromAll();
 
     // Wrap this with a callable and send to GuiManager to draw gui that handle its private properties
     virtual void drawGui() {};
@@ -38,6 +56,9 @@ public:
 
     // Override
     void setContentSize(const ax::Size& contentSize) override;
+
+    // Set anchor point to top left then change size
+    void setDefaultContentSize(const ax::Size& contentSize);
 
     virtual void setUpInteractEffect();
     virtual void setUpMainVisual();
@@ -81,9 +102,9 @@ public:
 
     int getCount() const { return _count; }
 
-    virtual std::string getId() const { return getType() + "_" + std::to_string(_id); }
+    virtual std::string getId() const { return _id; }
 
-    virtual std::string getType() const { return "Widget"; }
+    virtual std::string getType() const { return "widget"; }
 
     ax::Rect getWorldBoundingBox() const {
         // Axmol v3 has this
@@ -109,6 +130,9 @@ public:
     bool isDraggable() const { return _draggable; }
     void setDraggable(bool draggable) { _draggable = draggable; }
 
+    bool isDragging() const { return _dragging; }
+    void setDragging(bool dragging) { _dragging = dragging; }
+
     void addFace(const std::string& faceImageLink);
     void updateFaceImage(int index, const std::string& faceImageLink);
     void removeFace(int index);
@@ -121,22 +145,14 @@ public:
     void setEnlargeRatio(float ratio) { _enlargeRatio = ratio; }
     float getEnlargeRatio() { return _enlargeRatio; }
 
-    std::set<Widget*>& getWidgetChildren() { return _children; }
-    void addWidgetChildren(Widget* widget) { _children.insert(widget); }
-    void removeWidgetChildren(Widget* widget) { _children.erase(widget); }
-
-
-    // For holder interaction
-    void draggingAlone();
-    void droppedAlone();
-
-    virtual void otherHoveringOnAbove(Widget* widget) {};
-    virtual void otherStopHoveringOnAbove(Widget* widget) { setHoverTarget(nullptr); }
-    virtual void otherHoveringDownBelow(Widget* widget);
-    virtual void otherStopHoveringDownBelow(Widget* widget) { setHoverParent(nullptr); }
-
-    void setHoverTarget(Widget* widget) { _hoverTarget = widget; }
-    void setHoverParent(Widget* widget) { _hoverParent = widget; }
+    ax::Vector<Widget*>& getWidgetChildren() { return _children; }
+    void addWidgetChildren(Widget* widget);
+    void removeWidgetChildren(Widget* widget) { _children.eraseObject(widget); }
+    void removeWidgetsChildren(ax::Vector<Widget*>& widgets)
+    {
+        for (auto widget : widgets)
+            _children.eraseObject(widget);
+    }
 
     // A holder is holding it
     bool isHeld() { return _holderParent != nullptr; }
@@ -145,9 +161,28 @@ public:
     // Simulate setting position with different anchor 
     ax::Vec2 getPositionOffsetByDirection(ax::Vec2 postion, ax::Vec2 offsetDirection);
 
-    Holder* getParentHolder() { return _holderParent; }
+    Holder* getHolderParent() { return _holderParent; }
+    void setHolderParent(Holder* holder) { _holderParent = holder; }
+
+    Pile* getPileParent() { return _pileParent; }
+    void setPileParent(Pile* pile);
+
+    ax::Sprite* getShadow() { return _shadow; }
+    virtual void setShadowTransform(const ax::Vec2& position, float rotation = 0)
+    {
+        // Get world position in, then must convert to node space
+        _shadow->setPosition(convertToNodeSpace(position));
+        _shadow->setRotation(rotation);
+    }
+    virtual void setShadowVisible(bool visible) { _shadow->setVisible(visible); }
+
+    virtual bool isPilable() { return true; }
+    void hide();
+    void show();
 
 protected:
+    InputManager* _inputManager;
+    LayerManager* _layerManager;
     
     BorderPosition isPointOnBorder(const ax::Vec2& point, float threshold = 10.f) const;
     bool isPointOnRotatableCircle(const ax::Vec2& point, float threshold = 10.f) const;
@@ -164,7 +199,7 @@ protected:
     ax::Vec2 getBorderPoint(BorderPosition position, float offset = 0.f) const;
 
     static int _count;
-    int _id;
+    std::string _id;
 
     ax::EventListenerMouse* _mouseListener;
 
@@ -189,6 +224,8 @@ protected:
     InspectorData _inspectorData;
     ContextMenuData _contextMenuData;
 
+    ax::Sprite* _shadow;
+
     //Enlarge
     int _enlargeRatio = 1; 
 
@@ -200,15 +237,16 @@ protected:
     // Click & Drag
     bool _clickable = true;
     bool _draggable = true;
+    bool _rotatable = true;
+    bool _scalable  = true;
+
+    bool _dragging = false;
 
     // Draw Node Visual
     ax::DrawNode* _drawNodeVisual;
 
-    std::set<Widget*> _children;
-
-    Widget* _hoverTarget = nullptr;
-    Widget* _hoverParent = nullptr;
+    ax::Vector<Widget*> _children;
 
     Holder* _holderParent = nullptr;
-
+    Pile* _pileParent = nullptr;
 };

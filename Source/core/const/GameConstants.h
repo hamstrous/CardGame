@@ -26,7 +26,8 @@ enum ActionTag
 {
     WIDGET_ROTATION,
     WIDGET_DRAG_EMPHASIS,
-    WIDGET_IN_HOLDER
+    WIDGET_IN_HOLDER,
+    WIDGET_IN_PILE
 };
 
 enum Mode

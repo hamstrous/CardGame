@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "TestScene.h"
 
 #include "rapidjson/document.h"
@@ -6,17 +7,22 @@
 #include "rapidjson/stringbuffer.h"
 #include "rapidjson/filereadstream.h"
 
+#include "JSONDefault/JSONDefault.h"
+
 #include "utils/helper.h"
 #include "utils/ScreenHelper.h"
 
 #include "core/file/RapidJsonHelper.h"
-#include "ImGui/ImGuiPresenter.h"
+#include "ImGui/ImGuiPresenter.h" 
 
 #include "core/ui/GuiManager.h"
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
+#include "core/object/Pile.h"
+
+#include "core/Model/WidgetModel.h"
 
 #include "core/event/EventMode.h"
 
@@ -67,39 +73,45 @@ bool TestScene::init()
     //std::string jsonString = helper.convertDocumentToString(_document);
     //AXLOGD("Converted JSON: {}", jsonString.c_str());
 
-    Widget* widget = Widget::create();
-    widget->setContentSize(Size(100, 100));
-    widget->setPosition(visibleSize / 2);
-    _layerManager->addNodeToObjectLayer(widget);
+    //Widget* widget = Widget::create();
+    //widget->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget, visibleSize / 2);
+    //_layerManager->addNodeToObjectLayer(widget);
 
-    Widget* widget2 = Widget::create();
-    widget2->setContentSize(Size(100, 100));
-    widget2->setPosition(visibleSize / 2 - Vec2(50,50));
-    _layerManager->addNodeToObjectLayer(widget2);
+    //Widget* widget2 = Widget::create();
+    //widget2->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget2, visibleSize / 2 - Vec2(50,50));
+    //_layerManager->addNodeToObjectLayer(widget2);
 
-    Widget* widget3 = Widget::create();
-    widget3->setContentSize(Size(100, 100));
-    widget3->setPosition(visibleSize / 2 + Vec2(50, 50));
-    _layerManager->addNodeToObjectLayer(widget3);
+    //Widget* widget3 = Widget::create();
+    //widget3->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget3, visibleSize / 2 + Vec2(50, 50));
+    //_layerManager->addNodeToObjectLayer(widget3);
 
-    Widget* widget4 = Widget::create();
-    widget4->setContentSize(Size(100, 100));
-    widget4->setPosition(visibleSize / 2 + Vec2(100, 100));
-    _layerManager->addNodeToObjectLayer(widget4);
+    //Widget* widget4 = Widget::create();
+    //widget4->setDefaultContentSize(Size(100, 100));
+    //_inputManager->dragTo(widget4, visibleSize / 2 + Vec2(100, 100));
+    //_layerManager->addNodeToObjectLayer(widget4);
 
-    auto vectorWidget = {widget, widget2, widget3, widget4};
-    for (auto& w : vectorWidget)
-    {
-        w->addFace("card/Card Back 1.png");
-        w->addFace("card/Card Back 2.png");
-        w->addFace("card/Card Back 3.png");
-    }
+    //auto vectorWidget = {widget, widget2, widget3, widget4};
+    //for (auto& w : vectorWidget)
+    //{
+    //    w->addFace("card/Card Back 1.png");
+    //    w->addFace("card/Card Back 2.png");
+    //    w->addFace("card/Card Back 3.png");
+    //}
 
-    
-    Holder* holder = Holder::create();
-    holder->setContentSize(Size(200, 100));
-    holder->setPosition(visibleSize - Vec2(300, 300));
-    _layerManager->addNodeToNonInteractiveLayer(holder);
+    //
+    //Holder* holder = Holder::create();
+    //holder->setContentSize(Size(200, 100));
+    //holder->setPosition(visibleSize - Vec2(300, 300));
+    //_layerManager->addNodeToNonInteractiveLayer(holder);
+
+    //Holder* holder2 = Holder::create();
+    //holder2->setContentSize(Size(200, 100));
+    //holder2->setPosition(visibleSize - Vec2(300, 150));
+    //_layerManager->addNodeToNonInteractiveLayer(holder2);
+
     // Add singleton with no auto release
     // Parent coordinates align with world coordinates
     // Need for layer, event, transform
@@ -154,12 +166,15 @@ void TestScene::onEnter() {
     ImGuiPresenter::getInstance()->enableDPIScale();  // enable dpi scale for 4K display support, depends at least
                                                         // one valid ttf/ttc font was added.
     ImGuiPresenter::getInstance()->addRenderLoop("#im01", AX_CALLBACK_0(TestScene::onImGuiDraw, this), this);
+
+    ax::extension::Inspector::getInstance()->openForScene(this);
 }
 
 void TestScene::onExit()
 {
     Scene::onExit();
     ImGuiPresenter::getInstance()->removeRenderLoop("#im01");
+    ax::extension::Inspector::getInstance()->close();
 }
 
 void TestScene::onImGuiDraw()

@@ -1,10 +1,11 @@
 #pragma once
 
-#include "axmol.h"
+#include "pch.h"
 
 class EventMode;
 class EventListenerMode;
 class Widget;
+class Pile;
 class LayerManager;
 class Inspector;
 
@@ -35,6 +36,9 @@ public:
     void startDragging();
     void endDragging();
     void updateDragging(const ax::Vec2& mousePosition);
+    void draggingInteraction(const ax::Vector<Widget*> widgets);
+    void dragTo(Widget* widget, ax::Vec2 position);
+    void dragTo(ax::Vector<Widget*>& widgets, ax::Vec2 position);
 
     void startScaling(const ax::Vec2& normalizedBorderPoint);
     void endScaling();
@@ -43,7 +47,7 @@ public:
     void startRotating();
     void endRotating();
     void updateRotating(const ax::Vec2& mousePosition);
-
+    ;
     void startClickEffect();
     void endClickEffect();
 
@@ -57,8 +61,11 @@ public:
 
     void clearSelectedWidgets();
     
-    std::set<Widget*>& getSelectedWidgets() { return _selectedWidgets; }
+    ax::Vector<Widget*>& getSelectedWidgets() { return _selectedWidgets; }
     std::vector<Widget*> getSortedSelectedWidgets();
+
+    ax::Vector<Widget*>& getDraggingWidgets() { return _draggingWidgets; }
+    ax::Vector<Pile*>& getDraggingPiles() { return _draggingPiles; }
 
     ax::Vec2 getMousePosition() const { return _mousePreviousPosition; }
 
@@ -79,8 +86,7 @@ public:
 
     //void changeMode(const Mode& mode);
 
-    Widget* getSelectedAloneWidget() const { return _selectedAloneWidget; }
-    void setSelectedAloneWidget(Widget* widget) { _selectedAloneWidget = widget; }
+    Widget* getSelectedAloneWidget() const;
     Widget* getHoveringWidget() const { return _hoveringWidget; }
     void setHoveringWidget(Widget* widget) { _hoveringWidget = widget; }
 
@@ -95,9 +101,10 @@ private:
     EventListenerMode* _modeListener;
 
     ax::DrawNode* _drawNode;  // For drawing rubber band selection
-    std::set<Widget*> _selectedWidgets;  // Store selected widgets
+    ax::Vector<Widget*> _selectedWidgets;  // Store selected widgets
+    ax::Vector<Widget*> _draggingWidgets;  // Use in update dragging
+    ax::Vector<Pile*> _draggingPiles;      // Use for piling
     Widget* _hoveringWidget = nullptr;
-    Widget* _selectedAloneWidget  = nullptr;
 
     std::set<ax::EventKeyboard::KeyCode> _pressingKeys;
 
@@ -115,6 +122,7 @@ private:
     ax::Vec2 _normalizedBorderPoint;  // Normalized point on the widget border where scaling started
     ax::Vec2 _previousAnchorPoint;   
 
+    // Start with edit mode
     bool _canClick               = true;
     bool _canDrag                = true;
     bool _canScale               = true;
@@ -122,7 +130,7 @@ private:
     bool _canRubberband          = true;
     bool _canEnlarge             = false;
     bool _toggleSelection        = false;  // Click on widget to toggle select
-    bool _dragMoveWidgetsToFront = true;
-    bool _dragEmphasisEffect     = true;
+    bool _dragMoveWidgetsToFront = false;
+    bool _dragEmphasisEffect     = false;
 
 };

@@ -2,6 +2,7 @@
 
 //#include "MainScene.h"
 #include "test/TestScene.h"
+#include "core/scene/LobbyScene.h"
 
 #define USE_AUDIO_ENGINE 1
 
@@ -11,7 +12,7 @@
 
 using namespace ax;
 
-static ax::Size designResolutionSize = ax::Size(1000, 800);
+static ax::Size designResolutionSize = ax::Size(1280, 720);
 
 AppDelegate::AppDelegate() {}
 
@@ -62,8 +63,15 @@ bool AppDelegate::applicationDidFinishLaunching()
     // set the clear color to white
     director->setClearColor(ax::Color4F::GRAY);
 
+    // Make text rendering use SDF (Signed Distance Field) for better quality
+    FontFreeType::setShareDistanceFieldEnabled(true);
+    FontFreeType::setGlobalSDFEnabled(true);
+
+    // Init ix websocket
+    ix::initNetSystem();
+
     // create a scene. it's an autorelease object
-    auto scene = TestScene::create();
+    auto scene = LobbyScene::create();
 
     // run
     director->runWithScene(scene);
@@ -89,4 +97,10 @@ void AppDelegate::applicationWillEnterForeground()
 #if USE_AUDIO_ENGINE
     AudioEngine::resumeAll();
 #endif
+}
+
+void AppDelegate::applicationWillQuit()
+{
+    ix::uninitNetSystem();
+
 }

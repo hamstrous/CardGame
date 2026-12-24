@@ -1,6 +1,6 @@
 #pragma once
 
-#include <axmol.h>
+#include "pch.h"
 
 #include <vector>
 #include <string>
@@ -19,6 +19,8 @@ bool isWorldPositionInNode(ax::Node* node, const ax::Vec2& worldPosition);
 ax::Vec2 convertWorldPositionToParentSpace(ax::Node* node, ax::Vec2 worldPosition);
 
 ax::Rect getNodeWorldBoundingBox(ax::Node* node);
+
+bool isBothNodeOverlapping(ax::Node* nodeA, ax::Node* nodeB);
 
 void moveNodeToFront(ax::Node* node);
 void reparentPreserveTransform(ax::Node* child, ax::Node* newParent);
@@ -62,5 +64,8 @@ constexpr auto enumToNum(T e) noexcept
     return static_cast<std::underlying_type_t<T>>(e);
 }
 
-void spriteSetUpWithFileName(ax::Sprite* sprite, std::string filename, ax::Vec2 anchorPoint = ax::Vec2(0.f, 0.f));
+void spriteSetUpWithFileName(ax::Sprite* sprite,
+                             std::string filename,
+                             ax::Vec2 anchorPoint = ax::Vec2(0.f, 0.f),
+                             ax::Vec2 size        = ax::Vec2(0.f, 0.f));
 }  // namespace helper

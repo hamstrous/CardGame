@@ -1,0 +1,12 @@
+{
+    "name": "Flip 7",
+    "gameID": "flip_7",
+    "state": {
+        "button": {
+            "x": 100,
+            "y": 100,
+            "id": "button"
+        }
+    },
+    "xmlDescription": "<game><title>Flip 7</title></game>"
+}
