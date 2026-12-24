@@ -1,0 +1,16 @@
+{
+    "widgets": {
+        "button": {
+            "x": 100,
+            "y": 100,
+            "id": "button"
+        }
+    },
+    "meta": {
+        "players": {},
+        "activePlayers": [],
+        "sessions": [],
+        "revision": 0,
+        "roomID": "cqwk"
+    }
+}

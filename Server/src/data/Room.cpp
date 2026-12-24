@@ -3,6 +3,33 @@
 using namespace rapidjson;
 using namespace std;
 
+Room::Room(const rapidjson::Value& value)
+{
+    stateDocument.SetObject();
+    auto& alloc = stateDocument.GetAllocator();
+    if (!value.IsObject())
+        return;
+
+    revision = 0;
+
+    Value meta, widgets;
+
+    if (value.HasMember("widgets") && value["widgets"].IsObject())
+    {
+        widgets.CopyFrom(value["widgets"], alloc);
+    }
+
+    if (value.HasMember("meta") && value["meta"].IsObject())
+    {
+        meta.CopyFrom(value["meta"], alloc);
+    }
+
+    stateDocument.Swap(widgets);
+
+    if (meta.HasMember("roomID") && meta["roomID"].IsString())
+        roomID = meta["roomID"].GetString();
+}
+
 bool Room::checkWidgetExist(std::string widgetID)
 {
     return stateDocument.HasMember(widgetID.c_str()) && stateDocument[widgetID.c_str()].IsObject();
@@ -117,24 +144,32 @@ void Room::sendPlayerState(Player* player)
     Document message(kObjectType);
     auto& alloc = message.GetAllocator();
 
-    Value args(kObjectType);
-    args.AddMember("state", stateDocument, alloc);
-    args.AddMember("meta", getPlayersInformationValue(alloc), alloc);
+    Value fullStateValue = getFullStateValue(alloc);
+
 
     message.AddMember("cmd", "state", alloc);
-    message.AddMember("args", args, alloc);
+    message.AddMember("args", fullStateValue, alloc);
 
     StringBuffer buffer;
     Writer<StringBuffer> writer(buffer);
     message.Accept(writer);
 
     // move the data back before message is destroyed
-    static_cast<Value&>(stateDocument).Swap(message["args"]["state"]);
+    static_cast<Value&>(stateDocument).Swap(message["args"]["widgets"]);
 
     player->send(buffer.GetString());
 }
 
-rapidjson::Value Room::getPlayersInformationValue(Value::AllocatorType& alloc)
+rapidjson::Value Room::getFullStateValue(rapidjson::Value::AllocatorType& alloc)
+{
+    Value fullState(kObjectType);
+    fullState.AddMember("widgets", stateDocument, alloc);
+    fullState.AddMember("meta", getMetaValue(alloc), alloc);
+
+    return move(fullState);
+}
+
+rapidjson::Value Room::getMetaValue(Value::AllocatorType& alloc)
 {
     Value playerInfo;
     playerInfo.SetObject();
@@ -170,13 +205,13 @@ rapidjson::Value Room::getPlayersInformationValue(Value::AllocatorType& alloc)
     return move(playerInfo);
 }
 
-void Room::broadcastAllPlayersInformation()
+void Room::broadcastMetaToAll()
 {
     Document doc(kObjectType);
     auto& alloc = doc.GetAllocator();
 
-    doc.AddMember("cmd", "playerInformation", alloc);
-    doc.AddMember("args", getPlayersInformationValue(alloc), alloc);
+    doc.AddMember("cmd", "meta", alloc);
+    doc.AddMember("args", getMetaValue(alloc), alloc);
 
     StringBuffer buffer;
     Writer<StringBuffer> response(buffer);

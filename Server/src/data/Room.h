@@ -6,6 +6,7 @@ class Room
 {
 public:
     Room(std::string roomID) : roomID(roomID) { stateDocument.SetObject(); }
+    Room(const rapidjson::Value& value);
 
     void initStateFromJsonString(std::string jsonState);
     void initStateFromDocument(rapidjson::Document& documentState);
@@ -26,9 +27,10 @@ public:
 
     void applyDelta(rapidjson::Value& delta);
     void sendPlayerState(Player* player);
+    rapidjson::Value getFullStateValue(rapidjson::Value::AllocatorType& alloc);
 
-    rapidjson::Value getPlayersInformationValue(rapidjson::Value::AllocatorType& alloc);
-    void broadcastAllPlayersInformation();
+    rapidjson::Value getMetaValue(rapidjson::Value::AllocatorType& alloc);
+    void broadcastMetaToAll();
 
     void broadcast(std::string message, Player* except = nullptr);
 

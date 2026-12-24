@@ -71,13 +71,16 @@ bool DeltaHandler::conflictCheck(rapidjson::Value& oldDelta, rapidjson::Value& n
 // For changes, each widget expected to be either an object, or null
 bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
 {
+    Room* playerRoom = player->room;
+    if (!playerRoom)
+        return false;
+
     // If client not update state due to conflict then skip delta
     if (player->waitingForStateConfirmation)
         return true;
 
     bool hasConflict = false;
 
-    Room* playerRoom = player->room;
 
     // Extract all keys
     Value changes;

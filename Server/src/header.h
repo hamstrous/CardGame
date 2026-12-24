@@ -13,6 +13,7 @@
 #include "rapidjson/filereadstream.h"
 #include "rapidjson/filewritestream.h"
 #include "rapidjson/error/en.h"
+#include "rapidjson/ostreamwrapper.h"
 
 #include <iostream>
 #include <memory>

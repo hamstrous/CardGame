@@ -14,6 +14,8 @@ public:
     bool deleteGameCommand(rapidjson::Value& args, Player* player);
     bool getAllGamesCommand(rapidjson::Value& args, Player* player);
 
+    bool saveGamesCommand(rapidjson::Value& args, Player* player);
+
 protected:
 
 };

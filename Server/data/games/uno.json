@@ -1,0 +1,12 @@
+{
+    "name": "Uno",
+    "gameID": "uno",
+    "state": {
+        "card": {
+            "x": 3,
+            "y": 24,
+            "id": "card"
+        }
+    },
+    "xmlDescription": "<game><title>Uno</title></game>"
+}

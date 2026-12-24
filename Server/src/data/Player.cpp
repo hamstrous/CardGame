@@ -65,5 +65,5 @@ void Player::applyPlayerDeltaToRoom(Value& delta)
 
 void Player::leaveRoom()
 {
-    
+    room->removePlayer(this);
 }

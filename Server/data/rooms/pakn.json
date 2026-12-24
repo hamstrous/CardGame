@@ -1,0 +1,25 @@
+{
+    "widgets": {
+        "button": {
+            "x": 100,
+            "y": 100,
+            "id": "button"
+        }
+    },
+    "meta": {
+        "players": {
+            "nhat": "No color yet"
+        },
+        "activePlayers": [
+            "nhat"
+        ],
+        "sessions": [
+            {
+                "sessionID": "0",
+                "player": "nhat"
+            }
+        ],
+        "revision": 0,
+        "roomID": "pakn"
+    }
+}

@@ -17,13 +17,19 @@ void RoomHandler::addAllHandlerCallback()
     //MessageRouter::getInstance().addHandlerCallback("createRoom", bind(&RoomHandler::createRoomCommand, this, std::placeholders::_1, std::placeholders::_2));
     addCommand("createRoom", this, &RoomHandler::createRoomCommand);
     addCommand("joinRoom", this, &RoomHandler::joinRoomCommand);
+    addCommand("leaveRoom", this, &RoomHandler::leaveRoomCommand);
+    addCommand("removeRoom", this, &RoomHandler::removeRoomCommand);
+    addCommand("saveRooms", this, &RoomHandler::saveRoomsCommand);
 }
 
 bool RoomHandler::createRoomCommand(Value& args, Player* player)
 {
+    if (player->room != nullptr)
+        return false;
+
     cleanResponse();
 
-    auto room = roomManager.createRoom();
+    auto room = roomManager.createRandomRoom();
     room->addPlayer(player);
 
     if (args.HasMember("gameID") && args["gameID"].IsString())
@@ -32,9 +38,9 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
         if (game)
             room->stateDocument.CopyFrom(game->stateDocument, room->stateDocument.GetAllocator());
     }
-    else if (args.HasMember("state"))
+    else if (args.HasMember("widgets"))
     {
-        room->stateDocument.CopyFrom(args["state"], room->stateDocument.GetAllocator());
+        room->stateDocument.CopyFrom(args["widgets"], room->stateDocument.GetAllocator());
     }
 
     if (args.HasMember("player") && args["player"].IsString())
@@ -59,6 +65,9 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
 
 bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 {
+    if (player->room != nullptr)
+        return false;
+
     auto& roomManager = RoomManager::getInstance();
     rapidjson::StringBuffer sb;
     rapidjson::Writer<rapidjson::StringBuffer> response(sb);
@@ -98,5 +107,22 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 
 bool RoomHandler::removeRoomCommand(rapidjson::Value& args, Player* player)
 {
+    // TODO
     return false;
+}
+
+bool RoomHandler::leaveRoomCommand(rapidjson::Value& args, Player* player)
+{
+    Room* room = player->room;
+    if (!room)
+        return false;
+    player->leaveRoom();
+    room->broadcastMetaToAll();
+    return true;
+}
+
+bool RoomHandler::saveRoomsCommand(rapidjson::Value& args, Player* player)
+{
+    roomManager.saveRoomsToFiles();
+    return true;
 }

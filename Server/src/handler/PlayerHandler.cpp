@@ -20,6 +20,10 @@ void PlayerHandler::addAllHandlerCallback()
 
 bool PlayerHandler::renameCommand(Value& args, Player* player)
 {
+    Room* playerRoom = player->room;
+    if (!playerRoom)
+        return false;
+
     cleanResponse();
 
     string newName;
@@ -47,7 +51,7 @@ bool PlayerHandler::renameCommand(Value& args, Player* player)
     }
 
     // Update players information to all room player
-    player->room->broadcastAllPlayersInformation();
+    player->room->broadcastMetaToAll();
     return true;
 }
 
@@ -58,6 +62,10 @@ bool PlayerHandler::playerColorCommand(rapidjson::Value& args, Player* player)
 
 bool PlayerHandler::addLocalPlayerCommand(rapidjson::Value& args, Player* player)
 {
+    Room* playerRoom = player->room;
+    if (!playerRoom)
+        return false;
+
     cleanResponse();
 
     string name;
@@ -68,12 +76,16 @@ bool PlayerHandler::addLocalPlayerCommand(rapidjson::Value& args, Player* player
     }
 
     player->addLocalPlayer(name);
-    player->room->broadcastAllPlayersInformation();
+    player->room->broadcastMetaToAll();
     return true;
 }
 
 bool PlayerHandler::removeLocalPlayerCommand(rapidjson::Value& args, Player* player)
 {
+    Room* playerRoom = player->room;
+    if (!playerRoom)
+        return false;
+
     cleanResponse();
 
     string name;
@@ -84,6 +96,6 @@ bool PlayerHandler::removeLocalPlayerCommand(rapidjson::Value& args, Player* pla
     }
 
     player->removeLocalPlayer(name);
-    player->room->broadcastAllPlayersInformation();
+    player->room->broadcastMetaToAll();
     return true;
 }

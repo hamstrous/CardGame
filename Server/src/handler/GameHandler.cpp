@@ -16,6 +16,7 @@ void GameHandler::addAllHandlerCallback()
     addCommand("updateGame", this, &GameHandler::updateGameCommand);
     addCommand("deleteGame", this, &GameHandler::deleteGameCommand);
     addCommand("getAllGames", this, &GameHandler::getAllGamesCommand);
+    addCommand("saveGames", this, &GameHandler::saveGamesCommand);
 }
 
 bool GameHandler::createGameCommand(rapidjson::Value& args, Player* player)
@@ -44,6 +45,13 @@ bool GameHandler::getAllGamesCommand(rapidjson::Value& args, Player* player)
 
     response.newMessage(gamesDocument);
     response.sendToPlayer(player);
+
+    return true;
+}
+
+bool GameHandler::saveGamesCommand(rapidjson::Value& args, Player* player)
+{
+    gameManager.saveGamesToFiles();
 
     return true;
 }

@@ -4,6 +4,7 @@
 #include "manager/PlayerManager.h"
 #include "manager/RoomManager.h"
 #include "manager/HandlerManager.h"
+#include "manager/GameManager.h"
 
 using namespace ix;
 using namespace rapidjson;
@@ -86,7 +87,7 @@ int main()
         auto ws = webSocket.lock();
         if (ws)
         {
-            ws->setOnMessageCallback([=](const ix::WebSocketMessagePtr& msg) {
+            ws->setOnMessageCallback([=, &webSocketServer](const ix::WebSocketMessagePtr& msg) {
                 if (msg->type == ix::WebSocketMessageType::Open)
                 {
                     std::cout << "New connection --------------" << std::endl;
@@ -113,7 +114,6 @@ int main()
                 }
                 else if (msg->type == ix::WebSocketMessageType::Message)
                 {
-                    //MessageRouter::getInstance().routeMessage(ws.get(), msg);
                     MessageRouter::getInstance().routeMessageWithCallback(ws.get(), msg);
                 }
             });
@@ -129,6 +129,6 @@ int main()
 
     server.start();
     server.wait();
-
+    
     ix::uninitNetSystem();
 }

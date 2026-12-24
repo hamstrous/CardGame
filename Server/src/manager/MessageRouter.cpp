@@ -45,7 +45,7 @@ void MessageRouter::routeMessage(ix::WebSocket* ws, const ix::WebSocketMessagePt
     if (cmd == "createRoom")
     {
         
-        auto room = roomManager.createRoom();
+        auto room = roomManager.createRandomRoom();
         room->addPlayer(player);
 
 
