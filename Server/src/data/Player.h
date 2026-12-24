@@ -36,9 +36,9 @@ public:
 
     std::string name;
 
-    Room* room;
+    Room* room = nullptr;
 
-    ix::WebSocket* ws;
+    ix::WebSocket* ws = nullptr;
 
     // Syncing technique
     int latestDeltaIDbyDifferentPlayer;

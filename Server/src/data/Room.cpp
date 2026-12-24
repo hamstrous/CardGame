@@ -34,7 +34,6 @@ void Room::addPlayer(Player* player)
 void Room::removePlayer(Player* player)
 {
     playerSet.erase(player);
-    player->room = nullptr;
 }
 
 void Room::addLocalPlayer(std::string name)
@@ -120,7 +119,7 @@ void Room::sendPlayerState(Player* player)
 
     Value args(kObjectType);
     args.AddMember("state", stateDocument, alloc);
-    args.AddMember("playersInformation", getPlayersInformationValue(alloc), alloc);
+    args.AddMember("meta", getPlayersInformationValue(alloc), alloc);
 
     message.AddMember("cmd", "state", alloc);
     message.AddMember("args", args, alloc);
@@ -166,13 +165,14 @@ rapidjson::Value Room::getPlayersInformationValue(Value::AllocatorType& alloc)
     playerInfo.AddMember("activePlayers", activePlayers, alloc);
     playerInfo.AddMember("sessions", sessions, alloc);
     playerInfo.AddMember("revision", revision, alloc);
+    playerInfo.AddMember("roomID", roomID, alloc);
 
     return move(playerInfo);
 }
 
 void Room::broadcastAllPlayersInformation()
 {
-    Document doc;
+    Document doc(kObjectType);
     auto& alloc = doc.GetAllocator();
 
     doc.AddMember("cmd", "playerInformation", alloc);

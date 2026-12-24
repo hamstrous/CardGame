@@ -73,7 +73,7 @@ bool DeltaHandler::deltaCommand(rapidjson::Value& args, Player* player)
 {
     // If client not update state due to conflict then skip delta
     if (player->waitingForStateConfirmation)
-        return false;
+        return true;
 
     bool hasConflict = false;
 

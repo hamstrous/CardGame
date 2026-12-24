@@ -28,7 +28,9 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
 
     if (args.HasMember("gameID") && args["gameID"].IsString())
     {
-        room->stateDocument.CopyFrom(gameManager.getGame(args["gameID"].GetString())->stateDocument, room->stateDocument.GetAllocator());
+        auto game = gameManager.getGame(args["gameID"].GetString());
+        if (game)
+            room->stateDocument.CopyFrom(game->stateDocument, room->stateDocument.GetAllocator());
     }
     else if (args.HasMember("state"))
     {
@@ -51,6 +53,7 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
     response.EndObject();
     // auto returnMessage = std::format(R"({"cmd":"room","args":{"roomID":"{}"}})", room->roomID);
     player->ws->send(buffer.GetString());
+    room->sendPlayerState(player);
     return true;
 }
 
@@ -88,6 +91,7 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 
 
     player->name = playerName;
+    player->room->sendPlayerState(player);
     return true;
 
 }
