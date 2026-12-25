@@ -2,6 +2,7 @@
 
 #include "axmol.h"
 #include "ui/axmol-ui.h"
+#include "network/WebSocket.h"
 
 #include <ixwebsocket/IXNetSystem.h>
 #include <ixwebsocket/IXWebSocket.h>

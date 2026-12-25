@@ -3,6 +3,7 @@
 //#include "MainScene.h"
 #include "test/TestScene.h"
 #include "core/scene/LobbyScene.h"
+#include "core/network/NetworkManager.h"
 
 #define USE_AUDIO_ENGINE 1
 
@@ -67,14 +68,15 @@ bool AppDelegate::applicationDidFinishLaunching()
     FontFreeType::setShareDistanceFieldEnabled(true);
     FontFreeType::setGlobalSDFEnabled(true);
 
-    // Init ix websocket
-    ix::initNetSystem();
+    NetworkManager::getInstance()->connect();
 
     // create a scene. it's an autorelease object
     auto scene = LobbyScene::create();
 
     // run
     director->runWithScene(scene);
+
+
 
     return true;
 }
@@ -101,6 +103,5 @@ void AppDelegate::applicationWillEnterForeground()
 
 void AppDelegate::applicationWillQuit()
 {
-    ix::uninitNetSystem();
-
+    NetworkManager::getInstance()->shutdown();
 }
