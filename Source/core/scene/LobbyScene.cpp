@@ -27,12 +27,6 @@
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
 
-#include "core/model/BaseModel.h"
-#include "core/model/RoomModel.h"
-#include "core/model/GameModel.h"
-
-#include "core/Model/WidgetModel.h"
-
 #include "core/event/EventMode.h"
 
 #include "core/const/GameConstants.h"
@@ -151,6 +145,7 @@ bool LobbyScene::init()
     //});
 
     _networkManager->addHandler("getAllGames", AX_CALLBACK_1(LobbyScene::setUpGameTabCallback, this));
+    sendGetAllGamesMessage();
 
     return true;
 }
@@ -368,6 +363,9 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
         box->addChild(text);
         box->addChild(gameImage);
 
+        box->setCameraMask((unsigned short)CameraFlag::USER1, true);
+
+
         if (currentHCount == maxHCount)
         {
             // Old row have enough options
@@ -387,7 +385,7 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
         rapidjson::StringBuffer buffer;
         rapidjson::Writer<rapidjson::StringBuffer> writer(buffer);
         game.value.Accept(writer);
-        _fileUtils->writeStringToFile(buffer.GetString(), path + id);
+        _fileUtils->writeStringToFile(buffer.GetString(), path + id + ".json");
     }
 }
 
@@ -514,6 +512,25 @@ void LobbyScene::setUpRoomTab()
         currentHCount++;
     }
 
+}
+
+void LobbyScene::sendGetAllGamesMessage()
+{
+    rapidjson::StringBuffer buffer;
+    rapidjson::Writer<rapidjson::StringBuffer> writer(buffer);
+
+    writer.StartObject();
+
+    writer.Key("cmd");
+    writer.String("getAllGames");
+
+    writer.Key("args");
+    writer.StartObject();  // empty args
+    writer.EndObject();
+
+    writer.EndObject();
+
+    _networkManager->sendMessage(buffer.GetString());
 }
 
 

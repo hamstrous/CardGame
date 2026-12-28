@@ -43,7 +43,7 @@ bool GameHandler::getAllGamesCommand(rapidjson::Value& args, Player* player)
 
     Message response;
 
-    response.newMessage(gamesDocument);
+    response.newMessage("getAllGames", gamesDocument);
     response.sendToPlayer(player);
 
     return true;

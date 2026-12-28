@@ -22,8 +22,6 @@
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
 
-#include "core/Model/WidgetModel.h"
-
 #include "core/event/EventMode.h"
 
 #include "core/const/GameConstants.h"

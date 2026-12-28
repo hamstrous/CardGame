@@ -18,7 +18,7 @@ PlayerManager::PlayerManager()
 
 PlayerManager::~PlayerManager()
 {
-    JSONDefault::getInstance()->setStringForKey("player", _currentPlayer);
+    JSONDefault::getInstance()->setStringForKey("player", _currentPlayer.c_str());
 }
 
 PlayerManager* PlayerManager::getInstance()

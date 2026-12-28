@@ -14,7 +14,7 @@ public:
 
     void errorMessage(std::string type, std::string info);
     void baseMessage();
-    void newMessage(rapidjson::Value& document);
+    void newMessage(std::string cmd, rapidjson::Value& args);
 
     void send(ix::WebSocket* ws);
     void sendToPlayer(Player* player);

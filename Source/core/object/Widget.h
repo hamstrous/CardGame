@@ -4,7 +4,6 @@
 
 #include "core/ui/data/InspectorData.h"
 #include "core/ui/data/ContextMenuData.h"
-#include "core/model/WidgetModel.h"
  
 class Holder;
 class Pile;
@@ -32,14 +31,14 @@ public:
     // Factory method
     static Widget* create();
 
-    WidgetModel getLoadedModel();
+    //WidgetModel getLoadedModel();
 
-    virtual void constructFieldFromDocument(rapidjson::Document& doc);
-    virtual void constructRelationFromDocument(rapidjson::Document& doc);
+    //virtual void constructFieldFromDocument(rapidjson::Document& doc);
+    //virtual void constructRelationFromDocument(rapidjson::Document& doc);
 
-    virtual rapidjson::Document getDocument();
-    virtual rapidjson::Value getValue(Document::AllocatorType& alloc);
-    virtual std::string getJsonString();
+    //virtual rapidjson::Document getDocument();
+    //virtual rapidjson::Value getValue(Document::AllocatorType& alloc);
+    //virtual std::string getJsonString();
 
     void updateFromDelta(rapidjson::Document& doc);
 

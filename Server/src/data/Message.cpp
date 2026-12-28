@@ -45,11 +45,17 @@ void Message::baseMessage()
     message.AddMember("args", args, message.GetAllocator());
 }
 
-void Message::newMessage(rapidjson::Value& value)
+void Message::newMessage(std::string cmd, rapidjson::Value& args)
 {
     clear();
 
-    message.CopyFrom(value, message.GetAllocator());
+    message.SetObject();
+    message.AddMember("cmd", cmd, message.GetAllocator());
+
+    Value newArgs;
+    newArgs.CopyFrom(args, message.GetAllocator());
+
+    message.AddMember("args", newArgs, message.GetAllocator());
 }
 
 void Message::send(ix::WebSocket* ws)

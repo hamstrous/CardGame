@@ -82,7 +82,11 @@ void NetworkManager::tick(float delta)
 
 void NetworkManager::sendMessage(const std::string& message)
 {
-    if (_socket && _socket->getReadyState() == WebSocket::State::OPEN)
+    if (_state != State::ONLINE)
+    {
+        _pendings.push_back(message);
+    }
+    else
     {
         AXLOGD("Sending message: {}", message);
         _socket->send(message);
@@ -97,17 +101,11 @@ void NetworkManager::sendMessage(rapidjson::Document message)
         return;
     }
 
-    if (_state != State::ONLINE)
-    {
-        _pendings.emplace_back(move(message));
-    }
-    else
-    {
-        StringBuffer buffer;
-        Writer<StringBuffer> writer(buffer);
-        message.Accept(writer);
-        sendMessage(buffer.GetString());
-    }
+    StringBuffer buffer;
+    Writer<StringBuffer> writer(buffer);
+    message.Accept(writer);
+    sendMessage(buffer.GetString());
+    
 }
 
 void NetworkManager::setState(State state)
@@ -136,10 +134,7 @@ void NetworkManager::onOpen(WebSocket* ws)
 
     for (auto& message : _pendings)
     {
-        StringBuffer buffer;
-        Writer<StringBuffer> writer(buffer);
-        message.Accept(writer);
-        sendMessage(buffer.GetString());
+        sendMessage(message);
     }
 
     _pendings.clear();
@@ -178,7 +173,7 @@ void NetworkManager::onMessage(WebSocket* ws, const WebSocket::Data& data)
 
         if (_routes.contains(cmd))
         {
-            _routes[cmd](args);
+            _routes[cmd](move(args));
         }
 
         AXLOGD("Received message: {}", message);

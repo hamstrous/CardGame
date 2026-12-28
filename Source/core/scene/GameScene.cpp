@@ -19,8 +19,8 @@
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
-#include "core/singleton/FileLoader.h"
 #include "core/singleton/PlayerManager.h"
+#include "core/singleton/NetworkManager.h"
 
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
@@ -52,11 +52,13 @@ bool GameScene::init()
     safeArea    = _director->getSafeAreaRect();
     safeOrigin  = safeArea.origin;
 
-    _guiManager   = GuiManager::getInstance();
-    _inputManager = InputManager::getInstance();
-    _layerManager = LayerManager::getInstance();
-    _modeManager = ModeManager::getInstance();
-    _imGui        = ImGuiPresenter::getInstance();
+    _guiManager     = GuiManager::getInstance();
+    _inputManager   = InputManager::getInstance();
+    _layerManager   = LayerManager::getInstance();
+    _modeManager    = ModeManager::getInstance();
+    _imGui          = ImGuiPresenter::getInstance();
+    _networkManager = NetworkManager::getInstance();
+    _playerManager  = PlayerManager::getInstance();
 
     _keyboardListener                = EventListenerKeyboard::create();
     _keyboardListener->onKeyPressed  = AX_CALLBACK_2(GameScene::onKeyPressed, this);
@@ -125,6 +127,9 @@ bool GameScene::init()
     // camera->setZoom(2.0f);
     // camera->setPosition(Vec2(100, 100));
 
+    _networkManager->addHandler("state", AX_CALLBACK_1(GameScene::stateRecievedCallback, this));
+    _networkManager->addHandler("meta", AX_CALLBACK_1(GameScene::metaRecievedCallback, this));
+
     return true;
 }
 
@@ -147,6 +152,17 @@ void GameScene::onKeyPressed(EventKeyboard::KeyCode code, Event* event) {}
 void GameScene::onKeyReleased(EventKeyboard::KeyCode code, Event* event) {}
 
 void GameScene::menuCloseCallback(Object* sender) {}
+
+void GameScene::stateRecievedCallback(rapidjson::Value state)
+{
+    AXLOGD("state recieved");
+    
+}
+
+void GameScene::metaRecievedCallback(rapidjson::Value meta)
+{
+    AXLOGD("meta recieved");
+}
 
 GameScene::GameScene() {}
 
@@ -174,9 +190,6 @@ void GameScene::onExit()
 {
     Scene::onExit();
     ImGuiPresenter::getInstance()->removeRenderLoop("#im01");
-
-    auto loader = FileLoader::getInstance();
-    loader->saveRoom(_roomPath);
 }
 
 void GameScene::onEnterTransitionDidFinish()
@@ -203,11 +216,4 @@ void GameScene::onImGuiDraw()
     // }
 
     _guiManager->drawGui();
-}
-
-void GameScene::load(std::string roomPath)
-{
-    auto loader = FileLoader::getInstance();
-    _roomPath   = roomPath;
-    loader->loadRoom(roomPath);
 }

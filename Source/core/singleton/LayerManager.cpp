@@ -20,6 +20,7 @@ USING_NS_AX_EXT;
 using namespace ax;
 using namespace std;
 using namespace constant;
+using namespace rapidjson;
 
 using namespace helper;
 
@@ -578,20 +579,20 @@ rapidjson::Document LayerManager::getStateDocument()
 
     //for (auto layer : _layerList)
     //{
-    for (auto node : _objectLayer->getChildren())
-        {
-            auto widget = dynamic_cast<Widget*>(node);
-            if (!widget)
-                continue;
+    //for (auto node : _objectLayer->getChildren())
+    //    {
+    //        auto widget = dynamic_cast<Widget*>(node);
+    //        if (!widget)
+    //            continue;
 
-            auto widgetValue = widget->getValue(alloc);
-            AXLOGD("{}", widget->getJsonString());
+    //        auto widgetValue = widget->getValue(alloc);
+    //        AXLOGD("{}", widget->getJsonString());
 
-            //value.CopyFrom(widgetDoc, alloc);
+    //        //value.CopyFrom(widgetDoc, alloc);
 
-            doc.AddMember(rapidjson::Value(widget->getId().c_str(), alloc), widgetValue, alloc);
-        }
-    //}
+    //        doc.AddMember(rapidjson::Value(widget->getId().c_str(), alloc), widgetValue, alloc);
+    //    }
+    ////}
         StringBuffer buffer;
         PrettyWriter<StringBuffer> writer(buffer);
         doc.Accept(writer);

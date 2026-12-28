@@ -7,6 +7,8 @@ class LayerManager;
 class ModeManager;
 class GuiManager;
 class InputManager;
+class NetworkManager;
+class PlayerManager;
 class Inspector;
 
 class GameScene : public ax::Scene
@@ -32,6 +34,8 @@ public:
 
     // a selector callback
     void menuCloseCallback(ax::Object* sender);
+    void stateRecievedCallback(rapidjson::Value state);
+    void metaRecievedCallback(rapidjson::Value meta);
 
     GameScene();
     ~GameScene() override;
@@ -64,6 +68,8 @@ private:
     InputManager* _inputManager = nullptr;
     LayerManager* _layerManager = nullptr;
     ModeManager* _modeManager = nullptr;
+    NetworkManager* _networkManager = nullptr;
+    PlayerManager* _playerManager = nullptr;
 
     ax::extension::ImGuiPresenter* _imGui = nullptr;
 };

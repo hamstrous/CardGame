@@ -8,6 +8,8 @@ class LobbyScene : public ax::Scene
 {
 public:
     LobbyScene();
+    ~LobbyScene() override;
+
     CREATE_FUNC(LobbyScene);
     bool init() override;
     void update(float delta) override;
@@ -32,8 +34,7 @@ public:
     void setUpGameTabCallback(rapidjson::Value games);
     void setUpRoomTab();
 
-    LobbyScene();
-    ~LobbyScene() override;
+    void sendGetAllGamesMessage();
 
     void onEnter() override;
     void onExit() override;
@@ -54,7 +55,7 @@ private:
     // Const defining the amount of option on a row, and option size
     const int maxHCount = 5;
     const int margin    = 10;
-    const ax::Vec2 boxSize  = Vec2(200, 170);
+    const ax::Vec2 boxSize  = ax::Vec2(200, 170);
     const std::string fontPath = "fonts/Kenney Future.ttf";
 
 

@@ -56,7 +56,7 @@ private:
     float _pingIn  = 0.0f;
 
     std::map<std::string, Handler> _routes;
-    std::vector<rapidjson::Document> _pendings;
+    std::vector<std::string> _pendings;
     
     State _state = State::OFFLINE;
 };

@@ -5,6 +5,7 @@ using namespace std;
 
 Game::Game(const rapidjson::Value& gameJson)
 {
+    stateDocument.SetObject();
     if (gameJson.HasMember("name") && gameJson["name"].IsString())
     {
         name = gameJson["name"].GetString();

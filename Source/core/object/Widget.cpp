@@ -12,9 +12,6 @@
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
-
-#include "core/model/DefaultModel.h"
-#include "core/model/WidgetModel.h"
  
 USING_NS_AX_EXT;
 using namespace helper;
@@ -33,115 +30,6 @@ Widget* Widget::create()
     }
     AX_SAFE_DELETE(widget); 
     return nullptr;
-}
-
-WidgetModel Widget::getLoadedModel()
-{
-    WidgetModel constructModel;
-
-    constructModel.id = getId();
-
-    // Transform
-    constructModel.x            = _position.x;
-    constructModel.y            = _position.y;
-    constructModel.z            = _localZOrder;
-    constructModel.width        = _contentSize.width;
-    constructModel.height       = _contentSize.height;
-    constructModel.rotation     = _rotationX;
-    constructModel.enlargeRatio = _enlargeRatio;
-
-    // Face
-    constructModel.faceImageLinkList = _faceImageLinkList;
-    constructModel.activeFace        = _activeFace;
-    constructModel.faceCycle         = _faceCycle;
-
-    // Rotation
-    constructModel.allowedRotation = _allowedRotation;
-
-    // Click & Drag
-    constructModel.clickable = _clickable;
-    constructModel.draggable = _draggable;
-    constructModel.rotatable = _rotatable;
-    constructModel.scalable  = _scalable;
-
-    // Hierarchy
-    for (auto child : _children)
-    {
-        constructModel.children.push_back(child->getId());
-    }
-
-    constructModel.holderParent = _holderParent ? _holderParent->getId() : "";
-    constructModel.pileParent   = _pileParent ? _pileParent->getId() : "";
-
-    return constructModel;
-}
-
-void Widget::constructFieldFromDocument(rapidjson::Document& doc)
-{
-    WidgetModel constructModel;
-    constructModel.deserialize(doc);
-
-    _id = constructModel.id;
-
-    // Transform
-    setPosition(constructModel.x, constructModel.y);
-    setContentSize(Vec2(constructModel.width, constructModel.height));
-    setRotation(constructModel.rotation);
-    _enlargeRatio = constructModel.enlargeRatio;
-
-    // Face
-    for (auto face : constructModel.faceImageLinkList)
-    {
-        addFace(face);
-    }
-    _activeFace        = constructModel.activeFace;
-    _faceCycle         = constructModel.faceCycle;
-
-    // Rotation
-    _allowedRotation = constructModel.allowedRotation;
-
-    // Click & Drag
-    _clickable = constructModel.clickable;
-    _draggable = constructModel.draggable;
-    _rotatable = constructModel.rotatable;
-    _scalable  = constructModel.scalable;
-
-    addToLayer();
-}
-
-void Widget::constructRelationFromDocument(rapidjson::Document& doc)
-{
-    // Hierarchy
-    // Expect all widget have been created
-    WidgetModel relationModel;
-    relationModel.deserialize(doc);
-
-    for (auto strId : relationModel.children)
-    {
-        _children.pushBack(_layerManager->getWidgetFromID(strId));
-    }
-    if (!relationModel.holderParent.empty())
-        // The id must be holder
-        _holderParent = static_cast<Holder*>(_layerManager->getWidgetFromID(relationModel.holderParent));
-
-    if (!relationModel.pileParent.empty())
-        // The id must be pile
-        _pileParent = static_cast<Pile*>(_layerManager->getWidgetFromID(relationModel.pileParent));
-}
-
-rapidjson::Document Widget::getDocument()
-{
-    return getLoadedModel().getParsedDocument();
-}
-
-rapidjson::Value Widget::getValue(Document::AllocatorType& alloc)
-{
-    return getLoadedModel().getValue(alloc);
-}
-
-std::string Widget::getJsonString()
-{
-    return getLoadedModel().getSerializeString();
 }
 
 // The layer that widget get added to is deterministic
