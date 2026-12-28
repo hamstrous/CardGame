@@ -62,6 +62,8 @@ void NetworkManager::retireSocket()
 {
     if (!_socket)
         return;
+    // Cannot delete socket and create new
+    // Because it is currently using this delegate, deleting it will cause problem
 }
 
 void NetworkManager::tick(float delta)
@@ -87,6 +89,27 @@ void NetworkManager::sendMessage(const std::string& message)
     }
 }
 
+void NetworkManager::sendMessage(rapidjson::Document message)
+{
+    if (!message.IsObject() || !message.HasMember("cmd") || !message.HasMember("args") || !message["cmd"].IsString())
+    {
+        AXLOGD("Invalid message to send to server");
+        return;
+    }
+
+    if (_state != State::ONLINE)
+    {
+        _pendings.emplace_back(move(message));
+    }
+    else
+    {
+        StringBuffer buffer;
+        Writer<StringBuffer> writer(buffer);
+        message.Accept(writer);
+        sendMessage(buffer.GetString());
+    }
+}
+
 void NetworkManager::setState(State state)
 {
     _state = state;
@@ -108,6 +131,18 @@ void NetworkManager::onOpen(WebSocket* ws)
     setState(State::ONLINE);
     _retryIn = 0;
     _attempts = 0;
+
+    // send all pending message
+
+    for (auto& message : _pendings)
+    {
+        StringBuffer buffer;
+        Writer<StringBuffer> writer(buffer);
+        message.Accept(writer);
+        sendMessage(buffer.GetString());
+    }
+
+    _pendings.clear();
 }
 void NetworkManager::onMessage(WebSocket* ws, const WebSocket::Data& data)
 {

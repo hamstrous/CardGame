@@ -20,12 +20,11 @@
 #include "core/singleton/LayerManager.h"
 #include "core/singleton/ModeManager.h"
 #include "core/singleton/FileLoader.h"
+#include "core/singleton/PlayerManager.h"
 
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
-
-#include "core/Model/WidgetModel.h"
 
 #include "core/event/EventMode.h"
 

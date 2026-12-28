@@ -3,12 +3,12 @@
 //#include "MainScene.h"
 #include "test/TestScene.h"
 #include "core/scene/LobbyScene.h"
-#include "core/network/NetworkManager.h"
+#include "core/singleton/NetworkManager.h"
 
 #define USE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE
-#    include "audio/AudioEngine.h"
+#include "audio/AudioEngine.h"
 #endif
 
 using namespace ax;

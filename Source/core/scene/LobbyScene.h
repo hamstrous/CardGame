@@ -2,9 +2,12 @@
 
 #include "pch.h"
 
+class NetworkManager;
+
 class LobbyScene : public ax::Scene
 {
 public:
+    LobbyScene();
     CREATE_FUNC(LobbyScene);
     bool init() override;
     void update(float delta) override;
@@ -26,8 +29,8 @@ public:
     // a selector callback
     void menuCloseCallback(ax::Object* sender);
 
-    void initGameTab();
-    void initRoomTab();
+    void setUpGameTabCallback(rapidjson::Value games);
+    void setUpRoomTab();
 
     LobbyScene();
     ~LobbyScene() override;
@@ -48,10 +51,20 @@ private:
     ax::Rect safeArea;
     ax::Vec2 safeOrigin;
 
+    // Const defining the amount of option on a row, and option size
+    const int maxHCount = 5;
+    const int margin    = 10;
+    const ax::Vec2 boxSize  = Vec2(200, 170);
+    const std::string fontPath = "fonts/Kenney Future.ttf";
+
+
+    ax::ui::ScrollView* _scrollViewGame = nullptr;
+    ax::ui::ScrollView* _scrollViewRoom = nullptr;
+    ax::ui::TabControl* _tab            = nullptr;
+
     ax::FileUtils* _fileUtils = nullptr;
 
     ax::Layer* _uiLayer = nullptr;
 
-    ix::WebSocket* webSocket;
-    ix::WebSocketServer* server;
+    NetworkManager* _networkManager = nullptr;
 };

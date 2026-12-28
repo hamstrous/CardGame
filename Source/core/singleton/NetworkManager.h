@@ -2,6 +2,9 @@
 
 #include "pch.h"
 
+// No fallback when go offline
+// Assume everything send from server is correct, no checking
+
 class NetworkManager : public ax::network::WebSocket::Delegate
 {
 public:
@@ -13,7 +16,7 @@ public:
         ONLINE
     };
 
-    using Handler = std::function<void(const rapidjson::Value&)>;
+    using Handler = std::function<void(const rapidjson::Value)>;
 
 public:
     NetworkManager();
@@ -29,7 +32,7 @@ public:
     void tick(float delta);
 
     void sendMessage(const std::string& message);
-    void sendMessage(const rapidjson::Value& message);
+    void sendMessage(rapidjson::Document message);
 
     State getState() const { return _state; }
     void setState(State state);

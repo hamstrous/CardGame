@@ -46,7 +46,7 @@ public:
 
     void rapidjsonTest();
 
-    void load(std::string roomPath); // Set up room
+    void loadRoomCallBack(rapidjson::Value games);
 
 private:
     ax::EventListenerKeyboard* _keyboardListener = nullptr;
