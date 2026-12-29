@@ -30,13 +30,18 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
     cleanResponse();
 
     auto room = roomManager.createRandomRoom();
+    string roomName; // based on game name
     room->addPlayer(player);
 
     if (args.HasMember("gameID") && args["gameID"].IsString())
     {
         auto game = gameManager.getGame(args["gameID"].GetString());
         if (game)
+        {
             room->stateDocument.CopyFrom(game->stateDocument, room->stateDocument.GetAllocator());
+            roomName = room->roomName = game->name;
+        }
+        
     }
     else if (args.HasMember("widgets"))
     {
@@ -55,10 +60,11 @@ bool RoomHandler::createRoomCommand(Value& args, Player* player)
     response.StartObject();
     response.Key("roomID");
     response.String(room->roomID.c_str());
+    response.Key("name");
+    response.String(roomName);
     response.EndObject();
     response.EndObject();
-    // auto returnMessage = std::format(R"({"cmd":"room","args":{"roomID":"{}"}})", room->roomID);
-    player->ws->send(buffer.GetString());
+    player->send(buffer.GetString());
     room->sendPlayerState(player);
     return true;
 }
@@ -67,6 +73,9 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 {
     if (player->room != nullptr)
         return false;
+
+    string roomID;
+    string roomName;
 
     auto& roomManager = RoomManager::getInstance();
     rapidjson::StringBuffer sb;
@@ -100,6 +109,18 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 
 
     player->name = playerName;
+    response.StartObject();
+    response.Key("cmd");
+    response.String("room");
+    response.Key("args");
+    response.StartObject();
+    response.Key("roomID");
+    response.String(player->room->roomID.c_str());
+    response.Key("name");
+    response.String(player->room->roomName.c_str());
+    response.EndObject();
+    response.EndObject();
+    player->send(buffer.GetString());
     player->room->sendPlayerState(player);
     return true;
 

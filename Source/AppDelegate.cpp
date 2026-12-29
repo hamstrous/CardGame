@@ -4,6 +4,7 @@
 #include "test/TestScene.h"
 #include "core/scene/LobbyScene.h"
 #include "core/singleton/NetworkManager.h"
+#include "core/singleton/RoomManager.h"
 
 #define USE_AUDIO_ENGINE 1
 
@@ -69,6 +70,7 @@ bool AppDelegate::applicationDidFinishLaunching()
     FontFreeType::setGlobalSDFEnabled(true);
 
     NetworkManager::getInstance()->connect();
+    RoomManager::getInstance();
 
     // create a scene. it's an autorelease object
     auto scene = LobbyScene::create();

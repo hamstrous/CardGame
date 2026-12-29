@@ -23,6 +23,7 @@
 #include "core/ui/GuiManager.h"
 #include "core/singleton/InputManager.h"
 #include "core/singleton/LayerManager.h"
+#include "core/singleton/RoomManager.h"
 #include "core/object/Widget.h"
 #include "core/object/Holder.h"
 #include "core/object/Pile.h"
@@ -146,7 +147,7 @@ bool LobbyScene::init()
 
     _networkManager->addHandler("getAllGames", AX_CALLBACK_1(LobbyScene::setUpGameTabCallback, this));
     sendGetAllGamesMessage();
-
+    setUpRoomTab();
     return true;
 }
 
@@ -423,10 +424,10 @@ void LobbyScene::setUpRoomTab()
         // Extract and load data store on user machine
 
         std::string name = room["name"].GetString();
-        std::string id   = room["id"].GetString();
+        std::string id   = room["roomID"].GetString();
 
 
-        auto text = Text::create(name, "fonts/Kenney Future.ttf", 40);
+        auto text = Text::create(id, "fonts/Kenney Future.ttf", 40);
 
         // Text
         text->setTextColor(Color4B::RED);
@@ -495,6 +496,8 @@ void LobbyScene::setUpRoomTab()
 
         box->addChild(text);
         box->addChild(gameImage);
+
+        box->setCameraMask((unsigned short)CameraFlag::USER1, true);
 
         if (currentHCount == maxHCount)
         {

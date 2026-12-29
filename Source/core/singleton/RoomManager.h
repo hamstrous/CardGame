@@ -2,16 +2,31 @@
 
 #include "pch.h"
 
+struct Room {
+    std::string name;
+    std::string id;
+    long long index;
 
-class RoomManager : public ax::Node
+};
+
+class RoomManager 
 {
 public:
-    RoomManager() = default;
+    RoomManager();
 
     static RoomManager* getInstance();
     static void destroyInstance();
 
 
+    void loadRoomsFromFiles();
+    void updateRoom(std::string id, std::string name);
+
+    void roomInfoCallback(rapidjson::Value room);
+
+
 private:
+    long long _maxAccessIndex = 0;
     static RoomManager* _instance;
+
+    std::vector<Room> _roomList;
 };

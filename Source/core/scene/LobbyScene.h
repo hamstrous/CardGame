@@ -34,6 +34,8 @@ public:
     void setUpGameTabCallback(rapidjson::Value games);
     void setUpRoomTab();
 
+    void roomInfoCallback(rapidjson::Value games);
+
     void sendGetAllGamesMessage();
 
     void onEnter() override;

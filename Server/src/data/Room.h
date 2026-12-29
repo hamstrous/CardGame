@@ -38,6 +38,7 @@ public:
     int revision = 0;
 
     std::string roomID;
+    std::string roomName;
     rapidjson::Document stateDocument;
     std::set<Player*> playerSet;
     std::set<std::string> localPlayerSet;
