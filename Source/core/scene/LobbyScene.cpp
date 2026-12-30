@@ -132,10 +132,12 @@ bool LobbyScene::init()
 
     container1->addChild(_scrollViewGame);
     container2->addChild(_scrollViewRoom);
+    _tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
+
+    setUpRoomTab();
 
     // all children with the same camera mask will be updated
     // so have to do after
-    _tab->setCameraMask((unsigned short)testCamera->getCameraFlag(), true);
 
 
     //tab->setTabChangedEventListener([displayText](int index, TabControl::EventType evtType) {
@@ -147,7 +149,6 @@ bool LobbyScene::init()
 
     _networkManager->addHandler("getAllGames", AX_CALLBACK_1(LobbyScene::setUpGameTabCallback, this));
     sendGetAllGamesMessage();
-    setUpRoomTab();
     return true;
 }
 
@@ -330,7 +331,6 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
         startButton->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
             if (type == ax::ui::Widget::TouchEventType::ENDED)
             {
-
                 // Send the create room message to server
                 Document message(kObjectType);
                 Document args(kObjectType);
@@ -360,9 +360,6 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
         box->addChild(text);
         box->addChild(gameImage);
 
-        box->setCameraMask((unsigned short)CameraFlag::USER1, true);
-
-
         if (currentHCount == maxHCount)
         {
             // Old row have enough options
@@ -384,6 +381,8 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
         game.value.Accept(writer);
         _fileUtils->writeStringToFile(buffer.GetString(), path + id + ".json");
     }
+
+    vbox->setCameraMask((unsigned short)CameraFlag::USER1, true);
 }
 
 void LobbyScene::setUpRoomTab()
@@ -488,8 +487,6 @@ void LobbyScene::setUpRoomTab()
         box->addChild(text);
         box->addChild(gameImage);
 
-        box->setCameraMask((unsigned short)CameraFlag::USER1, true);
-
         if (currentHCount == maxHCount)
         {
             // Old row have enough options
@@ -505,7 +502,7 @@ void LobbyScene::setUpRoomTab()
 
         currentHCount++;
     }
-
+    vbox->setCameraMask((unsigned short)CameraFlag::USER1, true);
 }
 
 void LobbyScene::sendGetAllGamesMessage()

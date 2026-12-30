@@ -20,6 +20,10 @@ NetworkManager::NetworkManager()
     Director::getInstance()->getScheduler()->schedule([this](float delta) { tick(delta); }, this, 0.1f, false, "network.tick");
 }
 
+NetworkManager::~NetworkManager()
+{
+}
+
 NetworkManager* NetworkManager::getInstance()
 {
     if (_instance == nullptr)
@@ -62,6 +66,7 @@ void NetworkManager::retireSocket()
 {
     if (!_socket)
         return;
+    _socket->close();
     // Cannot delete socket and create new
     // Because it is currently using this delegate, deleting it will cause problem
 }

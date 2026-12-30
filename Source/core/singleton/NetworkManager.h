@@ -20,6 +20,7 @@ public:
 
 public:
     NetworkManager();
+    ~NetworkManager();
     static NetworkManager* getInstance();
 
     void connect();
