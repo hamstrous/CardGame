@@ -164,6 +164,8 @@ void MessageRouter::routeMessageWithCallback(ix::WebSocket* ws, const ix::WebSoc
     Message response;
     message.Parse(msg->str.c_str());
 
+    std::cout << "Received :" << msg->str << std::endl;
+
     if (!message.HasMember("cmd") || !message["cmd"].IsString())
     {
         // ws->send(R"({"cmd":"error","args":{"info":"Command is missing"}})");

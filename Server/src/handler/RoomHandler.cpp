@@ -73,19 +73,20 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 {
     if (player->room != nullptr)
         return false;
+    cleanResponse();
 
+    Room* room;
     string roomID;
     string roomName;
 
     auto& roomManager = RoomManager::getInstance();
-    rapidjson::StringBuffer sb;
-    rapidjson::Writer<rapidjson::StringBuffer> response(sb);
 
     if (args.HasMember("roomID") && args["roomID"].IsString())
     {
         roomID = args["roomID"].GetString();
+        room   = roomManager.getRoom(roomID);
         roomManager.joinRoom(roomID, player);
-        if (!roomManager.getRoom(roomID))
+        if (!room)
             return false;
     }
     else
@@ -105,6 +106,7 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 
     originName = playerName;
     int i      = 0;
+    // Get new name if exist same
     while (player->room->hasPlayerName(playerName))
     {
         playerName = originName + to_string(++i);
@@ -118,9 +120,9 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
     response.Key("args");
     response.StartObject();
     response.Key("roomID");
-    response.String(player->room->roomID.c_str());
+    response.String(room->roomID.c_str());
     response.Key("name");
-    response.String(player->room->roomName.c_str());
+    response.String(room->roomName.c_str());
     response.EndObject();
     response.EndObject();
     player->send(buffer.GetString());
