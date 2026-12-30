@@ -23,6 +23,7 @@ public:
 
     void roomInfoCallback(rapidjson::Value room);
 
+    std::vector<Room>& getRoomList() { return _roomList; };
 
 private:
     long long _maxAccessIndex = 0;

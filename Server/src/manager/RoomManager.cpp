@@ -167,7 +167,8 @@ Room* RoomManager::createRandomRoom()
 
 void RoomManager::joinRoom(std::string roomID, Player* player)
 {
-    _roomMap[roomID]->addPlayer(player);
+    if (_roomMap.contains(roomID))
+        _roomMap[roomID]->addPlayer(player);
 }
 
 void RoomManager::leaveRoom(Player* player)

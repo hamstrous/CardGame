@@ -83,7 +83,10 @@ bool RoomHandler::joinRoomCommand(Value& args, Player* player)
 
     if (args.HasMember("roomID") && args["roomID"].IsString())
     {
-        roomManager.joinRoom(args["roomID"].GetString(), player);
+        roomID = args["roomID"].GetString();
+        roomManager.joinRoom(roomID, player);
+        if (!roomManager.getRoom(roomID))
+            return false;
     }
     else
         return false;

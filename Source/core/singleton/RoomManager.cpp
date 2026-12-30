@@ -4,6 +4,8 @@
 #include "core/object/Widget.h"
 #include "core/singleton/NetworkManager.h"
 
+#include "core/scene/GameScene.h"
+
 #include "LayerManager.h"
 
 using namespace rapidjson;
@@ -110,6 +112,11 @@ void RoomManager::roomInfoCallback(rapidjson::Value room)
 {
     string roomID = room["roomID"].GetString();
     string name   = room["name"].GetString();
+    auto game     = GameScene::create();
+
+    // Switch to game scene when the room is sure to exist
+    auto transition = TransitionFade::create(0.5f, game, Color3B::WHITE);
+    Director::getInstance()->pushScene(transition);
     updateRoom(roomID, name);
 }
 

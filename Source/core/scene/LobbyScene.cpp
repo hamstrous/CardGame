@@ -330,7 +330,6 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
         startButton->addTouchEventListener([=](Object* sender, ax::ui::Widget::TouchEventType type) {
             if (type == ax::ui::Widget::TouchEventType::ENDED)
             {
-                auto game = GameScene::create();
 
                 // Send the create room message to server
                 Document message(kObjectType);
@@ -343,9 +342,6 @@ void LobbyScene::setUpGameTabCallback(rapidjson::Value games)
                 message.AddMember("args", args, message.GetAllocator());
 
                 NetworkManager::getInstance()->sendMessage(move(message));
-
-                auto transition = TransitionFade::create(0.5f, game, Color3B::WHITE);
-                _director->pushScene(transition);
             }
         });
 
@@ -397,9 +393,11 @@ void LobbyScene::setUpRoomTab()
     auto path     = _fileUtils->getWritablePath() + "rooms";
     auto fileList = _fileUtils->listFiles(path);
 
+    auto& roomList = RoomManager::getInstance()->getRoomList();
+
     // Use (size + n - 1)/n to count how many row
     scroll->setInnerContainerSize(Size(
-        _tab->getContentSize().width, ((fileList.size() + maxHCount - 1) / maxHCount) * (boxSize.height + margin)));
+        _tab->getContentSize().width, ((roomList.size() + maxHCount - 1) / maxHCount) * (boxSize.height + margin)));
 
     Vec2 scrollContainerSize = scroll->getInnerContainerSize();
 
@@ -414,17 +412,16 @@ void LobbyScene::setUpRoomTab()
     // Keep track when need new row
     int currentHCount = maxHCount;
 
-    for (auto& fileName : _fileUtils->listFiles(path))
+    // iterating from the most recent visited room from history
+    for (auto it = roomList.rbegin(); it != roomList.rend(); it++)
     {
-        auto fileContent = _fileUtils->getStringFromFile(fileName);
-        Document room;
-        room.Parse(fileContent.c_str());
+        auto room = *it;
         // An option pop up consist of image of the game or room, the name and background
 
         // Extract and load data store on user machine
 
-        std::string name = room["name"].GetString();
-        std::string id   = room["roomID"].GetString();
+        std::string name = room.name;
+        std::string id   = room.id;
 
 
         auto text = Text::create(id, "fonts/Kenney Future.ttf", 40);
@@ -458,9 +455,6 @@ void LobbyScene::setUpRoomTab()
                 gameImage->setColor(Color3B::WHITE);
                 auto scaleTo = ScaleTo::create(0.2f, 1);
 
-                // Join the room
-                auto game = GameScene::create();
-
                 // Send the create room message to server
                 Document message(kObjectType);
                 Document args(kObjectType);
@@ -472,9 +466,6 @@ void LobbyScene::setUpRoomTab()
                 message.AddMember("args", args, message.GetAllocator());
 
                 NetworkManager::getInstance()->sendMessage(move(message));
-
-                auto transition = TransitionFade::create(0.5f, game, Color3B::WHITE);
-                _director->pushScene(transition);
             }
             else if (type == ax::ui::Widget::TouchEventType::CANCELED)
             {

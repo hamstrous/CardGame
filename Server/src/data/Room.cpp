@@ -43,7 +43,7 @@ rapidjson::Value& Room::getWidget(std::string widgetID)
 
 bool Room::hasPlayerName(std::string name)
 {
-    for (auto player : playerSet)
+    for (auto& player : playerSet)
     {
         if (player->name == name)
             return true;
