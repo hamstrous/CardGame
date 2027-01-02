@@ -30,6 +30,13 @@ public:
 
     // Factory method
     static Widget* create();
+    static Widget* create(rapidjson::Document& doc);
+
+    bool init();
+    bool init(rapidjson::Document& doc);
+
+    void applyDelta(rapidjson::Document& doc);
+
 
     //WidgetModel getLoadedModel();
 
@@ -40,10 +47,8 @@ public:
     //virtual rapidjson::Value getValue(Document::AllocatorType& alloc);
     //virtual std::string getJsonString();
 
-    void updateFromDelta(rapidjson::Document& doc);
 
     virtual void addToLayer();
-    bool init();
     virtual Widget* clone() const;
 
     void deleteFromAll();
